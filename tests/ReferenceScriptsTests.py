@@ -78,6 +78,7 @@ class ReferenceScriptsTests(unittest.TestCase):
         requirements = (REFERENCE / "requirements.txt").read_text(encoding="utf-8").splitlines()
         self.assertIn("-r requirements-common.txt", requirements)
         self.assertIn("torch==2.13.0", requirements)
+        self.assertIn("torchvision==0.28.0", requirements)
         requirements += (REFERENCE / "requirements-common.txt").read_text(encoding="utf-8").splitlines()
         self.assertIn("hf-xet==1.6.0", requirements)
         self.assertIn("peft==0.20.0", requirements)

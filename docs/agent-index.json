@@ -273,7 +273,7 @@
       "document_id": "urn:iisacc:document:41585b2b1c6556b1a626f16c8b6ed731cb70db4cd4cefdf1f669a1ac1196d069",
       "source": "docs/installation.md",
       "agent_json": "docs/installation.agent.json",
-      "source_sha256": "fa8eb72aad0ac6284a96721493dce0127681976c6fefba9c41b8bf4db4e0f963",
+      "source_sha256": "ba248be6a686d21432faa8acdd2312cb68b3a5ba47c86fb294ba69bc43846224",
       "role": "guide"
     },
     {

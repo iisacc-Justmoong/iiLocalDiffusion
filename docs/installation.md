@@ -123,6 +123,11 @@ C++ API는 구성 요소 계산 및 메타데이터 검사를 수행합니다. �
 
 ## 설치된 명령 사용
 
+표준 Python 이미지 생성 환경은 `reference/diffusers/requirements.txt`에 고정된
+PyTorch 2.13.0과 호환되는 torchvision 0.28.0을 함께 사용합니다. 기존 환경을
+사용하는 설치에서는 해당 환경에 요구 사항을 별도로 설치해야 합니다. ROCm은
+벤더 PyTorch에 맞는 torchvision을 별도로 선택해야 하며 표준 휠로 대체하지 않습니다.
+
 쉘의 `PATH`를 변경하지 않고 전체 명령 경로를 사용하십시오.
 
 ```bash

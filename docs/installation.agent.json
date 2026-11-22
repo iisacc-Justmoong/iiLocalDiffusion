@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/installation.md",
-    "sha256": "fa8eb72aad0ac6284a96721493dce0127681976c6fefba9c41b8bf4db4e0f963",
-    "bytes": 13459,
-    "line_count": 193,
+    "sha256": "ba248be6a686d21432faa8acdd2312cb68b3a5ba47c86fb294ba69bc43846224",
+    "bytes": 13863,
+    "line_count": 198,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -594,24 +594,38 @@
       "raw": "\n"
     },
     {
-      "id": "b000071",
+      "id": "b000116",
       "kind": "paragraph",
       "start_line": 126,
-      "end_line": 126,
+      "end_line": 129,
+      "raw": "표준 Python 이미지 생성 환경은 `reference/diffusers/requirements.txt`에 고정된\nPyTorch 2.13.0과 호환되는 torchvision 0.28.0을 함께 사용합니다. 기존 환경을\n사용하는 설치에서는 해당 환경에 요구 사항을 별도로 설치해야 합니다. ROCm은\n벤더 PyTorch에 맞는 torchvision을 별도로 선택해야 하며 표준 휠로 대체하지 않습니다.\n"
+    },
+    {
+      "id": "b000117",
+      "kind": "blank",
+      "start_line": 130,
+      "end_line": 130,
+      "raw": "\n"
+    },
+    {
+      "id": "b000071",
+      "kind": "paragraph",
+      "start_line": 131,
+      "end_line": 131,
       "raw": "쉘의 `PATH`를 변경하지 않고 전체 명령 경로를 사용하십시오.\n"
     },
     {
       "id": "b000072",
       "kind": "blank",
-      "start_line": 127,
-      "end_line": 127,
+      "start_line": 132,
+      "end_line": 132,
       "raw": "\n"
     },
     {
       "id": "b000073",
       "kind": "fenced_code",
-      "start_line": 128,
-      "end_line": 138,
+      "start_line": 133,
+      "end_line": 143,
       "raw": "```bash\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-run\" devices\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-run\" compute\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-run\" inspect \\\n  /absolute/path/to/diffusers-package\n\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-generate\" --list-base-models\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-merge\" --help\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-generate\" --model /absolute/path/image-diffusers \\\n  --base-model Illustrious --print-config\n```\n",
       "language": "bash",
       "code": "\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-run\" devices\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-run\" compute\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-run\" inspect \\\n  /absolute/path/to/diffusers-package\n\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-generate\" --list-base-models\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-merge\" --help\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-generate\" --model /absolute/path/image-diffusers \\\n  --base-model Illustrious --print-config\n",
@@ -620,29 +634,29 @@
     {
       "id": "b000074",
       "kind": "blank",
-      "start_line": 139,
-      "end_line": 139,
+      "start_line": 144,
+      "end_line": 144,
       "raw": "\n"
     },
     {
       "id": "b000075",
       "kind": "paragraph",
-      "start_line": 140,
-      "end_line": 140,
+      "start_line": 145,
+      "end_line": 145,
       "raw": "다운로드한 로컬 체크포인트와 4개의 연속 HiRes 개선을 사용하여 생성하려면 다음을 수행하세요.\n"
     },
     {
       "id": "b000076",
       "kind": "blank",
-      "start_line": 141,
-      "end_line": 141,
+      "start_line": 146,
+      "end_line": 146,
       "raw": "\n"
     },
     {
       "id": "b000077",
       "kind": "fenced_code",
-      "start_line": 142,
-      "end_line": 149,
+      "start_line": 147,
+      "end_line": 154,
       "raw": "```bash\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-generate\" \\\n  --model /absolute/path/to/illustrious.safetensors \\\n  --base-model Illustrious \\\n  --prompt \"a red cube\" --device mps \\\n  --hires-fix --hires-passes 4 --hires-scale 1.5 \\\n  --output-dir /absolute/path/to/output\n```\n",
       "language": "bash",
       "code": "\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-generate\" \\\n  --model /absolute/path/to/illustrious.safetensors \\\n  --base-model Illustrious \\\n  --prompt \"a red cube\" --device mps \\\n  --hires-fix --hires-passes 4 --hires-scale 1.5 \\\n  --output-dir /absolute/path/to/output\n",
@@ -651,57 +665,57 @@
     {
       "id": "b000078",
       "kind": "blank",
-      "start_line": 150,
-      "end_line": 150,
+      "start_line": 155,
+      "end_line": 155,
       "raw": "\n"
     },
     {
       "id": "b000079",
       "kind": "paragraph",
-      "start_line": 151,
-      "end_line": 151,
+      "start_line": 156,
+      "end_line": 156,
       "raw": "이것은 모델의 동반 가중치와 구성된 로컬 생성 런타임 를 필요로 합니다. 모델 입력과 런타임 설정에 대해서는 [다운로드-이미지 생성](local-image-generation.md) 를 참조하십시오. 설치만으로는 모든 카탈로그 항목에 대한 호환성을 확립하거나 누락된 모델 구성 요소를 제공하지 않습니다.\n"
     },
     {
       "id": "b000080",
       "kind": "blank",
-      "start_line": 152,
-      "end_line": 152,
+      "start_line": 157,
+      "end_line": 157,
       "raw": "\n"
     },
     {
       "id": "b000081",
       "kind": "paragraph",
-      "start_line": 153,
-      "end_line": 153,
+      "start_line": 158,
+      "end_line": 158,
       "raw": "HiRes 수정이 활성화되면, 생략된 반복 횟수는 **1**로 기본값으로 설정됩니다. `--hires-passes` 은 양의 정수를 수락하며, 각 패스는 동일한 설정으로 이전 패스의 출력을 정제합니다. HiRes 수정은 요청되지 않는 한 비활성으로 유지됩니다. 지원되는 옵션과 단계별 기원에 대해서는 [HiRes 수정](hires-fix.md) 을 참조하십시오.\n"
     },
     {
       "id": "b000082",
       "kind": "blank",
-      "start_line": 154,
-      "end_line": 154,
+      "start_line": 159,
+      "end_line": 159,
       "raw": "\n"
     },
     {
       "id": "b000083",
       "kind": "paragraph",
-      "start_line": 155,
-      "end_line": 155,
+      "start_line": 160,
+      "end_line": 160,
       "raw": "런처는 연결된 Oracle 가상 환경을 사용할 수 있습니다. 다른 기존 Python 인터프리터를 선택하려면 해당 실행 파일을 명시적으로 제공하십시오.\n"
     },
     {
       "id": "b000084",
       "kind": "blank",
-      "start_line": 156,
-      "end_line": 156,
+      "start_line": 161,
+      "end_line": 161,
       "raw": "\n"
     },
     {
       "id": "b000085",
       "kind": "fenced_code",
-      "start_line": 157,
-      "end_line": 160,
+      "start_line": 162,
+      "end_line": 165,
       "raw": "```bash\nIILD_PYTHON_EXECUTABLE=/absolute/path/to/venv/bin/python \\\n  \"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-generate\" --check-runtime\n```\n",
       "language": "bash",
       "code": "IILD_PYTHON_EXECUTABLE=/absolute/path/to/venv/bin/python \\\n  \"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-generate\" --check-runtime\n",
@@ -710,43 +724,43 @@
     {
       "id": "b000086",
       "kind": "blank",
-      "start_line": 161,
-      "end_line": 161,
+      "start_line": 166,
+      "end_line": 166,
       "raw": "\n"
     },
     {
       "id": "b000087",
       "kind": "paragraph",
-      "start_line": 162,
-      "end_line": 162,
+      "start_line": 167,
+      "end_line": 167,
       "raw": "해당 인터프리터에는 선택한 Python 백엔드에 대한 종속성이 포함되어 있어야 합니다. 관리형 로컬 엔진에는 로컬 생성 가이드에 문서화된 자체 환경도 있습니다.\n"
     },
     {
       "id": "b000088",
       "kind": "blank",
-      "start_line": 163,
-      "end_line": 163,
+      "start_line": 168,
+      "end_line": 168,
       "raw": "\n"
     },
     {
       "id": "b000089",
       "kind": "html",
-      "start_line": 164,
-      "end_line": 164,
+      "start_line": 169,
+      "end_line": 169,
       "raw": "<a id=\"manual-cmake-installation\"></a>\n"
     },
     {
       "id": "b000090",
       "kind": "blank",
-      "start_line": 165,
-      "end_line": 165,
+      "start_line": 170,
+      "end_line": 170,
       "raw": "\n"
     },
     {
       "id": "b000091",
       "kind": "heading",
-      "start_line": 166,
-      "end_line": 166,
+      "start_line": 171,
+      "end_line": 171,
       "raw": "## 수동 CMake 설치\n",
       "level": 2,
       "title": "수동 CMake 설치"
@@ -754,29 +768,29 @@
     {
       "id": "b000092",
       "kind": "blank",
-      "start_line": 167,
-      "end_line": 167,
+      "start_line": 172,
+      "end_line": 172,
       "raw": "\n"
     },
     {
       "id": "b000093",
       "kind": "paragraph",
-      "start_line": 168,
-      "end_line": 168,
+      "start_line": 173,
+      "end_line": 173,
       "raw": "이미 구성되고 테스트된 빌드의 경우 CMake는 직접 설치도 지원합니다.\n"
     },
     {
       "id": "b000094",
       "kind": "blank",
-      "start_line": 169,
-      "end_line": 169,
+      "start_line": 174,
+      "end_line": 174,
       "raw": "\n"
     },
     {
       "id": "b000095",
       "kind": "fenced_code",
-      "start_line": 170,
-      "end_line": 173,
+      "start_line": 175,
+      "end_line": 178,
       "raw": "```bash\ncmake --install build --config Release \\\n  --prefix \"$HOME/.local/SDK/iiLocalDiffusion\"\n```\n",
       "language": "bash",
       "code": "cmake --install build --config Release \\\n  --prefix \"$HOME/.local/SDK/iiLocalDiffusion\"\n",
@@ -785,43 +799,43 @@
     {
       "id": "b000096",
       "kind": "blank",
-      "start_line": 174,
-      "end_line": 174,
+      "start_line": 179,
+      "end_line": 179,
       "raw": "\n"
     },
     {
       "id": "b000097",
       "kind": "paragraph",
-      "start_line": 175,
-      "end_line": 175,
+      "start_line": 180,
+      "end_line": 180,
       "raw": "이것은 네이티브 패키지와 도구 및 Python 소스를 설치하지만, 개발자 런타임 링크를 생성하거나 Python 의존성을 설치하지는 않습니다. 이 경로를 사용할 때 `IILD_PYTHON_EXECUTABLE` 를 기존 환경으로 설정하고 선택된 생성 백엔드의 런타임 경로를 구성하십시오.\n"
     },
     {
       "id": "b000098",
       "kind": "blank",
-      "start_line": 176,
-      "end_line": 176,
+      "start_line": 181,
+      "end_line": 181,
       "raw": "\n"
     },
     {
       "id": "b000099",
       "kind": "html",
-      "start_line": 177,
-      "end_line": 177,
+      "start_line": 182,
+      "end_line": 182,
       "raw": "<a id=\"deforum-video-runtime\"></a>\n"
     },
     {
       "id": "b000100",
       "kind": "blank",
-      "start_line": 178,
-      "end_line": 178,
+      "start_line": 183,
+      "end_line": 183,
       "raw": "\n"
     },
     {
       "id": "b000101",
       "kind": "heading",
-      "start_line": 179,
-      "end_line": 179,
+      "start_line": 184,
+      "end_line": 184,
       "raw": "## 디포럼 비디오 런타임\n",
       "level": 2,
       "title": "디포럼 비디오 런타임"
@@ -829,43 +843,43 @@
     {
       "id": "b000102",
       "kind": "blank",
-      "start_line": 180,
-      "end_line": 180,
+      "start_line": 185,
+      "end_line": 185,
       "raw": "\n"
     },
     {
       "id": "b000103",
       "kind": "paragraph",
-      "start_line": 181,
-      "end_line": 181,
+      "start_line": 186,
+      "end_line": 186,
       "raw": "설치된 `iild-generate --backend deforum` 는 2D 일표와 프레임 피드백 런타임 를 포함합니다. 선택된 Python 환경에서 선택적 `reference/diffusers/requirements-deforum.txt` 를 설치하고 FFmpeg 와 FFprobe 을 PATH 에 제공하세요. 비디오 도구, OpenCV 휠 또는 가중치가 네이티브 라이브러리에 포함되지 않았습니다. `--backend deforum --max-frames 5 --print-config` 는 이러한 선택적 의존성 없이 작동합니다. 이동된 패키지 소비자 테스트는 설치된 모듈, 예: 의존성 파일, 문서 및 CLI 설정을 확인합니다. [Deforum 비디오 생성](deforum-video.md)을 참조하세요.\n"
     },
     {
       "id": "b000104",
       "kind": "blank",
-      "start_line": 182,
-      "end_line": 182,
+      "start_line": 187,
+      "end_line": 187,
       "raw": "\n"
     },
     {
       "id": "b000105",
       "kind": "html",
-      "start_line": 183,
-      "end_line": 183,
+      "start_line": 188,
+      "end_line": 188,
       "raw": "<a id=\"interpolator-video-runtime\"></a>\n"
     },
     {
       "id": "b000106",
       "kind": "blank",
-      "start_line": 184,
-      "end_line": 184,
+      "start_line": 189,
+      "end_line": 189,
       "raw": "\n"
     },
     {
       "id": "b000107",
       "kind": "heading",
-      "start_line": 185,
-      "end_line": 185,
+      "start_line": 190,
+      "end_line": 190,
       "raw": "## 보간기 비디오 런타임\n",
       "level": 2,
       "title": "보간기 비디오 런타임"
@@ -873,43 +887,43 @@
     {
       "id": "b000108",
       "kind": "blank",
-      "start_line": 186,
-      "end_line": 186,
+      "start_line": 191,
+      "end_line": 191,
       "raw": "\n"
     },
     {
       "id": "b000109",
       "kind": "paragraph",
-      "start_line": 187,
-      "end_line": 187,
+      "start_line": 192,
+      "end_line": 192,
       "raw": "설치된 `iild-generate --backend interpolator` 는 시작/종료 프롬프트와 시드를 받아 검증된 MP4 및 PNG 프레임과 메타데이터를 생성합니다. 기존 Diffusers 환경과 Deforum 과 동일한 외부 FFmpeg /FFprobe 도구를 사용하며 OpenCV 또는 추가 인터폴레이션 모델이 필요하지 않습니다. 공유 비디오 모듈, 엔드포인트 런타임 및 예제 JSON 는 Python 참조 파일과 함께 설치됩니다. `--backend interpolator --end-prompt forest --end-seed 43 --print-config` 도 추론 의존성 없이 작동합니다. [인터폴레이터 비디오 생성](interpolator-video.md)을 참조하세요.\n"
     },
     {
       "id": "b000110",
       "kind": "blank",
-      "start_line": 188,
-      "end_line": 188,
+      "start_line": 193,
+      "end_line": 193,
       "raw": "\n"
     },
     {
       "id": "b000111",
       "kind": "html",
-      "start_line": 189,
-      "end_line": 189,
+      "start_line": 194,
+      "end_line": 194,
       "raw": "<a id=\"updating-only-the-generation-runtime\"></a>\n"
     },
     {
       "id": "b000112",
       "kind": "blank",
-      "start_line": 190,
-      "end_line": 190,
+      "start_line": 195,
+      "end_line": 195,
       "raw": "\n"
     },
     {
       "id": "b000113",
       "kind": "heading",
-      "start_line": 191,
-      "end_line": 191,
+      "start_line": 196,
+      "end_line": 196,
       "raw": "## 생성 런타임 만 업데이트합니다.\n",
       "level": 2,
       "title": "생성 런타임 만 업데이트합니다."
@@ -917,15 +931,15 @@
     {
       "id": "b000114",
       "kind": "blank",
-      "start_line": 192,
-      "end_line": 192,
+      "start_line": 197,
+      "end_line": 197,
       "raw": "\n"
     },
     {
       "id": "b000115",
       "kind": "paragraph",
-      "start_line": 193,
-      "end_line": 193,
+      "start_line": 198,
+      "end_line": 198,
       "raw": "`cmake --install build --component Runtime --prefix <existing-prefix>` 는 런처, Python 모듈, 번들 토크나이저/설정 파일 및 문서를 설치합니다. 설치된 네이티브 C++ 라이브러리 및 선택적 백엔드를 유지합니다. 정규 전체 설치에는 동일한 런타임 구성 요소가 포함됩니다. 선택적 Metal 컴파일러가 없는 머신에서 백엔드를 교체하지 않고 Python 추론 수정을 허용합니다. 존재하는 환경 또는 `IILD_PYTHON_EXECUTABLE` 를 사용하여 Python 의존성을 설치하지 않습니다. 위의 문서대로 사용하세요.\n"
     }
   ],
@@ -976,7 +990,7 @@
       "level": 2,
       "title": "수동 CMake 설치",
       "anchor": "수동-cmake-설치",
-      "start_line": 166
+      "start_line": 171
     },
     {
       "block_id": "b000101",
@@ -984,7 +998,7 @@
       "level": 2,
       "title": "디포럼 비디오 런타임",
       "anchor": "디포럼-비디오-런타임",
-      "start_line": 179
+      "start_line": 184
     },
     {
       "block_id": "b000107",
@@ -992,7 +1006,7 @@
       "level": 2,
       "title": "보간기 비디오 런타임",
       "anchor": "보간기-비디오-런타임",
-      "start_line": 185
+      "start_line": 190
     },
     {
       "block_id": "b000113",
@@ -1000,7 +1014,7 @@
       "level": 2,
       "title": "생성 런타임 만 업데이트합니다.",
       "anchor": "생성-런타임-만-업데이트합니다",
-      "start_line": 191
+      "start_line": 196
     }
   ],
   "indexes": {
@@ -1077,28 +1091,28 @@
         "label": "다운로드-이미지 생성",
         "target": "local-image-generation.md",
         "kind": "relative",
-        "line": 151
+        "line": 156
       },
       {
         "block_id": "b000081",
         "label": "HiRes 수정",
         "target": "hires-fix.md",
         "kind": "relative",
-        "line": 153
+        "line": 158
       },
       {
         "block_id": "b000103",
         "label": "Deforum 비디오 생성",
         "target": "deforum-video.md",
         "kind": "relative",
-        "line": 181
+        "line": 186
       },
       {
         "block_id": "b000109",
         "label": "인터폴레이터 비디오 생성",
         "target": "interpolator-video.md",
         "kind": "relative",
-        "line": 187
+        "line": 192
       }
     ],
     "tables": [
