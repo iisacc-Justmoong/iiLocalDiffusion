@@ -20,6 +20,10 @@ from vae_defaults import resolve_vae_selection, verify_vae_selection, load_selec
 
 class VaeDefaultsTests(unittest.TestCase):
     def setUp(self):
+        # These cases exercise the opt-in catalog and its VAE validation rules.
+        catalog = patch.dict(os.environ, {"IILD_GENERATION_RESOURCES": str(ROOT / "resources")})
+        catalog.start()
+        self.addCleanup(catalog.stop)
         self.tmp = resource_fixture.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)

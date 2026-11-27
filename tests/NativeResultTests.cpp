@@ -1,4 +1,5 @@
 #include "Generation/NativeDiffusion.hpp"
+#include "Generation/ImageFilterGeneration.hpp"
 #include "NativeModelUpscalerFixtures.hpp"
 #include "Generation/NativeImageEngineReport.hpp"
 #include "Generation/NativePose.hpp"
@@ -132,6 +133,8 @@ int actualClipSkip = 0;
 bool actualSeamless = false;
 int referenceCapacity = 0, expectedReferenceCount = -1;
 float actualImageStrength = -1;
+bool filterInpaint = false, captureFilterMask = false;
+std::vector<std::uint8_t> actualFilterMask;
 std::vector<int> actualReferenceMarkers;
 float actualEta = 0, expectedDenoise = 0.35f;
 sd_hires_upscaler_t expectedUpscaler = SD_HIRES_UPSCALER_LANCZOS;
@@ -255,6 +258,7 @@ bool sd_set_ip_adapter_inputs(sd_ctx_t *ctx, const sd_ip_adapter_input_t *inputs
 }
 void sd_release_resident_model_memory() { ++runtimeReleaseCalls; }
 bool sd_ctx_supports_image_generation(const sd_ctx_t *) { return true; }
+bool sd_ctx_is_inpaint_model(const sd_ctx_t *) { return filterInpaint; }
 const char *sd_get_model_family(const sd_ctx_t *ctx) { return ctx->refiner ? refinerFamily.c_str() : modelFamily.c_str(); }
 bool sd_ctx_can_refine(const sd_ctx_t *base, const sd_ctx_t *refiner) {
     return base && !base->refiner && refiner && refiner->refiner && refinerCompatible;
@@ -409,6 +413,14 @@ bool generate_image(sd_ctx_t *, const sd_img_gen_params_t *parameters, sd_image_
             && preparedUpscaler == parameters->hires.model_path,
             "Learned upscaler must be prepared before any image generation");
     actualPrompt = parameters->prompt ? parameters->prompt : "";
+    if (captureFilterMask) {
+        actualFilterMask.clear();
+        if (parameters->mask_image.data) {
+            require(parameters->mask_image.channel==1, "Filter mask must be single-channel coverage");
+            actualFilterMask.assign(parameters->mask_image.data,
+                parameters->mask_image.data+std::size_t(parameters->mask_image.width)*parameters->mask_image.height);
+        }
+    }
     controlMarker = parameters->control_image.data ? parameters->control_image.data[0] : -1;
     controlWeight = parameters->control_strength;
     if (expectedReferenceCount >= 0) {
@@ -1137,6 +1149,23 @@ int main(int argc, char **argv) {
                 const auto image = generateNativeAdvancedImage(request, modifiers, components, advanced,
                     NativeComputeBackend::Automatic, cancelled);
                 require(image.error.empty() && actualImageStrength == amount, "Reference strength did not reach img2img: " + image.error);
+            }
+            {
+                ImageFilterGenerationRequest filter;
+                filter.source={2,1,{11,11,11,255,11,11,11,255}};
+                filter.selection={2,1,{255,128}};
+                filter.generation=request; filter.options=modifiers; filter.components=components; filter.components.hires=false;
+                auto prepared=MaskedImageConditioningBuilder{}.execute(filter);
+                require(bool(prepared),"Filter conditioning failed");
+                captureFilterMask=true; filterInpaint=true;
+                auto native=GenerativeFilterExecution{}.execute(filter,*prepared,cancelled);
+                require(native && native->route==FilterGenerationRoute::Inpaint && actualFilterMask==prepared->mask,
+                        "Dedicated inpaint model did not receive the selection mask");
+                filterInpaint=false;
+                auto generic=GenerativeFilterExecution{}.execute(filter,*prepared,cancelled);
+                require(generic && generic->route==FilterGenerationRoute::ImageToImage && actualFilterMask.empty(),
+                        "Image-to-image fallback leaked a dedicated inpaint mask");
+                captureFilterMask=false;
             }
             advanced.references.push_back({32, 64, std::vector<uint8_t>(32 * 64 * 3, 22)});
             const auto beforeUnsupported = generationCalls;

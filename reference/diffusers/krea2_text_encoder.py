@@ -92,7 +92,7 @@ def resolve(args, index, folder):
         raise ValueError('Invalid fallback text encoder catalog.')
     found = [item for item in entries if isinstance(item.get('families'), list) and 'krea2' in item['families']]
     if len(found) != 1 or found[0].get('class_name') != 'Qwen3VLForConditionalGeneration':
-        raise ValueError('Add or sync the verified Qwen3-VL-4B generation resources for Krea2.')
+        raise ValueError('Provide a compatible Qwen3-VL-4B encoder or select a resource catalog containing one for Krea2.')
     item = found[0]
     weight = checked_resource(root, item)
     config_item = item.get('config')

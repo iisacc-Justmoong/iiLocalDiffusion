@@ -483,7 +483,9 @@ class MossControlRuntimeTests(unittest.TestCase):
                                  if method == 'canny' else
                                  ['--control-preprocess', 'depth', '--control-depth-model', str(depth_model)])
                 with contextlib.redirect_stdout(io.StringIO()):
-                    status = generate_any.main(['--model', str(model_dir), '--controlnet', str(path),
+                    # This test explicitly opts in to the caller's fallback catalog.
+                    status = generate_any.main(['--model', str(model_dir),
+                        '--generation-resources', str(ROOT / 'resources'), '--controlnet', str(path),
                         '--control-image', str(image_path), *preprocessing, '--device', 'cpu', '--seed', '9',
                         '--width', '64', '--height', '64', '--steps', '2', '--guidance-scale', guidance,
                         '--prompt', prompt, '--pipeline-inputs', json.dumps({'output_type': 'latent',

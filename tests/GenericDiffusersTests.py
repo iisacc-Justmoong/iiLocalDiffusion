@@ -6,6 +6,7 @@ import resource_fixture
 
 import json
 import hashlib
+import os
 from pathlib import Path
 import subprocess
 import struct
@@ -173,6 +174,10 @@ class GenericDiffusersTests(unittest.TestCase):
                 self.args('--no-default-modifiers')
 
     def setUp(self):
+        # Exercise these historical fallback contracts through an explicit catalog.
+        catalog = patch.dict(os.environ, {"IILD_GENERATION_RESOURCES": str(ROOT / "resources")})
+        catalog.start()
+        self.addCleanup(catalog.stop)
         (ROOT / "build").mkdir(exist_ok=True)
         self.temporary = resource_fixture.TemporaryDirectory(prefix="generic-tests-")
         self.directory = Path(self.temporary.name)

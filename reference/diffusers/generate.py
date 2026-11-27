@@ -239,7 +239,12 @@ def resolve_arguments(args: argparse.Namespace) -> tuple[PipelinePreset | None, 
     resolved.model_selection = selection
     resolved.config_selection = config_selection
     resolved.vae_file = vae_file
-    resolved.vae_selection, resolved.vae_status = resolve_preset_vae(preset, resolved)
+    try:
+        resolved.vae_selection, resolved.vae_status = resolve_preset_vae(preset, resolved)
+    except (ValueError, OSError) as error:
+        # A clean SDK deliberately has no VAE fallback; surface the missing
+        # component through the same CLI contract as other input errors.
+        raise SystemExit(str(error)) from error
     resolved.latents_file = latents_file
     resolved.embeddings_file = embeddings_file
     from generation_defaults import resolve_default_lora, resolve_default_embeddings

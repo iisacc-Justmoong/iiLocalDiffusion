@@ -309,7 +309,8 @@ DefaultVae loadFallbackVae(const std::filesystem::path &directory, const std::st
         for (std::size_t i = 0; i < json_object_array_length(entries); ++i)
             inspect(json_object_array_get_idx(entries, i));
     }
-    if (!item) throw std::runtime_error("Missing fallback VAE for " + requested + "; install the SDK VAE resources.");
+    if (!item) throw std::runtime_error("Missing fallback VAE for " + requested
+        + "; provide a compatible VAE or select a resource catalog containing one.");
     const auto path = resource(root, item);
     const auto configIdentity = validateVaeConfig(root, item, requested);
     if (modelIdentity(manifestPath) != before)
@@ -356,7 +357,7 @@ DefaultLlm loadFallbackLlm(const std::filesystem::path &directory, const std::st
         }
     }
     if (!selected) throw std::runtime_error("Missing " + encoderName + " text encoder for " + family
-        + "; add or sync the SDK generation resources, then try again.");
+        + "; provide a compatible encoder or select a resource catalog containing one.");
     const auto path = llmResource(root, selected);
     if (modelIdentity(manifestPath) != before) throw std::runtime_error("Generation defaults changed while reading.");
     return {path, before + ':' + modelIdentity(path)};

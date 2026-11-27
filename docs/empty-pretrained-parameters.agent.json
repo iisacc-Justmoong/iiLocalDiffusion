@@ -1,0 +1,127 @@
+{
+  "format": "iisacc.agent-document",
+  "schema_version": 1,
+  "document_id": "urn:iisacc:document:7fa0101242b854edd4c35ee9662e58ecbc7a078271eb69d3f189b0adba094a68",
+  "project": {
+    "id": "urn:iisacc:project:SDK%2FiiLocalDiffusion",
+    "name": "iiLocalDiffusion",
+    "root": "SDK/iiLocalDiffusion",
+    "kind": "sdk"
+  },
+  "source": {
+    "path": "docs/empty-pretrained-parameters.md",
+    "sha256": "09092e3d3ff9671c39ca9cb69035ddfa499790941bdb097ad0a4df7809a17767",
+    "bytes": 1823,
+    "line_count": 24,
+    "encoding": "utf-8",
+    "language": "ko"
+  },
+  "document": {
+    "title": "빈 학습 가중치 설치 계약",
+    "role": "guide",
+    "authority": "markdown_source"
+  },
+  "blocks": [
+    {
+      "id": "b000001",
+      "kind": "heading",
+      "start_line": 1,
+      "end_line": 1,
+      "raw": "# 빈 학습 가중치 설치 계약\n",
+      "level": 1,
+      "title": "빈 학습 가중치 설치 계약"
+    },
+    {
+      "id": "b000002",
+      "kind": "blank",
+      "start_line": 2,
+      "end_line": 2,
+      "raw": "\n"
+    },
+    {
+      "id": "b000003",
+      "kind": "paragraph",
+      "start_line": 3,
+      "end_line": 7,
+      "raw": "iiLocalDiffusion의 기본 설치와 소스 트리의 기본 실행 경로는 사전 학습된\n체크포인트, 임베딩, LoRA, 텍스트 인코더, VAE 또는 그 밖의 모델 가중치를\n제공하거나 자동 선택하지 않는다. 기본 리소스 명세에는 빈 수정자 목록만\n포함하며 모델을 생성하려면 호출자가 필요한 모델과 구성 요소를 지정한다.\n모델 파일 자체에 들어 있는 구성 요소는 호출자가 선택한 모델의 일부이다.\n"
+    },
+    {
+      "id": "b000004",
+      "kind": "blank",
+      "start_line": 8,
+      "end_line": 8,
+      "raw": "\n"
+    },
+    {
+      "id": "b000005",
+      "kind": "paragraph",
+      "start_line": 9,
+      "end_line": 12,
+      "raw": "개발 리소스에 사용자가 별도로 보관한 파일은 기본 카탈로그에 등록하거나\n설치 패키지에 복사하지 않는다. 명시적으로 지정한 리소스 카탈로그와 모델\n입력은 기존 인터페이스로 계속 사용할 수 있다. 종전 설치에 남은 기본\n가중치는 새 설치에서 제거해야 한다.\n"
+    },
+    {
+      "id": "b000006",
+      "kind": "blank",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "\n"
+    },
+    {
+      "id": "b000007",
+      "kind": "paragraph",
+      "start_line": 14,
+      "end_line": 15,
+      "raw": "설치본의 리소스 준비 스크립트에는 필요한 모델의 식별 정보가 들어 있는 별도\n카탈로그를 제공해야 한다. 빈 기본 카탈로그에는 다운로드할 모델이 등록되지 않는다.\n"
+    },
+    {
+      "id": "b000008",
+      "kind": "blank",
+      "start_line": 16,
+      "end_line": 16,
+      "raw": "\n"
+    },
+    {
+      "id": "b000009",
+      "kind": "paragraph",
+      "start_line": 17,
+      "end_line": 18,
+      "raw": "수치 샘플링 설정과 아키텍처 구성은 실행 계약이며 학습된 모델 가중치가\n아니다. 이 명세는 호출자가 선택한 가중치에 대한 로딩 기능을 제거하지 않는다.\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 19,
+      "end_line": 19,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "kind": "paragraph",
+      "start_line": 20,
+      "end_line": 24,
+      "raw": "빈 기본 카탈로그를 검사하는 테스트는 학습 가중치가 필요 없다. 명시적인\n카탈로그와 실제 구성 요소의 호환성을 검증하는 일부 기존 회귀 테스트는\n개발 작업공간에 별도로 제공된 `resources/generation-defaults.json`과 해당\n파일을 필요로 하므로, 이 리소스가 없는 환경에서는 해당 테스트가 실패하거나\n건너뛰어질 수 있다. 이 테스트 리소스는 기본 SDK 설치에 포함되지 않는다.\n"
+    }
+  ],
+  "outline": [
+    {
+      "block_id": "b000001",
+      "parent_id": null,
+      "level": 1,
+      "title": "빈 학습 가중치 설치 계약",
+      "anchor": "빈-학습-가중치-설치-계약",
+      "start_line": 1
+    }
+  ],
+  "indexes": {
+    "directive_candidates": [],
+    "commands": [],
+    "links": [],
+    "tables": []
+  },
+  "provenance": {
+    "generator": "workspace-docs",
+    "version": "compat-fallback-1",
+    "profile": "lossless-blocks-v1",
+    "derived": true
+  }
+}

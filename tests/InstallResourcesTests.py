@@ -99,7 +99,7 @@ class InstallResourcesTests(unittest.TestCase):
             subprocess.run([sys.executable, '-c', code, str(expected_root), *modules],
                            env=env, check=True, capture_output=True, text=True)
 
-    def test_only_public_resource_inputs_are_installed(self):
+    def test_caller_owned_resource_inputs_are_not_installed(self):
         with resource_fixture.TemporaryDirectory(prefix="install-resources-") as temporary:
             workspace = Path(temporary)
             provider = resource_runner._provider()
@@ -155,17 +155,7 @@ class InstallResourcesTests(unittest.TestCase):
                             "--prefix", str(stage)], check=True, capture_output=True, text=True)
             installed = stage / "resources"
             actual = {p.relative_to(installed).as_posix() for p in installed.rglob("*") if p.is_file()}
-            self.assertEqual(actual, {"vae/model.safetensors", "vae/config.json", "vae/NOTICE.md",
-                                      "text_encoders/qwen3vl-4b/config.json",
-                                      "text_encoders/qwen3vl-4b/tokenizer_config.json",
-                                      "text_encoders/qwen3vl-4b/vocab.json", "text_encoders/qwen3vl-4b/merges.txt",
-                                      "text_encoders/qwen35-9b/config.json", "text_encoders/qwen35-9b/tokenizer_config.json",
-                                      "text_encoders/qwen35-9b/vocab.json", "text_encoders/qwen35-9b/merges.txt",
-                                      "text_encoders/flux1-clip/vocab.json", "text_encoders/flux1-clip/merges.txt",
-                                      "text_encoders/flux1-clip/tokenizer_config.json", "text_encoders/flux1-clip/special_tokens_map.json",
-                                      "text_encoders/flux1-t5/tokenizer.json", "text_encoders/flux1-t5/tokenizer_config.json",
-                                      "text_encoders/flux1-t5/special_tokens_map.json",
-                                      "text_encoders/flux1-clip-config/config.json", "text_encoders/flux1-t5-config/config.json"})
+            self.assertEqual(actual, set())
 
 
 if __name__ == "__main__":

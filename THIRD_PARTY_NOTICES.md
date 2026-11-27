@@ -1,5 +1,9 @@
 # Third-party notices
 
+The optional Python image-filter extension includes pybind11 3.1.0 headers
+(BSD-3-Clause). Its copyright and license are installed in
+`share/doc/iiLocalDiffusion/licenses/pybind11/LICENSE`.
+
 The native ModelPackaging static module uses OpenSSL Crypto (Apache-2.0)
 for streaming SHA-256 and the existing json-c dependency for manifest parsing.
 OpenSSL is linked from the installed platform distribution; its original
@@ -16,7 +20,7 @@ into Qt/OpenCV/Python-free native C++, with bounded validation and an analytic
 rasterizer, from IDEA-Research/DWPose revision
 `3dca5db79d9f9ffdd378753ddf6ec66535aace88`. Copyright 2023 IDEA and
 2018-2020 Open-MMLab (Apache-2.0); the complete original license/attributions
-are retained and installed in `docs/licenses/DWPose.txt`. No pretrained
+are retained and installed in `docs/Licenses/DWPose.txt`. No pretrained
 detector/pose weights are included; weight licenses remain separate.
 
 The optional in-process image backend uses stable-diffusion.cpp
@@ -34,7 +38,7 @@ copies, with source and derivative hashes recorded in that manifest.
 
 The optional Windows DirectX 12 model backend uses the native Dawn WebGPU
 implementation (BSD-3-Clause) supplied by the build's Dawn package. The Dawn
-license is included in `docs/licenses/Dawn-BSD-3-Clause.txt`. Dawn distributions
+license is included in `docs/Licenses/Dawn-BSD-3-Clause.txt`. Dawn distributions
 may also include separately licensed components; their matching notices remain
 part of the distribution used for the build.
 
@@ -200,5 +204,5 @@ Source: https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base/tree/85975793d8b3d4
 Native CPU super-resolution implements model tensor layouts and operations described by
 [SwinIR](https://github.com/JingyunLiang/SwinIR/tree/6545850fbf8df298df73d81f3e8cba638787c8bd)
 (Apache-2.0) and [Real-ESRGAN SRVGG](https://github.com/xinntao/Real-ESRGAN/tree/a4abfb2979a7bbff3f69f58f58ae324608821e27)
-(BSD-3-Clause). Their license texts are distributed in `docs/licenses/`. Model
+(BSD-3-Clause). Their license texts are distributed in `docs/Licenses/`. Model
 weights are supplied separately and can have different licenses.

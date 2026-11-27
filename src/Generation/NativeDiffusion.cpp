@@ -1,4 +1,5 @@
 #include "NativeDiffusion.hpp"
+#include "ImageFilterGeneration.hpp"
 #include "NativePose.hpp"
 #include "NativeCachePolicy.hpp"
 #include "NativeModelPaths.hpp"
@@ -192,7 +193,9 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
     const std::filesystem::path &explicitVae = {}, const NativeModelComponents *components = nullptr,
     const NativeSamplingControls *sampling = nullptr, bool residentWeights = false,
     const NativeAdvancedControls *advanced = nullptr, NativeImageReport *report = nullptr,
-    bool applyComponentSettings = true, HiresSelection *hiresSelection = nullptr)
+    bool applyComponentSettings = true, HiresSelection *hiresSelection = nullptr,
+    const MaskedImageConditioning *filterConditioning = nullptr,
+    FilterGenerationRoute *filterRoute = nullptr)
 {
     NativeGenerationResult result;
     native_detail::NativeTelemetry telemetry;
@@ -1002,6 +1005,17 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
                 parameters.ref_images_count = static_cast<int>(referenceImages.size());
             }
         }
+        if (filterConditioning) {
+            const auto &input=*filterConditioning;
+            if (!advanced || advanced->hires || advanced->references.size()!=1 ||
+                input.image.width!=request.width || input.image.height!=request.height ||
+                input.mask.size()!=std::size_t(request.width)*request.height)
+                throw std::runtime_error("Invalid native image-filter mask or reference image.");
+            const bool inpaint=sd_ctx_is_inpaint_model(context);
+            if (filterRoute) *filterRoute=inpaint ? FilterGenerationRoute::Inpaint : FilterGenerationRoute::ImageToImage;
+            if (inpaint) parameters.mask_image={static_cast<uint32_t>(input.image.width),
+                static_cast<uint32_t>(input.image.height),1,const_cast<uint8_t *>(input.mask.data())};
+        }
         auto selectedLoras = options.loras;
         if (selectedLoras.empty() && options.defaultModifiers) {
             const auto canonicalFamily = native_detail::canonicalLoraFamily(family);
@@ -1483,6 +1497,30 @@ NativeGenerationResult generateNativeAdvancedImage(const NativeGenerationRequest
     return nativeImage(request, options, cancelled, progress, control, false, backend,
                        preview, nullptr, 1.0f, resolved.vae, &resolved, nullptr, true, &advanced);
 }
+
+namespace native_detail {
+// The public filter object supplies all model, image and cancellation inputs;
+// nativeImage owns the established cache lock and checks the loaded model.
+FilterExecutionResult executeNativeImageFilter(const ImageFilterGenerationRequest &input,
+                                               const MaskedImageConditioning &conditioning,
+                                               const std::atomic_bool &cancelled)
+{
+    auto request=input.generation;
+    request.width=conditioning.image.width;
+    request.height=conditioning.image.height;
+    auto components=input.components;
+    components.hires=false;
+    NativeAdvancedControls advanced;
+    advanced.hires=false;
+    advanced.imageStrength=input.imageStrength;
+    advanced.references={conditioning.image};
+    FilterExecutionResult result;
+    result.image=nativeImage(request,input.options,cancelled,{}, {}, false,input.backend,
+        {},nullptr,1.f,components.vae,&components,nullptr,true,&advanced,nullptr,true,nullptr,
+        &conditioning,&result.route);
+    return result;
+}
+} // namespace native_detail
 NativeGenerationResult generateNativeAdvancedImageWithUpscaler(const NativeGenerationRequest &request,
     const NativeGenerationOptions &options, const NativeModelComponents &components,
     const NativeAdvancedControls &advanced, Upscaler &upscaler, const UpscaleOptions &upscaleOptions,

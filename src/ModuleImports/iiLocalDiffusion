@@ -11,6 +11,7 @@
 #include <Generation/NativeUpscalerBridge.hpp>
 #include <Generation/GenerationIO.hpp>
 #include <Generation/NativeDiffusion.hpp>
+#include <Generation/ImageFilterGeneration.hpp>
 #include <Generation/NativeVaeInspection.hpp>
 #include <Generation/NativeTextEncoderInspection.hpp>
 #include <Generation/ImageModelRouting.hpp>

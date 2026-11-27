@@ -18,19 +18,17 @@ identity = inspect_downloaded_model(
 
 결과는 JSON 호환 사전입니다.
 
-|필드|의미|
-| --- | --- |
-| `format` |`safetensors`, `gguf` 또는 `pytorch` 컨테이너|
-| `base_model` |메타데이터의 정확한 카탈로그 검증 Civita 카테고리 또는 null|
-| `architecture` |Tensor 파생 아키텍처 또는 명시적으로 선언된 카테고리 패밀리|
-| `preset`, `pipeline_class` |호환되는 초기 생성 경로 또는 경로가 설정되지 않은 경우 null|
-| `role` |`checkpoint`, `lora`, `vae`, `embedding`, `controlnet`, 다른 선언된 구성요소 유형, 또는 `unknown`|
-| `weights_role` |`denoiser` 생성 모델에 내장된 VAE 또는 텍스트 인코더 가중치에 대한 증거가 부족한 경우 그렇지 않으면 구성 요소 역할|
-| `available_components`, `missing_components` |이 컨테이너에서 디노이저, VAE 및 텍스트 인코더 가중치가 발생한다는 증거입니다. 이는 완전한 구성 요소 무결성 검사가 아닙니다.|
-| `prediction_type` |선언 시 명시적 엡실론, v-예측, 샘플 또는 흐름 매개변수화|
-| `task` |필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다.|
-| `confidence` |`exact` 는 제공된 SHA256 가 일치함을 의미하며, `metadata` 는 해시 없이 카테고리가 선언됨을 의미하고, `architecture` 는 구조가 인식됨을 의미하며, `unknown` 는 라우트가 설정되지 않음을 의미합니다.|
-| `evidence`, `role_guidance` |구성 요소에 대한 검사 기준 및 적절한 첨부 인수|
+- 필드: `format`; 의미: `safetensors`, `gguf` 또는 `pytorch` 컨테이너
+- 필드: `base_model`; 의미: 메타데이터의 정확한 카탈로그 검증 Civita 카테고리 또는 null
+- 필드: `architecture`; 의미: Tensor 파생 아키텍처 또는 명시적으로 선언된 카테고리 패밀리
+- 필드: `preset`, `pipeline_class`; 의미: 호환되는 초기 생성 경로 또는 경로가 설정되지 않은 경우 null
+- 필드: `role`; 의미: `checkpoint`, `lora`, `vae`, `embedding`, `controlnet`, 다른 선언된 구성요소 유형, 또는 `unknown`
+- 필드: `weights_role`; 의미: `denoiser` 생성 모델에 내장된 VAE 또는 텍스트 인코더 가중치에 대한 증거가 부족한 경우 그렇지 않으면 구성 요소 역할
+- 필드: `available_components`, `missing_components`; 의미: 이 컨테이너에서 디노이저, VAE 및 텍스트 인코더 가중치가 발생한다는 증거입니다. 이는 완전한 구성 요소 무결성 검사가 아닙니다.
+- 필드: `prediction_type`; 의미: 선언 시 명시적 엡실론, v-예측, 샘플 또는 흐름 매개변수화
+- 필드: `task`; 의미: 필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다.
+- 필드: `confidence`; 의미: `exact` 는 제공된 SHA256 가 일치함을 의미하며, `metadata` 는 해시 없이 카테고리가 선언됨을 의미하고, `architecture` 는 구조가 인식됨을 의미하며, `unknown` 는 라우트가 설정되지 않음을 의미합니다.
+- 필드: `evidence`, `role_guidance`; 의미: 구성 요소에 대한 검사 기준 및 적절한 첨부 인수
 
 `exact` 는 제공된 메타데이터로 설명된 로컬 파일을 식별합니다. 메타데이터 발행자를 인증하거나 성공적인 생성을 증명하지 않습니다. VAE /text 인코더 텐서 이름의 존재가 모든 필수 가중치, 토크나이저 또는 스케줄러 구성이 포함되었음을 확립하기에 충분하지 않습니다.
 

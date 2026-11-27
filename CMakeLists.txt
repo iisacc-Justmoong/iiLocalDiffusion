@@ -10,6 +10,7 @@ include(./cmake/ModuleImports.cmake)
 # File creation is owned by iiFileProvider.
 find_package(iiFileProviderNative 0.8.2 CONFIG REQUIRED HINTS "$ENV{IIFILEPROVIDER_PREFIX}" "$ENV{HOME}/.local/SDK/iiFileProvider")
 link_libraries(iiFileProvider::Native)
+find_package(iiSDKCore 0.20 CONFIG REQUIRED COMPONENTS Contracts HINTS "$ENV{HOME}/.local/SDK/iiSDKCore")
 
 
 
@@ -85,6 +86,12 @@ endif()
 
 option(IILD_BUILD_TOOLS "Build iiLocalDiffusion command-line tools" ${PROJECT_IS_TOP_LEVEL})
 option(IILD_INSTALL_PYTHON_REFERENCE "Install the Python generation/merge entry points and reference sources" ON)
+if(CMAKE_CROSSCOMPILING)
+    set(_iild_filter_python_default OFF)
+else()
+    set(_iild_filter_python_default ON)
+endif()
+option(IILD_BUILD_IMAGE_FILTER_PYTHON "Build native Python image-filter objects" ${_iild_filter_python_default})
 option(IILD_ENABLE_COREML "Build the Apple Core ML component runtime" ${APPLE})
 if(IILD_ENABLE_COREML AND NOT APPLE)
     message(FATAL_ERROR "Core ML requires an Apple platform; set IILD_ENABLE_COREML=OFF")
@@ -101,6 +108,7 @@ add_library(iiLocalDiffusion SHARED
     src/Compute/TorchLinearBackend.cpp
     src/Flux/FluxModelManifest.cpp
     src/Generation/GenerationIO.cpp
+    src/Generation/ImageFilterGeneration.cpp
     src/Generation/NativeDiffusion.cpp
     src/Generation/NativeUpscaler.cpp
     src/Generation/NativeModelUpscaler.cpp
@@ -124,6 +132,7 @@ add_library(iiLocalDiffusion SHARED
     src/StableDiffusion/StableDiffusionModelManifest.cpp
 )
 add_library(iiLocalDiffusion::iiLocalDiffusion ALIAS iiLocalDiffusion)
+target_link_libraries(iiLocalDiffusion PUBLIC iiSDKCore::Contracts)
 target_compile_definitions(iiLocalDiffusion PRIVATE
     IILD_HAS_NATIVE_DIFFUSION=$<BOOL:${IILD_ENABLE_NATIVE_DIFFUSION}>
     IILD_HAS_MODEL_GPU=$<BOOL:${IILD_ENABLE_NATIVE_DIFFUSION}>
@@ -133,7 +142,7 @@ target_compile_definitions(iiLocalDiffusion PRIVATE
     IILD_NATIVE_CPU_VAE=$<STREQUAL:${CMAKE_SYSTEM_NAME},iOS>)
 target_compile_definitions(iiLocalDiffusion PRIVATE
     IILD_BUILD_LIBRARY_DIRECTORY="$<TARGET_FILE_DIR:iiLocalDiffusion>"
-    IILD_BUILD_RESOURCE_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+    IILD_BUILD_RESOURCE_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/resources/empty")
 target_link_libraries(iiLocalDiffusion PRIVATE ${CMAKE_DL_LIBS})
 if(IILD_ENABLE_NATIVE_DIFFUSION)
     target_sources(iiLocalDiffusion PRIVATE src/Generation/NativeModelGpu.cpp)
@@ -245,14 +254,14 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
         # Exercise the production adapter against controlled C API results.
         # No model download or GPU inference is needed to cover output handling.
         foreach(result_test IN ITEMS NativeResultTests NativeMobileResultTests)
-            add_executable(${result_test} tests/NativeResultTests.cpp src/Generation/NativeDiffusion.cpp src/Generation/NativeUpscaler.cpp src/Generation/NativeModelUpscaler.cpp src/Generation/NativeSwinIR.cpp src/Generation/NativeUpscalerBridge.cpp src/Generation/NativeImageEngineReport.cpp src/Generation/NativeImageBridge.cpp src/Generation/GenerationDefaults.cpp src/Generation/NativeModelInspection.cpp)
+            add_executable(${result_test} tests/NativeResultTests.cpp src/Generation/ImageFilterGeneration.cpp src/Generation/NativeDiffusion.cpp src/Generation/NativeUpscaler.cpp src/Generation/NativeModelUpscaler.cpp src/Generation/NativeSwinIR.cpp src/Generation/NativeUpscalerBridge.cpp src/Generation/NativeImageEngineReport.cpp src/Generation/NativeImageBridge.cpp src/Generation/GenerationDefaults.cpp src/Generation/NativeModelInspection.cpp)
             target_include_directories(${result_test} PRIVATE src
                 $<TARGET_PROPERTY:stable-diffusion,INTERFACE_INCLUDE_DIRECTORIES>)
             target_compile_features(${result_test} PRIVATE cxx_std_23)
             target_compile_definitions(${result_test} PRIVATE IILD_HAS_NATIVE_DIFFUSION=1 iiLocalDiffusion_EXPORTS
                 IILD_NATIVE_CPU_VAE=$<STREQUAL:${result_test},NativeMobileResultTests>
                 IILD_BUILD_LIBRARY_DIRECTORY="$<TARGET_FILE_DIR:${result_test}>"
-                IILD_BUILD_RESOURCE_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/resources")
+                IILD_BUILD_RESOURCE_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/resources/empty")
             target_link_libraries(${result_test} PRIVATE Threads::Threads ${IILD_JSON_C_TARGET} zip ${CMAKE_DL_LIBS})
             if(NOT CMAKE_CROSSCOMPILING AND (APPLE OR IILD_MODEL_GPU_DIRECTX OR IILD_MODEL_GPU_VULKAN))
                 if(APPLE)
@@ -269,6 +278,10 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
                 target_link_libraries(${result_test} PRIVATE ggml)
             endif()
             iild_resource_test(${result_test} ${result_test} "@WORK@/${result_test}-contract")
+            # Preserve the existing explicit-catalog modifier/fallback tests;
+            # the shipped empty catalog has its own native contract test.
+            set_tests_properties(${result_test} PROPERTIES
+                ENVIRONMENT "IILD_GENERATION_RESOURCES=${CMAKE_CURRENT_SOURCE_DIR}/resources")
         endforeach()
         if(IILD_MODEL_GPU_VULKAN AND (APPLE OR IILD_MODEL_GPU_DIRECTX) AND NOT CMAKE_CROSSCOMPILING)
             iild_resource_test(NativeResultVulkanTests NativeResultTests "@WORK@/native-vulkan-hires-contract")
@@ -456,7 +469,7 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     endif()
 endif()
 
-target_compile_features(iiLocalDiffusion PUBLIC cxx_std_20 PRIVATE cxx_std_23)
+target_compile_features(iiLocalDiffusion PUBLIC cxx_std_23)
 set_target_properties(iiLocalDiffusion PROPERTIES
     CXX_EXTENSIONS OFF
     CXX_VISIBILITY_PRESET hidden
@@ -476,6 +489,36 @@ target_link_libraries(iiLocalDiffusion
         ${IILD_JSON_C_TARGET}
         Threads::Threads
 )
+
+if(IILD_BUILD_IMAGE_FILTER_PYTHON)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter Development.Module)
+    Python3_add_library(iild_image_filter MODULE WITH_SOABI src/Generation/ImageFilterPython.cpp)
+    target_compile_features(iild_image_filter PRIVATE cxx_std_23)
+    target_include_directories(iild_image_filter PRIVATE ThirdParty/pybind11/include)
+    target_link_libraries(iild_image_filter PRIVATE iiLocalDiffusion)
+    if(MSVC)
+        target_compile_options(iild_image_filter PRIVATE /O1)
+    else()
+        target_compile_options(iild_image_filter PRIVATE -O1)
+    endif()
+    if(APPLE)
+        set_target_properties(iild_image_filter PROPERTIES INSTALL_RPATH "@loader_path/../..")
+    elseif(UNIX)
+        set_target_properties(iild_image_filter PROPERTIES INSTALL_RPATH "$ORIGIN/../..")
+    endif()
+    if(WIN32)
+        set(_iild_filter_python_dir "${CMAKE_INSTALL_BINDIR}/iiLocalDiffusion/python")
+    else()
+        set(_iild_filter_python_dir "${CMAKE_INSTALL_LIBDIR}/iiLocalDiffusion/python")
+    endif()
+    install(TARGETS iild_image_filter LIBRARY DESTINATION "${_iild_filter_python_dir}" COMPONENT Runtime
+        RUNTIME DESTINATION "${_iild_filter_python_dir}" COMPONENT Runtime)
+    if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
+        add_test(NAME ImageFilterPythonTests COMMAND "${CMAKE_COMMAND}" -E env
+            "PYTHONPATH=$<TARGET_FILE_DIR:iild_image_filter>" "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/ImageFilterPythonTests.py")
+    endif()
+endif()
 
 if(IILD_ENABLE_MLX)
     target_link_libraries(iiLocalDiffusion PRIVATE mlx)
@@ -590,7 +633,17 @@ if(IILD_BUILD_TOOLS)
 endif()
 
 if(PROJECT_IS_TOP_LEVEL AND BUILD_TESTING)
+    add_executable(ImageFilterGenerationTests tests/ImageFilterGenerationTests.cpp
+        tests/ImageFilterBackendStub.cpp src/Generation/ImageFilterGeneration.cpp)
+    target_include_directories(ImageFilterGenerationTests PRIVATE src)
+    target_compile_definitions(ImageFilterGenerationTests PRIVATE iiLocalDiffusion_EXPORTS)
+    target_compile_features(ImageFilterGenerationTests PRIVATE cxx_std_23)
+    add_test(NAME ImageFilterGenerationTests COMMAND ImageFilterGenerationTests)
     find_package(Python3 3.10 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME ImageFilterDocumentationTests COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/sync_image_filter_docs.py" --check)
+    endif()
     add_executable(ModelInspectionCacheTests tests/ModelInspectionCacheTests.cpp)
     target_compile_features(ModelInspectionCacheTests PRIVATE cxx_std_23)
     target_link_libraries(ModelInspectionCacheTests PRIVATE iiLocalDiffusion::ModelPackaging iiFileProvider::Native)
@@ -616,6 +669,8 @@ if(PROJECT_IS_TOP_LEVEL AND BUILD_TESTING)
         get_target_property(iild_patch_source stable-diffusion SOURCE_DIR)
         add_test(NAME NativeIndexPatchTests COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/NativeIndexPatchTests.py" "${iild_patch_source}" "${GIT_EXECUTABLE}")
+        add_test(NAME NativeFilterCapabilityPatchTests COMMAND "${Python3_EXECUTABLE}" -B
+            "${CMAKE_CURRENT_SOURCE_DIR}/tests/NativeFilterCapabilityPatchTests.py" "${iild_patch_source}" "${GIT_EXECUTABLE}")
     endif()
     if(CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND NOT CMAKE_CROSSCOMPILING AND TARGET iild-model-package)
         iild_resource_script_test(iiLocalDiffusion.ModelPackagingComponentInstall
@@ -780,6 +835,7 @@ if(PROJECT_IS_TOP_LEVEL AND BUILD_TESTING)
         )
 
         foreach(generation_test IN ITEMS
+                EmptyPretrainedParametersTests
                 GenerationOptionsTests GenerationOutputTests GenerationSeedTests GenerationPreviewTests InferenceCacheTests InferenceWorkerFailureTests MetadataValidationTests PersistentModelHashTests ModelPreparationCacheTests ForegroundInferenceTests
                 DeforumOptionsTests DeforumRuntimeTests DeforumMediaTests
                 InterpolatorOptionsTests InterpolatorRuntimeTests InterpolatorMediaTests
@@ -791,12 +847,14 @@ if(PROJECT_IS_TOP_LEVEL AND BUILD_TESTING)
                 TextEmbeddingOptionsTests TextEmbeddingRuntimeTests GenerationDefaultsTests VaeDefaultsTests VaeDefaultsRuntimeTests LongClipConditioningTests UniversalLoraTests)
             add_test(NAME ${generation_test}
                 COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/${generation_test}.py")
+            # Python may invoke the native metadata bridge even in an options
+            # test. Pin that bridge to this build rather than a stale checkout.
             set_tests_properties(${generation_test} PROPERTIES
-                ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1")
+                ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1;IILD_NATIVE_LIBRARY=$<TARGET_FILE:iiLocalDiffusion>")
         endforeach()
         # This in-memory worker test needs no generated bytecode or test files.
         set_tests_properties(InferenceWorkerFailureTests PROPERTIES
-            ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1")
+            ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1;IILD_NATIVE_LIBRARY=$<TARGET_FILE:iiLocalDiffusion>")
         # The ABI test must load the library from this configuration, not an
         # unrelated or stale binary in the checkout's default build directory.
         set_tests_properties(NativeVideoTests WanDirectoryRoutingTests ShardedSymlinkTests PROPERTIES
@@ -813,7 +871,7 @@ if(PROJECT_IS_TOP_LEVEL AND BUILD_TESTING)
             add_test(NAME ${model_compatibility_test}
                 COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/${model_compatibility_test}.py")
             set_tests_properties(${model_compatibility_test} PROPERTIES
-                ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1")
+                ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1;IILD_NATIVE_LIBRARY=$<TARGET_FILE:iiLocalDiffusion>")
         endforeach()
         set_tests_properties(GgufComponentRuntimeTests PROPERTIES SKIP_REGULAR_EXPRESSION "skipped=1")
         foreach(moss_hires_test IN ITEMS MossHiresMathTests MossHiresRuntimeTests)
@@ -921,10 +979,20 @@ install(FILES src/ModelPackaging/python/iild_model_packaging.py
     DESTINATION ${CMAKE_INSTALL_DATADIR}/iiLocalDiffusion/python COMPONENT ModelPackaging)
 
 install(FILES README.md THIRD_PARTY_NOTICES.md DESTINATION ${CMAKE_INSTALL_DOCDIR} COMPONENT Runtime)
+install(FILES ThirdParty/pybind11/LICENSE DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses/pybind11 COMPONENT Runtime)
 install(DIRECTORY docs DESTINATION ${CMAKE_INSTALL_DOCDIR} COMPONENT Runtime FILES_MATCHING PATTERN "*.md" PATTERN "*.json")
-install(FILES docs/licenses/DWPose.txt docs/licenses/SwinIR-Apache-2.0.txt docs/licenses/Real-ESRGAN-BSD-3-Clause.txt docs/licenses/Dawn-BSD-3-Clause.txt
+# Accommodate existing checkouts with either directory spelling, including
+# case-sensitive filesystems where the tracked spelling is lowercase.
+set(iild_license_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/docs/Licenses")
+if(NOT EXISTS "${iild_license_source_dir}/DWPose.txt")
+    set(iild_license_source_dir "${CMAKE_CURRENT_SOURCE_DIR}/docs/licenses")
+endif()
+install(FILES "${iild_license_source_dir}/DWPose.txt" "${iild_license_source_dir}/SwinIR-Apache-2.0.txt"
+    "${iild_license_source_dir}/Real-ESRGAN-BSD-3-Clause.txt" "${iild_license_source_dir}/Dawn-BSD-3-Clause.txt"
     DESTINATION ${CMAKE_INSTALL_DOCDIR}/docs/licenses COMPONENT Runtime)
-install(FILES resources/generation-defaults.json resources/README.md
+install(CODE "set(IILD_RETIRE_DATA_DIR \"${CMAKE_INSTALL_DATADIR}\")\ninclude(\"${CMAKE_CURRENT_SOURCE_DIR}/cmake/IildRetireBundledWeights.cmake\")"
+    COMPONENT Runtime)
+install(FILES resources/empty/generation-defaults.json
     DESTINATION ${CMAKE_INSTALL_DATADIR}/iiLocalDiffusion/resources COMPONENT Runtime)
 install(FILES scripts/provision_flux1_text_encoders.py scripts/provision_flux1_schnell.py scripts/provision_flux1_canny.py scripts/provision_anima_text_encoder.py
     scripts/provision_krea2.py scripts/provision_depth_anything_v2.py scripts/provision_moss_text_encoder.py
@@ -1027,7 +1095,7 @@ install(
 )
 
 install(
-    FILES src/Generation/NativeUpscaler.hpp src/Generation/NativeUpscalerBridge.hpp src/Generation/GenerationIO.hpp src/Generation/NativeDiffusion.hpp src/Generation/NativeVaeInspection.hpp src/Generation/NativeTextEncoderInspection.hpp src/Generation/ImageModelRouting.hpp src/Generation/ImagePackageBridge.hpp src/Generation/NativeExecutionControl.hpp src/Generation/NativeImageBridge.hpp src/Generation/NativeVideo.hpp src/Generation/NativeVideoBridge.hpp src/Generation/ImageParameters.hpp src/Generation/ImageWatermark.hpp src/Generation/NativePose.hpp
+    FILES src/Generation/NativeUpscaler.hpp src/Generation/NativeUpscalerBridge.hpp src/Generation/GenerationIO.hpp src/Generation/NativeDiffusion.hpp src/Generation/ImageFilterGeneration.hpp src/Generation/NativeVaeInspection.hpp src/Generation/NativeTextEncoderInspection.hpp src/Generation/ImageModelRouting.hpp src/Generation/ImagePackageBridge.hpp src/Generation/NativeExecutionControl.hpp src/Generation/NativeImageBridge.hpp src/Generation/NativeVideo.hpp src/Generation/NativeVideoBridge.hpp src/Generation/ImageParameters.hpp src/Generation/ImageWatermark.hpp src/Generation/NativePose.hpp
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Generation
 )
 

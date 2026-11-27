@@ -22,6 +22,8 @@ class GenerationDefaultsTests(unittest.TestCase):
     def request(self, preset="sdxl-base", **values):
         model = ROOT / "tests/fixtures" / {"sdxl-base": "sdxl-base-manifest", "sd15": "sd-v1-manifest",
                                          "flux1-schnell": "flux1-schnell-manifest"}[preset]
+        # These cases exercise an explicitly selected, caller-owned catalog.
+        values.setdefault("generation_resources", str(ROOT / "resources"))
         return generate.resolve_request({"preset": preset, "model": str(model), **values})[1]
 
     def test_sdxl_keeps_all_seven_embeddings_without_automatic_lora(self):
@@ -76,7 +78,7 @@ class GenerationDefaultsTests(unittest.TestCase):
                 self.request(generation_resources=directory)
 
     def test_all_manifest_identities_match_actual_files(self):
-        root, manifest = read_defaults()
+        root, manifest = read_defaults(ROOT / "resources")
         for item in [*fallback_loras(manifest), *manifest["negative_embeddings"]]:
             file = checked_resource(root, item)
             self.assertEqual(file.sha256, item["sha256"])

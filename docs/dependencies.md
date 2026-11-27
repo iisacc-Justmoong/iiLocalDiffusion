@@ -92,16 +92,14 @@ Metal 는 애플 실리콘에서 빌드되며, CUDA 소스 구성은 Linux / NVI
 
 `cmake/IildMlx.cmake` 핀은 버전 및 SHA-256별로 종속성을 가져왔습니다.
 
-|의존성|버전|라이센스|사용|
-|---|---|---|---|
-|MLX, 번들 JACCL 코드 포함| 0.32.2 | MIT |네이티브 계산/런타임|
-|애플 메탈-CPP| 26 | Apache-2.0|Metal   C++  바인딩,  Metal  빌드만|
-|nlohmann/json| 3.11.3 | MIT |프라이빗 MLX safetensors 메타데이터 및 번들 코드|
-|fmt| 12.1.0 | MIT |비공개 MLX 형식 지정|
-| NVIDIA CCCL | 3.1.3 |Apache-2.0(상위 공급 측 예외 포함)|CUDA 장치/JIT 헤더|
-| NVIDIA NVTX | 3.1.1 |Apache-2.0(LLVM 예외 포함)|CUDA 프로파일링 주석|
-|NVIDIA cuDNN 프런트엔드| 1.16.0 | MIT |CUDA 신경 연산 설명자|
-|NVIDIA CUTLASS 헤더| 4.4.2 |BSD-3-Clause|CUDA 매트릭스 커널/JIT 헤더|
+- 의존성: MLX, 번들 JACCL 코드 포함; 버전: 0.32.2; 라이센스: MIT; 사용: 네이티브 계산/런타임
+- 의존성: 애플 메탈-CPP; 버전: 26; 라이센스: Apache-2.0; 사용: Metal   C++  바인딩,  Metal  빌드만
+- 의존성: nlohmann/json; 버전: 3.11.3; 라이센스: MIT; 사용: 프라이빗 MLX safetensors 메타데이터 및 번들 코드
+- 의존성: fmt; 버전: 12.1.0; 라이센스: MIT; 사용: 비공개 MLX 형식 지정
+- 의존성: NVIDIA CCCL; 버전: 3.1.3; 라이센스: Apache-2.0(상위 공급 측 예외 포함); 사용: CUDA 장치/JIT 헤더
+- 의존성: NVIDIA NVTX; 버전: 3.1.1; 라이센스: Apache-2.0(LLVM 예외 포함); 사용: CUDA 프로파일링 주석
+- 의존성: NVIDIA cuDNN 프런트엔드; 버전: 1.16.0; 라이센스: MIT; 사용: CUDA 신경 연산 설명자
+- 의존성: NVIDIA CUTLASS 헤더; 버전: 4.4.2; 라이센스: BSD-3-Clause; 사용: CUDA 매트릭스 커널/JIT 헤더
 
 사용되지 않는 백엔드 의존성은 선언되지만 가져오지 않습니다. MLX   상위 공급 측 의 테스트, 예제, 벤치마크,  Python  바인딩, 및  GGUF  로딩은 비활성화됩니다. Metal   JIT 는 계속 활성화됩니다. 공유  런타임 와  `mlx.metallib` 는 라이브러리와 함께 설치되며,  CUDA 빌드 또한 필요한  JIT 헤더를 설치합니다. 완전한  상위 공급 측 통지는  `share/licenses/iiLocalDiffusion/` 하위에 설치됩니다. CCCL 헤더 릴리스는 전체 라이선스 텍스트를 생략하므로, 정확한 버전의 문서가 고정된  SHA-256 와 함께 별도로 가져옵니다. CUTLASS 의  Python   DSL 는 여기에서 빌드되거나 사용되거나 배포되지 않습니다.
 
@@ -161,11 +159,9 @@ CPU 프롬프트 인코딩과  RAM 오프로드 는 이미 고정된  PyTorch , 
 
 ## 향후 추론 백엔드 검토
 
-|후보|검토된 릴리스|라이센스|결정|
-|---|---:|---|---|
-|[ONNX 런타임](https://github.com/microsoft/onnxruntime)| 1.29.0 | MIT |추천되는 후기 크로스 플랫폼 백엔드; 버전화된  ONNX 내보내기 파이프라인을 요구합니다|
-| [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) |롤링 커밋 릴리스| MIT |파이프라인 의미 체계를 소유하기 때문에 비교/스파이크만|
-|[ml-안정-확산](https://github.com/apple/ml-stable-diffusion)| 1.1.1 | MIT |전체  Core ML / Swift 확산 배포 참조; 구현된 네이티브 컴포넌트 브리지와 별개입니다|
+- 후보: [ONNX 런타임](https://github.com/microsoft/onnxruntime); 검토된 릴리스: 1.29.0; 라이센스: MIT; 결정: 추천되는 후기 크로스 플랫폼 백엔드; 버전화된  ONNX 내보내기 파이프라인을 요구합니다
+- 후보: [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp); 검토된 릴리스: 롤링 커밋 릴리스; 라이센스: MIT; 결정: 파이프라인 의미 체계를 소유하기 때문에 비교/스파이크만
+- 후보: [ml-안정-확산](https://github.com/apple/ml-stable-diffusion); 검토된 릴리스: 1.1.1; 라이센스: MIT; 결정: 전체  Core ML / Swift 확산 배포 참조; 구현된 네이티브 컴포넌트 브리지와 별개입니다
 
 이러한 대안은 연결되어 있지 않습니다. MLX의 현재 구현은 일반 텐서/백엔드 인터페이스를 동결하거나 파이프라인 소유권을 외부 전체 Stable Diffusion 구현으로 이전하지 않습니다.
 

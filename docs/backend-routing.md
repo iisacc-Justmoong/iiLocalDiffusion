@@ -2,6 +2,8 @@
 
 # 아키텍처 인식 생성
 
+기본 설치의 모델 가중치와 리소스 카탈로그는 비어 있다. 아래에서 설명하는 VAE·텍스트 인코더·임베딩·LoRA 폴백은 호출자가 해당 구성 요소 또는 별도의 카탈로그를 명시적으로 제공한 경우에만 사용할 수 있다. [빈 설치 계약](empty-pretrained-parameters.md)을 따른다.
+
 공공 `iild-generate` 런처는 모델 컨테이너와 요청에서 실행 경로를 선택합니다. 로컬 체크포인트 텐서는 값 로딩 없이 검사되며, Diffusers 디렉토리는 `model_index.json` 를 통해 검사됩니다. 파일명은 아키텍처 증거가 아닙니다. Civitai 메타데이터는 변형을 이름 붙일 수 있지만, 인식된 텐서와 일치해야 합니다. 헤더 검사는 완전한 가중치 호환성 확인이 아니며, 성공적인 생성으로 보고되지 않습니다.
 
 `--inspect-model`은 원본 또는 `model.diffusion_model.`, `diffusion_model.`,
@@ -104,20 +106,18 @@ iild-generate --model /models/pack.safetensors --engine native \
 
 `--backend local --engine auto` 는 기존 Diffusers SD1/SDXL 프레셋을 유지하며, Diffusers 구성이 요청되지 않은 경우 아래 다른 계약에 대해 프로세스 내 네이티브 엔진을 선택합니다. `--engine native` 는 명시적으로 모든 지원된 계약, SD1 및 SDXL 를 포함하여 네이티브 추론을 사용합니다. 명시적인 Diffusers 구성/패키지는 Diffusers 를 계속 사용합니다.
 
-|건축|네이티브 텍스트 구성 요소 슬롯|VAE 계약|
-| --- | --- | --- |
-| SD 1.x | `clip_l` | SD1 |
-| SD 2.x |`clip_l`(일치하는 OpenCLIP 가중치)| SD2 |
-|SDXL, 일러스트리어스, NoobAI, 포니| `clip_l`, `clip_g` | SDXL |
-| SD3 / SD3.5 | `clip_l`, `clip_g`, `t5xxl` | SD3 |
-|FLUX.1 개발 / 슈넬 / Krea| `clip_l`, `t5xxl` | FLUX.1|
-|FLUX.2 dev|`llm`(미스트랄과 일치)| FLUX.2|
-|FLUX.2 Klein|`llm`(Qwen3 크기와 일치)| FLUX.2|
-|Z 이미지 베이스/터보|`llm` (Qwen3)| FLUX.1|
-|Qwen 이미지|`llm`(Qwen VL와 일치)|Qwen 이미지 RGB|
-|크로마| `t5xxl` | FLUX.1|
-| Krea 2 |`llm` (Qwen3-VL)|Qwen 이미지 RGB, 네이티브 Wan 텐서 표현|
-|Anima| `llm` (Qwen3-0.6B-Base) |애니마 / Qwen 이미지 RGB|
+- 건축: SD 1.x; 네이티브 텍스트 구성 요소 슬롯: `clip_l`; VAE 계약: SD1
+- 건축: SD 2.x; 네이티브 텍스트 구성 요소 슬롯: `clip_l`(일치하는 OpenCLIP 가중치); VAE 계약: SD2
+- 건축: SDXL, 일러스트리어스, NoobAI, 포니; 네이티브 텍스트 구성 요소 슬롯: `clip_l`, `clip_g`; VAE 계약: SDXL
+- 건축: SD3 / SD3.5; 네이티브 텍스트 구성 요소 슬롯: `clip_l`, `clip_g`, `t5xxl`; VAE 계약: SD3
+- 건축: FLUX.1 개발 / 슈넬 / Krea; 네이티브 텍스트 구성 요소 슬롯: `clip_l`, `t5xxl`; VAE 계약: FLUX.1
+- 건축: FLUX.2 dev; 네이티브 텍스트 구성 요소 슬롯: `llm`(미스트랄과 일치); VAE 계약: FLUX.2
+- 건축: FLUX.2 Klein; 네이티브 텍스트 구성 요소 슬롯: `llm`(Qwen3 크기와 일치); VAE 계약: FLUX.2
+- 건축: Z 이미지 베이스/터보; 네이티브 텍스트 구성 요소 슬롯: `llm` (Qwen3); VAE 계약: FLUX.1
+- 건축: Qwen 이미지; 네이티브 텍스트 구성 요소 슬롯: `llm`(Qwen VL와 일치); VAE 계약: Qwen 이미지 RGB
+- 건축: 크로마; 네이티브 텍스트 구성 요소 슬롯: `t5xxl`; VAE 계약: FLUX.1
+- 건축: Krea 2; 네이티브 텍스트 구성 요소 슬롯: `llm` (Qwen3-VL); VAE 계약: Qwen 이미지 RGB, 네이티브 Wan 텐서 표현
+- 건축: Anima; 네이티브 텍스트 구성 요소 슬롯: `llm` (Qwen3-0.6B-Base); VAE 계약: 애니마 / Qwen 이미지 RGB
 
 이 어댑터는 고정된 stable-diffusion.cpp 의존성에 있는 실제 아키텍처 구현을 사용합니다. 호환되지 않는 텐서를 리사이즈하거나 모든 모델을 SDXL 로 변환하지 않습니다. 완전한 체크포인트는 임베딩된 인코더와 VAE 를 사용할 수 있습니다. safetensors / GGUF 파일은 명시적인 동반 파일을 받습니다. GGUF 양자화는 네이티브 엔진에 의해 디코딩되며, PyTorch 레거시 컨테이너는 생성 시 weights-only 변환 후 실행하며 원본과 변환본의 식별자를 확인합니다. Anima 디노이저는 원본, `net.`, `model.diffusion_model.`, `diffusion_model.`, `transformer.` 이름 공간을 정규화하고 실제 블록 수와 INT8 ConvRot 메타데이터를 유지합니다. 충돌하는 텐서 별칭은 거부합니다. 별도 인코더는 명시적 패키지 구성 요소 또는 `fallback_llms`의 Anima 항목에서 선택하며 전체 텐서 이름과 형상을 검증합니다. Qwen3-0.6B-Base 인코더와 Qwen 이미지 VAE가 분리된 모델에 필요하고, 리소스 카탈로그 항목 추가가 가중치의 자동 제공을 의미하지는 않습니다. GGUF 인코더와 확장자가 다른 safetensors 헤더는 파일 내용으로 판별합니다. Python 네이티브 진입점도 제한된 헤더를 우선 확인하여 확장자가 다르더라도 safetensors나 GGUF를 안전한 원래 리더로 전달하고, 레거시 체크포인트에는 기존 weights-only 검사를 유지합니다. macOS Metal에 INT8 tensorwise·ConvRot 행렬 커널이 없는 경우 해당 노드는 CPU 스케줄러로 넘기고 나머지 지원 연산은 Metal에 남긴다. macOS Python 워커는 실제 로드된 네이티브 라이브러리를 확인하고 다른 SDK 사본으로 리디렉션되면 경로와 DYLD 설정을 포함해 오류를 반환한다.
 

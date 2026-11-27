@@ -325,7 +325,7 @@ def _fallback_vae_entry(family, directory=None):
                 raise ValueError("Duplicate fallback_vae family: " + member)
             registry[member] = item
     if family not in registry:
-        raise ValueError(f"Missing fallback_vae for {family}; install the iiLocalDiffusion VAE resources.")
+        raise ValueError(f"Missing fallback_vae for {family}; provide a compatible VAE or select a resource catalog containing one.")
     return root, registry[family]
 
 

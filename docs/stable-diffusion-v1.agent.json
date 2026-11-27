@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/stable-diffusion-v1.md",
-    "sha256": "be8ba56c82a482821796347fc3da32cd18df260f75aba19c3841fcdf7852dddc",
-    "bytes": 4579,
-    "line_count": 98,
+    "sha256": "ec94bb33b22f490b7171f177bf25da416c872a4de7069ebff482c76698f5cebd",
+    "bytes": 4800,
+    "line_count": 96,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -218,83 +218,78 @@
     },
     {
       "id": "b000027",
-      "kind": "table",
       "start_line": 48,
-      "end_line": 54,
-      "raw": "|컴포넌트|클래스|검사자가 사용하는 계약|\n|---|---|---|\n| Tokenizer | `CLIPTokenizer` |최대 시퀀스 길이 77|\n|텍스트 인코더| `CLIPTextModel` |숨겨진 너비 768; 최대 위치 77|\n|디노이저| `UNet2DConditionModel` |입력/출력 채널 4; 샘플 크기 64; 교차 주의 폭 768|\n|이미지 코덱| `AutoencoderKL` |RGB 입력/출력; 잠재 채널 4; 샘플 크기 512|\n|스케줄러| `PNDMScheduler` |1,000 훈련 단계; 확장된 선형 베타 일정; PRK 단계를 건너뛰었습니다.|\n",
-      "columns": [
-        "컴포넌트",
-        "클래스",
-        "검사자가 사용하는 계약"
-      ],
-      "rows": [
-        [
-          "Tokenizer",
-          "`CLIPTokenizer`",
-          "최대 시퀀스 길이 77"
-        ],
-        [
-          "텍스트 인코더",
-          "`CLIPTextModel`",
-          "숨겨진 너비 768; 최대 위치 77"
-        ],
-        [
-          "디노이저",
-          "`UNet2DConditionModel`",
-          "입력/출력 채널 4; 샘플 크기 64; 교차 주의 폭 768"
-        ],
-        [
-          "이미지 코덱",
-          "`AutoencoderKL`",
-          "RGB 입력/출력; 잠재 채널 4; 샘플 크기 512"
-        ],
-        [
-          "스케줄러",
-          "`PNDMScheduler`",
-          "1,000 훈련 단계; 확장된 선형 베타 일정; PRK 단계를 건너뛰었습니다."
-        ]
+      "end_line": 52,
+      "raw": "- 컴포넌트: Tokenizer; 클래스: `CLIPTokenizer`; 검사자가 사용하는 계약: 최대 시퀀스 길이 77\n- 컴포넌트: 텍스트 인코더; 클래스: `CLIPTextModel`; 검사자가 사용하는 계약: 숨겨진 너비 768; 최대 위치 77\n- 컴포넌트: 디노이저; 클래스: `UNet2DConditionModel`; 검사자가 사용하는 계약: 입력/출력 채널 4; 샘플 크기 64; 교차 주의 폭 768\n- 컴포넌트: 이미지 코덱; 클래스: `AutoencoderKL`; 검사자가 사용하는 계약: RGB 입력/출력; 잠재 채널 4; 샘플 크기 512\n- 컴포넌트: 스케줄러; 클래스: `PNDMScheduler`; 검사자가 사용하는 계약: 1,000 훈련 단계; 확장된 선형 베타 일정; PRK 단계를 건너뛰었습니다.\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "컴포넌트: Tokenizer; 클래스: `CLIPTokenizer`; 검사자가 사용하는 계약: 최대 시퀀스 길이 77",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "컴포넌트: 텍스트 인코더; 클래스: `CLIPTextModel`; 검사자가 사용하는 계약: 숨겨진 너비 768; 최대 위치 77",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "컴포넌트: 디노이저; 클래스: `UNet2DConditionModel`; 검사자가 사용하는 계약: 입력/출력 채널 4; 샘플 크기 64; 교차 주의 폭 768",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "컴포넌트: 이미지 코덱; 클래스: `AutoencoderKL`; 검사자가 사용하는 계약: RGB 입력/출력; 잠재 채널 4; 샘플 크기 512",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "컴포넌트: 스케줄러; 클래스: `PNDMScheduler`; 검사자가 사용하는 계약: 1,000 훈련 단계; 확장된 선형 베타 일정; PRK 단계를 건너뛰었습니다.",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000028",
+      "kind": "blank",
+      "start_line": 53,
+      "end_line": 53,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 54,
+      "end_line": 54,
+      "raw": "고정된 VAE 구성에는 `scaling_factor` 가 포함되지 않습니다. Diffusers 는 `AutoencoderKL` 를 통해 런타임 기본 `0.18215` 를 제공합니다. 이는 모델 패키지에서 단독으로 증명된 값이 아닌 참조 런타임 기본값이며, 향후 C++ VAE 구현은 이를 명시적으로 테스트해야 합니다.\n"
+    },
+    {
+      "id": "b000030",
       "kind": "blank",
       "start_line": 55,
       "end_line": 55,
       "raw": "\n"
     },
     {
-      "id": "b000029",
-      "kind": "paragraph",
+      "id": "b000031",
+      "kind": "html",
       "start_line": 56,
       "end_line": 56,
-      "raw": "고정된 VAE 구성에는 `scaling_factor` 가 포함되지 않습니다. Diffusers 는 `AutoencoderKL` 를 통해 런타임 기본 `0.18215` 를 제공합니다. 이는 모델 패키지에서 단독으로 증명된 값이 아닌 참조 런타임 기본값이며, 향후 C++ VAE 구현은 이를 명시적으로 테스트해야 합니다.\n"
+      "raw": "<a id=\"tensor-flow\"></a>\n"
     },
     {
-      "id": "b000030",
+      "id": "b000032",
       "kind": "blank",
       "start_line": 57,
       "end_line": 57,
       "raw": "\n"
     },
     {
-      "id": "b000031",
-      "kind": "html",
-      "start_line": 58,
-      "end_line": 58,
-      "raw": "<a id=\"tensor-flow\"></a>\n"
-    },
-    {
-      "id": "b000032",
-      "kind": "blank",
-      "start_line": 59,
-      "end_line": 59,
-      "raw": "\n"
-    },
-    {
       "id": "b000033",
       "kind": "heading",
-      "start_line": 60,
-      "end_line": 60,
+      "start_line": 58,
+      "end_line": 58,
       "raw": "## 텐서 흐름\n",
       "level": 2,
       "title": "텐서 흐름"
@@ -302,29 +297,29 @@
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 61,
-      "end_line": 61,
+      "start_line": 59,
+      "end_line": 59,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 62,
-      "end_line": 62,
+      "start_line": 60,
+      "end_line": 60,
       "raw": "배치 크기 `B`, 높이 `H` 및 8로 나눌 수 있는 너비 `W`의 경우:\n"
     },
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 63,
-      "end_line": 63,
+      "start_line": 61,
+      "end_line": 61,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "fenced_code",
-      "start_line": 64,
-      "end_line": 74,
+      "start_line": 62,
+      "end_line": 72,
       "raw": "```text\npositive prompt -> token ids                 [B, 77]\nnegative prompt -> token ids                 [B, 77]\nCLIP outputs, each                           [B, 77, 768]\nclassifier-free guidance context             [2B, 77, 768]\ninitial latent                               [B, 4, H/8, W/8]\nUNet latent input under guidance             [2B, 4, H/8, W/8]\nUNet noise prediction                        [2B, 4, H/8, W/8]\nguided latent after scheduler steps          [B, 4, H/8, W/8]\nVAE-decoded image                            [B, 3, H, W]\n```\n",
       "language": "text",
       "code": "positive prompt -> token ids                 [B, 77]\nnegative prompt -> token ids                 [B, 77]\nCLIP outputs, each                           [B, 77, 768]\nclassifier-free guidance context             [2B, 77, 768]\ninitial latent                               [B, 4, H/8, W/8]\nUNet latent input under guidance             [2B, 4, H/8, W/8]\nUNet noise prediction                        [2B, 4, H/8, W/8]\nguided latent after scheduler steps          [B, 4, H/8, W/8]\nVAE-decoded image                            [B, 3, H, W]\n",
@@ -333,43 +328,43 @@
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 75,
-      "end_line": 75,
+      "start_line": 73,
+      "end_line": 73,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "paragraph",
-      "start_line": 76,
-      "end_line": 76,
+      "start_line": 74,
+      "end_line": 74,
       "raw": "정규 512 x 512 해상도에서 잠재 공간 형상은 64 x 64입니다. 위의 레이아웃 표기는 PyTorch 의 논리적 NCHW 관례를 따릅니다. 향후 백엔드는 내부적으로 텐서를 다르게 저장할 수 있지만, 구성 요소 경계는 논리적 계약을 유지해야 합니다.\n"
     },
     {
       "id": "b000040",
+      "kind": "blank",
+      "start_line": 75,
+      "end_line": 75,
+      "raw": "\n"
+    },
+    {
+      "id": "b000041",
+      "kind": "html",
+      "start_line": 76,
+      "end_line": 76,
+      "raw": "<a id=\"fixed-reference-fixture\"></a>\n"
+    },
+    {
+      "id": "b000042",
       "kind": "blank",
       "start_line": 77,
       "end_line": 77,
       "raw": "\n"
     },
     {
-      "id": "b000041",
-      "kind": "html",
-      "start_line": 78,
-      "end_line": 78,
-      "raw": "<a id=\"fixed-reference-fixture\"></a>\n"
-    },
-    {
-      "id": "b000042",
-      "kind": "blank",
-      "start_line": 79,
-      "end_line": 79,
-      "raw": "\n"
-    },
-    {
       "id": "b000043",
       "kind": "heading",
-      "start_line": 80,
-      "end_line": 80,
+      "start_line": 78,
+      "end_line": 78,
       "raw": "## 고정 참조 픽스처\n",
       "level": 2,
       "title": "고정 참조 픽스처"
@@ -377,15 +372,15 @@
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 81,
-      "end_line": 81,
+      "start_line": 79,
+      "end_line": 79,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "fenced_code",
-      "start_line": 82,
-      "end_line": 90,
+      "start_line": 80,
+      "end_line": 88,
       "raw": "```text\n프롬프트:           a red cube on a white table\n부정 프롬프트:      빈 문자열\n시드:               42\n해상도:             512 x 512\n추론 단계:          20\nGuidance scale:     7.5\n스케줄러:           고정된 저장소의 PNDMScheduler\n```\n",
       "language": "text",
       "code": "프롬프트:           a red cube on a white table\n부정 프롬프트:      빈 문자열\n시드:               42\n해상도:             512 x 512\n추론 단계:          20\nGuidance scale:     7.5\n스케줄러:           고정된 저장소의 PNDMScheduler\n",
@@ -394,43 +389,43 @@
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 91,
-      "end_line": 91,
+      "start_line": 89,
+      "end_line": 89,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "paragraph",
-      "start_line": 92,
-      "end_line": 92,
+      "start_line": 90,
+      "end_line": 90,
       "raw": "시드는 크로스 백엔드 노이즈 규정이 아닙니다. PyTorch, MLX 및 기타 런타임은 다른 무작위 알고리즘을 사용할 수 있으며, GPU 결과는 하드웨어와 릴리스에 따라 달라질 수 있습니다. 구성 요소 동등성 테스트는 결국 safetensors 또는 NPY 형식의 실제 초기 잠재를 형상, 데이터형, 레이아웃, 해시 및 수치 허용 오차와 함께 교환해야 하며, 최종 PNG 는 충분한 진단이 아닙니다.\n"
     },
     {
       "id": "b000048",
+      "kind": "blank",
+      "start_line": 91,
+      "end_line": 91,
+      "raw": "\n"
+    },
+    {
+      "id": "b000049",
+      "kind": "html",
+      "start_line": 92,
+      "end_line": 92,
+      "raw": "<a id=\"inspector-guarantee\"></a>\n"
+    },
+    {
+      "id": "b000050",
       "kind": "blank",
       "start_line": 93,
       "end_line": 93,
       "raw": "\n"
     },
     {
-      "id": "b000049",
-      "kind": "html",
-      "start_line": 94,
-      "end_line": 94,
-      "raw": "<a id=\"inspector-guarantee\"></a>\n"
-    },
-    {
-      "id": "b000050",
-      "kind": "blank",
-      "start_line": 95,
-      "end_line": 95,
-      "raw": "\n"
-    },
-    {
       "id": "b000051",
       "kind": "heading",
-      "start_line": 96,
-      "end_line": 96,
+      "start_line": 94,
+      "end_line": 94,
       "raw": "## 검사관 보증\n",
       "level": 2,
       "title": "검사관 보증"
@@ -438,15 +433,15 @@
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 97,
-      "end_line": 97,
+      "start_line": 95,
+      "end_line": 95,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "paragraph",
-      "start_line": 98,
-      "end_line": 98,
+      "start_line": 96,
+      "end_line": 96,
       "raw": "C++ 검사기는 메타데이터를 검증하고 비어 있지 않은 safetensors 파일을 찾는다. safetensors 직렬화, 텐서 이름, 형태, 해시 또는 수치는 검증하지 않는다. 따라서 `StableDiffusionV1`는 메타데이터 호환성을 뜻하며 가중치가 Stable Diffusion 1.5이거나 실행 가능하다는 근거가 아니다.\n"
     }
   ],
@@ -481,7 +476,7 @@
       "level": 2,
       "title": "텐서 흐름",
       "anchor": "텐서-흐름",
-      "start_line": 60
+      "start_line": 58
     },
     {
       "block_id": "b000043",
@@ -489,7 +484,7 @@
       "level": 2,
       "title": "고정 참조 픽스처",
       "anchor": "고정-참조-픽스처",
-      "start_line": 80
+      "start_line": 78
     },
     {
       "block_id": "b000051",
@@ -497,14 +492,14 @@
       "level": 2,
       "title": "검사관 보증",
       "anchor": "검사관-보증",
-      "start_line": 96
+      "start_line": 94
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
         "block_id": "b000053",
-        "line": 98,
+        "line": 96,
         "text": "C++ 검사기는 메타데이터를 검증하고 비어 있지 않은 safetensors 파일을 찾는다. safetensors 직렬화, 텐서 이름, 형태, 해시 또는 수치는 검증하지 않는다. 따라서 `StableDiffusionV1`는 메타데이터 호환성을 뜻하며 가중치가 Stable Diffusion 1.5이거나 실행 가능하다는 근거가 아니다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -520,43 +515,7 @@
         "line": 10
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000027",
-        "columns": [
-          "컴포넌트",
-          "클래스",
-          "검사자가 사용하는 계약"
-        ],
-        "rows": [
-          [
-            "Tokenizer",
-            "`CLIPTokenizer`",
-            "최대 시퀀스 길이 77"
-          ],
-          [
-            "텍스트 인코더",
-            "`CLIPTextModel`",
-            "숨겨진 너비 768; 최대 위치 77"
-          ],
-          [
-            "디노이저",
-            "`UNet2DConditionModel`",
-            "입력/출력 채널 4; 샘플 크기 64; 교차 주의 폭 768"
-          ],
-          [
-            "이미지 코덱",
-            "`AutoencoderKL`",
-            "RGB 입력/출력; 잠재 채널 4; 샘플 크기 512"
-          ],
-          [
-            "스케줄러",
-            "`PNDMScheduler`",
-            "1,000 훈련 단계; 확장된 선형 베타 일정; PRK 단계를 건너뛰었습니다."
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

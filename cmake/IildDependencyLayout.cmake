@@ -13,3 +13,12 @@ foreach(_iild_dependency IN ITEMS mlx metal_cpp json fmt cccl nvtx3 cudnn cutlas
         set(FETCHCONTENT_SOURCE_DIR_${_iild_key} "${_iild_source}")
     endif()
 endforeach()
+
+# MLX installs this source directory as public headers.  A symlinked directory
+# would otherwise be installed as a link and collide with an existing real
+# include/metal_cpp directory on reinstall.  Resolve the input while keeping
+# the retained sources in their caller-managed resource location.
+if(FETCHCONTENT_SOURCE_DIR_METAL_CPP AND IS_SYMLINK "${FETCHCONTENT_SOURCE_DIR_METAL_CPP}")
+    file(REAL_PATH "${FETCHCONTENT_SOURCE_DIR_METAL_CPP}" _iild_metal_cpp_source)
+    set(FETCHCONTENT_SOURCE_DIR_METAL_CPP "${_iild_metal_cpp_source}")
+endif()

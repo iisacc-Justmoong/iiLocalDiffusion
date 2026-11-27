@@ -367,6 +367,15 @@ def resolve_arguments(args: argparse.Namespace) -> argparse.Namespace:
         protect_model_directory(result)
     if result.image_package:
         result.original_model_path = result.image_package['source']
+    # A single-file Schnell checkpoint can be checked before the model index
+    # is loaded. Indexed Safetensors must first be materialized below, because
+    # their index JSON is not itself a tensor header.
+    schnell_preset = (result.source_kind == 'single-file'
+                       and getattr(args, 'model_config_preset', None) == 'flux1-schnell')
+    if schnell_preset and result.single_file_component_only:
+        raise ValueError('GGUF requires an explicit compatible local FLUX configuration; the Schnell preset validates Safetensors only.')
+    if schnell_preset and container != 'safetensors-index':
+        flux1_single_file.validate_schnell(result.model, Path(result.model_config))
     index, folder = load_model_index(result)
     result.variant_selection = 'explicit' if args.variant is not None else 'default'
     if result.single_file_component_only and index['_class_name'] == 'MOSSImagePipeline':
@@ -395,9 +404,7 @@ def resolve_arguments(args: argparse.Namespace) -> argparse.Namespace:
             result.model_conversion = conversion
             result.model = conversion['converted_path']
             protect_model_directory(result)
-    if (result.single_file_component_only and getattr(args, 'model_config_preset', None) == 'flux1-schnell'):
-        raise ValueError('GGUF requires an explicit compatible local FLUX configuration; the Schnell preset validates Safetensors only.')
-    if result.source_kind == 'single-file' and getattr(args, 'model_config_preset', None) == 'flux1-schnell':
+    if schnell_preset and container == 'safetensors-index':
         flux1_single_file.validate_schnell(result.model, Path(result.model_config))
     result.moss_text_encoder_selection = moss_text_encoder.resolve(result.moss_text_encoder,
                                                                     result.pipeline_class or index['_class_name'])

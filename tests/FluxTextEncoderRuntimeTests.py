@@ -138,7 +138,8 @@ class FluxTextEncoderRuntimeTests(unittest.TestCase):
                     weights = {key: value.detach().clone() for key, value in source.state_dict().items()}
                     file = root / (role + '.safetensors')
                     save_file(weights, str(file))
-                    fallback = loader.resolve_file(str(file), role, 'FluxPipeline', root / 'missing-package', None)
+                    # Test fallback configuration through an explicitly selected catalog.
+                    fallback = loader.resolve_file(str(file), role, 'FluxPipeline', root / 'missing-package', ROOT / 'resources')
                     self.assertEqual(fallback.config_status, 'fallback')
                     loader.verify_selection(fallback)
                     selection = loader.resolve_file(str(file), role, 'FluxPipeline', root, None)

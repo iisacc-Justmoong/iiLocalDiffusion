@@ -44,7 +44,7 @@ CPU 폴백에서도 메모리 절약형 연산을 유지해야 한다. 해상도
 그래프에 제곱 크기 중간 텐서가 생기지 않는지 검사한다. 네이티브 내부 헤더를 사용하는 소비자는
 고정 엔진과 동일한 `GGML_MAX_NAME=160`을 전달받아 텐서 구조체의 레이아웃을 일치시킨다.
 
-기존 호출도 [전역 네거티브 임베딩·폴백 LoRA](generation-defaults.md)를 자동 적용한다. SDXL은 임베딩 7개를 사용하고 LoRA는 자동 적용하지 않으며, `generateNativeImageWithOptions()`는 커스텀 네거티브 문장·LoRA·리소스 위치를 받는다. 기존 요청/결과 구조체 ABI는 유지한다.
+기본 설치는 임베딩과 LoRA를 자동 적용하지 않는다. 호출자가 별도로 선택한 [리소스 카탈로그](generation-defaults.md)는 수정자를 제공할 수 있으며, `generateNativeImageWithOptions()`는 커스텀 네거티브 문장·LoRA·리소스 위치를 받는다. 기존 요청/결과 구조체 ABI는 유지한다.
 
 기본 LoRA 선택은 SDXL에 고정하지 않는다. 엔진이 확인한 SD1/SD2/SD3/FLUX.1/FLUX.2/Qwen Image/Z Image 계열을 `fallback_lora` 또는 `fallback_loras` 명세와 대조한다. 명시적 `options.loras`가 있으면 기본값을 대체하며 각 LoRA의 강도를 그대로 엔진에 전달한다. 번들 명세는 빈 기본 LoRA 목록을 사용하며, 사용자 명세에 등록할 때는 계열별 호환 파일이 필요하다. `NativeResultTests`는 7개 계열의 기본값 전달·명시적 대체·중복 계열 거부를 실제 네이티브 어댑터와 C API 대역으로 검증한다.
 
@@ -119,7 +119,7 @@ iOS에서는 GPU와 CPU가 메모리를 공유하므로 GPU 예산을 Metal 권�
 
 ## VAE 마운트 검증과 자동 최적화
 
-네이티브 SDXL·Qwen Image RGB·FLUX.1·FLUX.2는 VAE 접두어 한 개만으로 마운트를 승인하지 않는다. 실제 엔진의 인코더·디코더 파라미터 전체와 파일의 텐서 이름·크기를 비교한다. 정상 내장 VAE는 유지하며, 누락·불완전·형상 불일치는 같은 모델 계열의 해시 검증된 기본 VAE로 교체한다. 다른 잠재 공간의 VAE로 대체하지 않는다. 검사는 가중치를 적재하지 않는 메타데이터 검사이며 파일 정체성이 바뀔 때 다시 수행한다. `NativeVaeFallbackTests`는 정상 전체 구조, 단일 텐서, 누락된 디코더, 잘못된 텐서 크기, 두 접두어와 네 계열을 검사한다.
+네이티브 SDXL·Qwen Image RGB·FLUX.1·FLUX.2는 VAE 접두어 한 개만으로 마운트를 승인하지 않는다. 실제 엔진의 인코더·디코더 파라미터 전체와 파일의 텐서 이름·크기를 비교한다. 정상 내장 VAE는 유지하며, 누락·불완전·형상 불일치는 명시적으로 선택한 카탈로그에 호환 VAE가 있는 경우에만 해당 VAE로 교체한다. 기본 설치에는 VAE가 없다. 다른 잠재 공간의 VAE로 대체하지 않는다. 검사는 가중치를 적재하지 않는 메타데이터 검사이며 파일 정체성이 바뀔 때 다시 수행한다. `NativeVaeFallbackTests`는 정상 전체 구조, 단일 텐서, 누락된 디코더, 잘못된 텐서 크기, 두 접두어와 네 계열을 검사한다.
 
 `NativeVaePolicy.hpp`의 `adaptive-sdxl-v1` 정책은 SDXL 작업 예산의 1/3 이내에서 16~64 잠재 픽셀 타일을 고른다. 32×32에서 측정한 약 480 MiB 작업 공간을 512 MiB로 올림하고 면적 비례로 보수적으로 추산한다. 3 GiB 예산에서는 40×40, 2.25 GiB에서는 32×32이며 중첩 0.5를 유지한다. 작은 캔버스 전체가 들어가면 타일을 분할하지 않아 지역별 정규화와 attention 차이를 피한다. 이 추산은 전체 프로세스 RSS 한도나 iPhone에서의 측정값이 아니다. Qwen·FLUX 등에는 측정하지 않은 SDXL 메모리 모델을 적용하지 않는다.
 
@@ -144,7 +144,7 @@ reference/diffusers/.venv/bin/python tests/NativeVaeParitySmoke.py \
 
 `Generation/NativeDiffusion.hpp`는 같은 프로세스에서 로컬 체크포인트를 읽고 RGB 바이트를 반환한다. 모델 다운로드·기기 연결·동기화·출력 저장은 수행하지 않는다. 소비 앱이 작업 스레드에서 호출하고 결과를 자신의 저장소에 게시한다. 기존 데스크톱 Python worker는 별도로 유지한다.
 
-Krea2 분리형 denoiser는 접두사가 없는 원본/ComfyUI 텐서 이름과 `diffusion_model.`, `model.diffusion_model.`, `transformer.` 이름을 지원한다. 로더가 메모리 내 이름만 정규화하며 원본 체크포인트를 다시 쓰지 않는다. 텍스트 인코더와 VAE의 내장 이름 공간은 보존한다. 공식 Qwen3-VL 원본의 `model.language_model.` 텍스트 타워도 `model.`로 메모리 내 정규화한다. 부족한 Qwen3-VL-4B와 Wan2.1 VAE는 `generation-defaults.json`의 `fallback_llms`/`fallback_vaes`에서 연결한다. 선택된 외부 구성요소는 전체 필요 텐서의 크기와 Qwen4B의 2560차원·36층 규격을 확인한 뒤 마운트한다. 명시한 경로는 기본 리소스보다 우선하며, 내장 인코더가 부분적으로 존재하면 기본 인코더로 덮어쓰지 않는다. 필수 구성요소 연결은 `defaultModifiers=false`에서도 유지한다. Python native worker와 프로세스 내 C++ 경로가 같은 리소스 카탈로그를 사용한다.
+Krea2 분리형 denoiser는 접두사가 없는 원본/ComfyUI 텐서 이름과 `diffusion_model.`, `model.diffusion_model.`, `transformer.` 이름을 지원한다. 로더가 메모리 내 이름만 정규화하며 원본 체크포인트를 다시 쓰지 않는다. 텍스트 인코더와 VAE의 내장 이름 공간은 보존한다. 공식 Qwen3-VL 원본의 `model.language_model.` 텍스트 타워도 `model.`로 메모리 내 정규화한다. 부족한 Qwen3-VL-4B와 Wan2.1 VAE는 호출자가 명시적으로 선택한 카탈로그의 `fallback_llms`/`fallback_vaes`에서만 연결한다. 기본 카탈로그는 비어 있다. 선택된 외부 구성요소는 전체 필요 텐서의 크기와 Qwen4B의 2560차원·36층 규격을 확인한 뒤 마운트한다. 명시한 경로는 기본 리소스보다 우선하며, 내장 인코더가 부분적으로 존재하면 기본 인코더로 덮어쓰지 않는다. 필수 구성요소 연결은 `defaultModifiers=false`에서도 유지한다. Python native worker와 프로세스 내 C++ 경로가 같은 리소스 카탈로그를 사용한다.
 
 `NativeKrea2NamesTests`는 분리형/완전형 이름과 잘못된 백업 이름 공간을, `NativeLlmConfigTests`는 누락·중복·잘못된 아키텍처·경로 이탈을 검사한다. `NativeVaeFallbackTests`와 `NativeVaeConfigTests`는 Wan의 실제 텐서·정규화 규격을 검사한다. 실제 모델 검증은 `NativeComponentMountIntegration <checkpoint> <resource-directory> <resource-output-directory>`로 원본 모델의 resident 준비와 캐시를 재사용한 128×128·1스텝 RGB 생성을 확인한다. 기본 CTest에 포함하지 않으며, 모델의 품질이나 기본 해상도에서의 생성 속도를 보증하지 않는다.
 
@@ -206,7 +206,7 @@ Q8 변환은 읽기 전용 mmap을 사용하고, 작업자들의 예약된 출�
 
 정확한 RGB 재현을 검사할 때는 진단용 메모리 예산을 고정한다. 실제 Mac Q8 검사에서 서로 다른 3.75/5 GiB 예산의 출력은 달랐고, 2 GiB로 고정한 첫 생성·메모리 재사용·해제 후 재생성은 RGB가 모두 일치했다. 실행 계획의 메모리 분할이 바뀌는 조건에서 픽셀 단위 재현을 보장하지 않는다.
 
-Qwen Image RGB·SDXL·FLUX.1·FLUX.2·Anima·Z-Image 체크포인트에 VAE가 없거나 내장 구조가 맞지 않으면 SDK가 호환 VAE를 자동 연결한다. 기존 함수에 새 인자를 전달할 필요가 없으며 `defaultModifiers=false`에서도 유지한다. `auto-mount-v2`는 입력 파일의 텐서 메타데이터로 모델과 VAE 계열을 판별하고 정상 내장 VAE를 보존한다. 외부 VAE의 설정과 전체 텐서를 컨텍스트 생성 전에 검증하며 설정 변경도 캐시를 무효화한다. SD1/2/SD3는 정상 내장 VAE를 사용할 수 있고, 누락 시 해당 리소스가 없다는 오류를 반환한다. 지원 범위 밖 모델은 검사 완료와 구별하며 임의의 VAE를 주입하지 않는다. [VAE 기본값과 패키지 계약](generation-defaults.md#vae-자동-폴백)을 참고한다.
+Qwen Image RGB·SDXL·FLUX.1·FLUX.2·Anima·Z-Image 체크포인트에 VAE가 없거나 내장 구조가 맞지 않으면 명시적으로 선택한 카탈로그의 호환 VAE만 연결할 수 있다. 기본 설치에는 폴백 가중치가 없다. 기존 함수에 새 인자를 전달할 필요가 없으며 `defaultModifiers=false`에서도 유지한다. `auto-mount-v2`는 입력 파일의 텐서 메타데이터로 모델과 VAE 계열을 판별하고 정상 내장 VAE를 보존한다. 외부 VAE의 설정과 전체 텐서를 컨텍스트 생성 전에 검증하며 설정 변경도 캐시를 무효화한다. SD1/2/SD3는 정상 내장 VAE를 사용할 수 있고, 누락 시 해당 리소스가 없다는 오류를 반환한다. 지원 범위 밖 모델은 검사 완료와 구별하며 임의의 VAE를 주입하지 않는다. [VAE 기본값과 패키지 계약](generation-defaults.md#vae-자동-폴백)을 참고한다.
 
 ## 실행 일시 정지
 

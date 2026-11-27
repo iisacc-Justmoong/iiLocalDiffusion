@@ -108,6 +108,12 @@ class ReferenceScriptsTests(unittest.TestCase):
             self.assertTrue(module.DEFAULT_XET_CACHE_DIRECTORY.is_relative_to(resources / ".state"))
         self.assertEqual(comfyui_runtime.DEFAULT_OUTPUT_DIRECTORY, resources / "outputs" / "reference")
 
+        # The locally supplied SDXL fixture must contain its own VAE.
+        vae = self.model_directory / "vae" / "diffusion_pytorch_model.safetensors"
+        vae.parent.mkdir()
+        vae.write_bytes(b"test VAE fixture")
+        (self.model_directory / "model_index.json").write_text(
+            '{"_class_name":"StableDiffusionXLPipeline","vae":["diffusers","AutoencoderKL"]}')
         for preset in presets.PRESETS.values():
             arguments = ["--preset", preset.name]
             if preset.requires_model_override:

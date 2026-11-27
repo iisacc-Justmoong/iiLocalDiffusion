@@ -13,7 +13,7 @@
     {
       "document_id": "urn:iisacc:document:0733b27ab0cfa88effd8d0d55647d3ff07b3488d7a9f239723536ff108d7be85",
       "source": "AGENT.md",
-      "agent_json": "docs/entrypoints/AGENT.agent.json",
+      "agent_json": "docs/Entrypoints/AGENT.agent.json",
       "source_sha256": "8f8cbcb7a72897ddf2490d22e3c03966cf8fc411a51118301e67bb1a1463d1ac",
       "role": "instructions"
     },
@@ -21,14 +21,14 @@
       "document_id": "urn:iisacc:document:f20c8ea15d96eebf88a185abd134d6b0bf305ed07e9248841e6ff3bbd6939552",
       "source": "README.md",
       "agent_json": "docs/entrypoints/README.agent.json",
-      "source_sha256": "445127445243a6ad4e0c2cd75e2a9705a6e989f02a1df07713a76421e346a0ce",
+      "source_sha256": "d99fb79bbabd235ae89df822339f3df3d38eed314efe208a0369d92f9cd5259a",
       "role": "overview"
     },
     {
       "document_id": "urn:iisacc:document:7a5b021f578aacd17bbc88699e6cc34d4e38ffbfe3bd7c219cac9a027ca2d51d",
       "source": "THIRD_PARTY_NOTICES.md",
       "agent_json": "docs/entrypoints/THIRD_PARTY_NOTICES.agent.json",
-      "source_sha256": "cb8eb4b47d4073649586e59333d8ac381eadd415755659b563ed930466e78d2b",
+      "source_sha256": "c6f1d4ed6fdb4987de4e2e8ca47c2c0e2af0287a02ed5367bc65751303e5328a",
       "role": "guide"
     },
     {
@@ -70,7 +70,7 @@
       "document_id": "urn:iisacc:document:08004737022fab34c35954dd3b5661edf00b6bf2443cf597f0cccc52519e99a9",
       "source": "docs/README.md",
       "agent_json": "docs/README.agent.json",
-      "source_sha256": "4c098663ece7a08a08b910d02e26b8ab92ba230bc1b2361ff2c73ddaa5f0ca66",
+      "source_sha256": "2996332f251dc30639feb7b4366d47fa95da29159174b78ab4357339d3cb05bc",
       "role": "overview"
     },
     {
@@ -119,28 +119,28 @@
       "document_id": "urn:iisacc:document:b4cc9afd82889ab2d81288e5f5fc091731998ef75bf4368a0c1c699788b6c09b",
       "source": "docs/backend-routing.md",
       "agent_json": "docs/backend-routing.agent.json",
-      "source_sha256": "7a5fcc1a66d34f2477a75d66bab9ddb2657ea62b10fdba4003ff249b02f80429",
+      "source_sha256": "30f4774ed600933c418901c08516f89a6c76a4a711f7b5859fedcd0dd7aae5d1",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:9d4c33972f36b97484ffc9b534df76cfe7313429577fe8d0e6db9b728ed14a3b",
       "source": "docs/checkpoint-formats.md",
       "agent_json": "docs/checkpoint-formats.agent.json",
-      "source_sha256": "143d38d949a58254ace6255e07a9aa8ba7e251ead7634ecf5509a99913487fc9",
+      "source_sha256": "cad7c9bb4c4f041087d60298ddee9069bd9d36d7cde30766f05e40ceb241209e",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:652614077f8f162187a7b702bfe7734f5669e2aa0868136990ce8041d5381f95",
       "source": "docs/civitai-models.md",
       "agent_json": "docs/civitai-models.agent.json",
-      "source_sha256": "e6fbac1ad41dd33d040de461d18435326f887d6f113003f0c247a2bb12c9972a",
+      "source_sha256": "14703467206f92a3da645200390a5eb92cc7ac6dd76ec122d31b53bcbf732d44",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:ec21868337fdb61b4750d5a9b049ca4e454e08821e0a4783a968d9ab39d90849",
       "source": "docs/civitai-validation.md",
       "agent_json": "docs/civitai-validation.agent.json",
-      "source_sha256": "29459ea5e72e63854fbc009cea28dd7bfc100863bec0270168f0e62a871888a0",
+      "source_sha256": "4c932e313fd8ff9c4abcf7fdf59757ea5798c20a8d58776650b12f8efc93f7d2",
       "role": "guide"
     },
     {
@@ -154,7 +154,7 @@
       "document_id": "urn:iisacc:document:6b67360b05ee32fd4ed3766be7b5d7ad8a4d00f5390a42ef06ca28a8719f226c",
       "source": "docs/comfyui-image-workflows.md",
       "agent_json": "docs/comfyui-image-workflows.agent.json",
-      "source_sha256": "3c1578d1599fadfc6160bf74c2069c707404b26f248deca7324f2a8138de5cf2",
+      "source_sha256": "695d6e1089fc6656e7ece91ea9f1a671c374515234bf0fb904a8771c063cd9c3",
       "role": "guide"
     },
     {
@@ -168,42 +168,49 @@
       "document_id": "urn:iisacc:document:f855116cdc8109c4112b0bf68ab7ea2b2918b614b99f7b6afb2ebfb5ee0cbc26",
       "source": "docs/controlnet.md",
       "agent_json": "docs/controlnet.agent.json",
-      "source_sha256": "f79e34bd8108f2a7417595276731b43d9dd8d8f0640e04388483787013ea0afd",
+      "source_sha256": "8bc108c290c741bc46014ee5997dbf3b18cef08a80d8c90154e60565da2cc276",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:2d7ccaa7b7cedb0c062e73b9a0a55c128741bf18ee921982396c754b6e8a9cfc",
       "source": "docs/deforum-video.md",
       "agent_json": "docs/deforum-video.agent.json",
-      "source_sha256": "e6b5c1fc21ce141a8e27a94893c0579b8688cc27bc8f5e276f763ddb7a777466",
+      "source_sha256": "6105f64042ebfd06765c39066ca8cf2ef4a86e091b238635f68fb396063743c6",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:6ebdd83983cdad5ff06fe9bf4c92e701992bf94c44b9614b8bbdcdef684dc0da",
       "source": "docs/dependencies.md",
       "agent_json": "docs/dependencies.agent.json",
-      "source_sha256": "dacf47f6dc62d72e60d153d001a126ab282b7587b6d65f2383838e600ef33912",
+      "source_sha256": "e8956476af7235b36dfe85ce7b2022eb8129e0a811c9ad4611f78badb3ebe99a",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:28a8bec73ea255facdf74e32ba7b8501f075446614df10776a4058da542da747",
       "source": "docs/documentation-structure.md",
       "agent_json": "docs/documentation-structure.agent.json",
-      "source_sha256": "0a06f41c66775a131313fa2f49fcd20a9ea6fd0fdacd93cb08abad138b1f22f6",
+      "source_sha256": "dc33c4807b04f0dd2c986c77c4c407a8b9d329fe3d615907e5054898b0fd9faa",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:520a82c357d3389a789e5c0fcd6c28ddfa2b4a94bdb8e954a5d7d6ca81ff17d8",
       "source": "docs/downloaded-models.md",
       "agent_json": "docs/downloaded-models.agent.json",
-      "source_sha256": "3347d2be663de6d90b2839dcc0ace994f5bf2953009aa2a85fa060e1c2f9a3cc",
+      "source_sha256": "6df7c8cea4b33f6fb6cd4ffb4dac1d9d01b84827abd5df0d58947ce1075462be",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:7fa0101242b854edd4c35ee9662e58ecbc7a078271eb69d3f189b0adba094a68",
+      "source": "docs/empty-pretrained-parameters.md",
+      "agent_json": "docs/empty-pretrained-parameters.agent.json",
+      "source_sha256": "09092e3d3ff9671c39ca9cb69035ddfa499790941bdb097ad0a4df7809a17767",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:c000c185e0f5f17f1e45e2f9573b61c76955537afaf395f75eb474965ba40b94",
       "source": "docs/flux1-schnell.md",
       "agent_json": "docs/flux1-schnell.agent.json",
-      "source_sha256": "6638f805015ef65cc82914dcea1029116ae606d50fbccf60130ace6af02f8331",
+      "source_sha256": "e386316b0c628794e60638266c94c6a05f481ac992d91d59653a442ec59db578",
       "role": "guide"
     },
     {
@@ -217,49 +224,56 @@
       "document_id": "urn:iisacc:document:d5314a34337e6223ab52635e4ea756f28f1defd166911039fa3c8aff5492455b",
       "source": "docs/generation-defaults.md",
       "agent_json": "docs/generation-defaults.agent.json",
-      "source_sha256": "e17918b49877096908a959d88b41fa523c45e1c083e72c9a54e670fce19fd04e",
+      "source_sha256": "a996ec159496153b1be2fd7b9f93555215770a2c4c4e02f396369a4a2a9ddaa6",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:5dac77740d55f8e3332217e99149c791c88e06878abe5f0411186cdd9f15df87",
       "source": "docs/generation-io-native.md",
       "agent_json": "docs/generation-io-native.agent.json",
-      "source_sha256": "d27e3e308ecda5fb923bd52e7aa053ddd2759cfab3caedc100f8af8c0b644f60",
+      "source_sha256": "d68ed3a00c5f7c4b1edb635afaea1f3a92a65c2514685e7c207f343e9977fce6",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:c15d43ac13c8c82b33db8536546491a4acade0953425b4c3ca9a05956b913168",
       "source": "docs/generation-parameters.md",
       "agent_json": "docs/generation-parameters.agent.json",
-      "source_sha256": "bbff0cd1e0979f36b127b9ad586e1e8d51ffbd0718ae122e5b5b622016c004aa",
+      "source_sha256": "5f09922da7acdb556fb003c083356ba3da7a57de9771efe30488614fc1ee4686",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:81aefec3b6dd9ae4ef9cef219b3b316b0f8c54f5206bdfd284fb061cb370c281",
       "source": "docs/generic-diffusers.md",
       "agent_json": "docs/generic-diffusers.agent.json",
-      "source_sha256": "c1e61e0b3480c841a6491ccfcd7fd7c075e7ae585e7ca617b398ba46aa53b617",
+      "source_sha256": "31b109b854ed87197070fb401de08666ea69781e82ccc2015f21f0d79bf37433",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:9ee58470d95c37200a5c507d123c00e3bfc8f656c9426bebba7827e0101a7c04",
       "source": "docs/hardware-compute.md",
       "agent_json": "docs/hardware-compute.agent.json",
-      "source_sha256": "342f40359c192c941b93dc56371096578aa0a96a42399b6f901a6785a978de56",
+      "source_sha256": "f884ddd638c7f57f4177aad77c7777778cb102a0cd323ef4d3e9e8ce7ea88c31",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:3b28a8aa9db325a5c68b025a0429ccda8228ea0f7634974a4a581f0ababaeb17",
       "source": "docs/hires-fix.md",
       "agent_json": "docs/hires-fix.agent.json",
-      "source_sha256": "b52aea21ee1a06c1930f946fe3f75105166c7892daee190303d61982d0dc5480",
+      "source_sha256": "81be17818ffc2c4b6a5ecde1db63220b4c3cc61b2aa29f84ebcaad19b3df1faa",
+      "role": "guide"
+    },
+    {
+      "document_id": "urn:iisacc:document:0036fca5d14c81138e9308cc80c8898bfae7441a46ad4f91b87995574d670230",
+      "source": "docs/image-filter-generation.md",
+      "agent_json": "docs/image-filter-generation.agent.json",
+      "source_sha256": "2630d97eb9f97b3a6da3bdb2a2910ef72ef51316f193a1bfc327dc97c122cb82",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:d5bdff723b4e6494ae47babd88234b7cd3ce9a08ae2fb5a662958f3c59c3199c",
       "source": "docs/image-parameters.md",
       "agent_json": "docs/image-parameters.agent.json",
-      "source_sha256": "813297da506516c400366739958a49729a00c30cd2bd87b32ace19660d91f389",
+      "source_sha256": "89d48f1d31346641bd24567c52d745c6d07004a4a1a472562d1a3d0442513013",
       "role": "guide"
     },
     {
@@ -273,21 +287,21 @@
       "document_id": "urn:iisacc:document:41585b2b1c6556b1a626f16c8b6ed731cb70db4cd4cefdf1f669a1ac1196d069",
       "source": "docs/installation.md",
       "agent_json": "docs/installation.agent.json",
-      "source_sha256": "ba248be6a686d21432faa8acdd2312cb68b3a5ba47c86fb294ba69bc43846224",
+      "source_sha256": "e602a5ee0538c49cb96d4548a55fd46eeba222e5f0232d6dcbacf90d8547c01b",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:d15e62857937d059d01f9fb09d38a918be17c04b7dea7bf31f4e1ea67479a678",
       "source": "docs/interpolator-video.md",
       "agent_json": "docs/interpolator-video.agent.json",
-      "source_sha256": "f0e3b7f0e1c11c919dde398ae2a48f1e1dba827a595bc614865df257e7582c85",
+      "source_sha256": "411c0cebcb826216a0b8b0ea6cf60c537a40ef8274a55df4e75e06f8e589a028",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:d1289efdfb15a028da3681555d6a3a435434be25a71c494ff779e7a0832eac56",
       "source": "docs/krea2.md",
       "agent_json": "docs/krea2.agent.json",
-      "source_sha256": "4267094b5de549c2a4adfb49032c79bf63a6d2431d2d9f0d2e53c3932c167aba",
+      "source_sha256": "8937c7276fbf0ff88eda592fce0a054955ec25e07eb10d68f295bca8730405d8",
       "role": "guide"
     },
     {
@@ -308,14 +322,14 @@
       "document_id": "urn:iisacc:document:2aa309b45beeca2c0a8b609cb4df2bb0d09486eeedf14f96ee5b9afba62621ce",
       "source": "docs/local-model-generation.md",
       "agent_json": "docs/local-model-generation.agent.json",
-      "source_sha256": "51fc3f0482ba054a2daf471cdfae020cb8084b495b591087a6d312eefb7d7da6",
+      "source_sha256": "3297f89e2ae17281a97189affe905c6840c864ecdfe80bf349d2cd95b6bb42c1",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:61e0049ed2cc7cdf8fe74240add4c83f48086949dcf046d6565f14e3a0f1497e",
       "source": "docs/lora.md",
       "agent_json": "docs/lora.agent.json",
-      "source_sha256": "d684ed5ffddce23f803b864df089c02fde608d2a5a7a53f2dd13fbd72902174c",
+      "source_sha256": "e08512772b4586c9999d677380a6ac399d6efcca3b5f0643925babca9939119d",
       "role": "guide"
     },
     {
@@ -343,7 +357,7 @@
       "document_id": "urn:iisacc:document:a5998c62bc17731d6e736d6142035bbc4022725ec456664c587bbd19484e5241",
       "source": "docs/model-families.md",
       "agent_json": "docs/model-families.agent.json",
-      "source_sha256": "d4f8d6eb54fdd0d6e67715c2ab67fdbea7146803825b4763e8373a2fa3e1d615",
+      "source_sha256": "4425a6761be8b0400afa3b9a1ca3779ef6cad5e0955c468e2157dc8a6ac35e33",
       "role": "guide"
     },
     {
@@ -357,14 +371,14 @@
       "document_id": "urn:iisacc:document:25400c5b7d6c9bcc0251ad09f51a29d02607db75e5f4a3f722052d93fef8ef6c",
       "source": "docs/model-inputs.md",
       "agent_json": "docs/model-inputs.agent.json",
-      "source_sha256": "84f15dd139a3a70a30b8b3e3e02de29374db696233a8b62e37dfe0e9cff81e8d",
+      "source_sha256": "143074a3a7418f36484308568ea3b66e025d3c6d008003828cf7f4ad524fb659",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:f0d4f982d90962d03e9b550e853a15ba66292fadb8697c489f41d93d467bb22e",
       "source": "docs/model-merging.md",
       "agent_json": "docs/model-merging.agent.json",
-      "source_sha256": "4f303d32603409e2b4ddfe0074d29dc7a2fbe21007d5afe48ceba3c8dc558642",
+      "source_sha256": "1bcf5a83f458fc15fe98967bd6b8bbf9864adc99cf7ed9d9e396731c39ca6e9f",
       "role": "guide"
     },
     {
@@ -378,35 +392,35 @@
       "document_id": "urn:iisacc:document:9918de2cf3b485216e9de393669f9d13df0faafbcac2ff2531a97d3b46cf8c1c",
       "source": "docs/model-sources.md",
       "agent_json": "docs/model-sources.agent.json",
-      "source_sha256": "f8c85c258a3a33fdf0f5d6cb389395c4dcc1dbc95a0174a77ef89608ba25b6c5",
+      "source_sha256": "bd03094de00ed595d94cbf4482eb674c7a64f0001cfa490048f389bc855d7cc3",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:0cae12fdeaee1e1dea1fef2768f50b71a9e040248875b0a88b0303798d466a3d",
       "source": "docs/native-image-generation.md",
       "agent_json": "docs/native-image-generation.agent.json",
-      "source_sha256": "ea63e77b8e1f418e003f64c518763a6a8c9ea6822be8fcecf53adcb197da00b7",
+      "source_sha256": "0950ca7110d4c61baf3b93f40b4171f367629b4752773d43ab75346a02d80045",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:45b45e957715bdd777ef9ff9cfcfbcca649c49fe57068139d56d17620f3c2b9d",
       "source": "docs/neural-accelerators.md",
       "agent_json": "docs/neural-accelerators.agent.json",
-      "source_sha256": "986ff0fcf749a18def06bf9d16f97be11b70bc8652cf2b48412a79703e13065e",
+      "source_sha256": "d8e1b417a4c4a734432b2c8928e2ebacbfa7d84eeb4e853cc09169c3c8d1a961",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:e0cebdab25edb65718f1a80ba79c9e0fefc63f9d58475c192bc85a150e877c9e",
       "source": "docs/pose-preprocessing.md",
       "agent_json": "docs/pose-preprocessing.agent.json",
-      "source_sha256": "d5b7eb415acba6e25207bdf3439a0201cf1e6c0fa26a07b645f12ffaf0dd9e4e",
+      "source_sha256": "2ca7b13ca0040f1b45ef42a7a4a49b336934d957e9df02feb13a4a257abf4a99",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:395908830fc2ac05ef3e61f7aae8b0937dafb97aa11d0c01be4f50782e53bb57",
       "source": "docs/radeon-rocm.md",
       "agent_json": "docs/radeon-rocm.agent.json",
-      "source_sha256": "6d4351486431efda57ede67912b4832994c98fe56c2e332f67d691f47a9fce0c",
+      "source_sha256": "2ef12fb62ee5e60bcd5546a1fb1781be79d2eadbf1796643c66ec51f6513fe64",
       "role": "guide"
     },
     {
@@ -420,14 +434,14 @@
       "document_id": "urn:iisacc:document:69cd67d897ab6cf28bc0c0d9adb6acf7a179b4c9d0dffd1d13f713fb599ca040",
       "source": "docs/stable-diffusion-v1.md",
       "agent_json": "docs/stable-diffusion-v1.agent.json",
-      "source_sha256": "be8ba56c82a482821796347fc3da32cd18df260f75aba19c3841fcdf7852dddc",
+      "source_sha256": "ec94bb33b22f490b7171f177bf25da416c872a4de7069ebff482c76698f5cebd",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:e7d14420ca9be126f3185f4c04cabb9cf46739e7e75c8d3954a33594c03852c2",
       "source": "docs/stable-diffusion-xl.md",
       "agent_json": "docs/stable-diffusion-xl.agent.json",
-      "source_sha256": "fa40a867c8a955d66fd7727b1588e9dd3cd6665ad87fbf62ca47983a1f253013",
+      "source_sha256": "b8d56aff14ed88680dbec507a3caeab5b8084b0ae75ee5dc3c79a57c8615e558",
       "role": "guide"
     },
     {
@@ -441,83 +455,83 @@
       "document_id": "urn:iisacc:document:b1727affd1ebbdde6e6a308333169c85bcd6ff00285e5c1e31e8cb067e61b009",
       "source": "docs/temporal-video.md",
       "agent_json": "docs/temporal-video.agent.json",
-      "source_sha256": "61b30f8349a5c2407c8ba9ace77bbe373c2d4acb184d31d830d8134d10699777",
+      "source_sha256": "7a2d75d2ac1b3af82465342bf8afb081afe51f25930ed0340ec3272b34f4141d",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:d3c0fac0c09616641847229650b3d994c6801114ed55f83a81b6c7c5bfbae255",
       "source": "docs/text-embeddings.md",
       "agent_json": "docs/text-embeddings.agent.json",
-      "source_sha256": "8b3f58c8a446215ba7e5db096cc1d8a2911c6bd378bec0e77a53083e622a9e78",
+      "source_sha256": "90168bbc90c0234365850a25f3e052e9dd5ada2f13c524ed3ffa75174b11174e",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:9fb65dde43d15cb0c197526da729c7eb08a479b343965111524613f58d997f6f",
       "source": "reference/coreml/README.md",
-      "agent_json": "docs/mirrors/reference/coreml/README.agent.json",
+      "agent_json": "docs/Mirrors/Reference/Coreml/README.agent.json",
       "source_sha256": "752be5444aa430d5c20626151345f065a04b9bcf7efd66de43a5173fd992d734",
       "role": "overview"
     },
     {
       "document_id": "urn:iisacc:document:920c553f1ddf4234996e3147d0e0bb5b9db50aad4db267560b8c68dd6dba720b",
       "source": "reference/diffusers/README.md",
-      "agent_json": "docs/mirrors/reference/diffusers/README.agent.json",
-      "source_sha256": "158fa0cdb646afe546bbab649b265f21c028a0e592cab859241888686769ec91",
+      "agent_json": "docs/Mirrors/Reference/Diffusers/README.agent.json",
+      "source_sha256": "57b467c2bd9a34ae8dbd8e66e9c07e68332e83f86ca3042c4757ad41cd9f2c2a",
       "role": "overview"
     },
     {
       "document_id": "urn:iisacc:document:b4773508ab5b5fa56fc41193deb1e502b81c7830aef08f7c9d042a354aeaf4a7",
       "source": "reference/diffusers/configs/sdxl/LICENSE.md",
-      "agent_json": "docs/mirrors/reference/diffusers/configs/sdxl/LICENSE.agent.json",
+      "agent_json": "docs/Mirrors/Reference/Diffusers/Configs/Sdxl/LICENSE.agent.json",
       "source_sha256": "5f44a64473fdb1019fc616d999d351f60bf061a4d77272b4b7309f799dba3676",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:2af23798593278e984bceda320595f83751486edbf91a66ff419490f024e4eb2",
       "source": "resources/README.md",
-      "agent_json": "docs/mirrors/resources/README.agent.json",
+      "agent_json": "docs/Mirrors/Resources/README.agent.json",
       "source_sha256": "2a4a9e4eb6d7b629823a767b04ed1d77b5b372c6bb671a8ae8dd7d27cc3d07b5",
       "role": "overview"
     },
     {
       "document_id": "urn:iisacc:document:e62e2c4425429dd716efe29236587dba76c0e56a194aec314f17eb7f152481b4",
       "source": "resources/text_encoders/NOTICE.md",
-      "agent_json": "docs/mirrors/resources/text_encoders/NOTICE.agent.json",
+      "agent_json": "docs/Mirrors/Resources/Text_encoders/NOTICE.agent.json",
       "source_sha256": "9126415a70b6df20d8c89c76e030e7eace4f5e0a1f4f5c5bc470a87d7eb3ab84",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:0fa65a81c503c5fd1ed205e0766069d979ab14a6564c5db5caebe812daf02ebf",
       "source": "resources/vae/flux1/NOTICE.md",
-      "agent_json": "docs/mirrors/resources/vae/flux1/NOTICE.agent.json",
+      "agent_json": "docs/Mirrors/Resources/Vae/Flux1/NOTICE.agent.json",
       "source_sha256": "fa91008ed474cd1e5c4dba57284d3367bfcf6a86d8e9fc6faa8c0ccaf417caaf",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:867d9910260ebfe859ff2f116d75adb4eefb65e14bb60ddc68bf07db83f154ac",
       "source": "resources/vae/flux2/LICENSE.md",
-      "agent_json": "docs/mirrors/resources/vae/flux2/LICENSE.agent.json",
+      "agent_json": "docs/Mirrors/Resources/Vae/Flux2/LICENSE.agent.json",
       "source_sha256": "ca02bc51900ab07789d1b70283329e7137f5af98f5161c23a1c81fc38a4af1fe",
       "role": "guide"
     },
     {
       "document_id": "urn:iisacc:document:b0b55f04093ef9266415ed2073f3f638aa50fbc7b2e71053982a539a9b0848e8",
       "source": "resources/vae/flux2/README.md",
-      "agent_json": "docs/mirrors/resources/vae/flux2/README.agent.json",
+      "agent_json": "docs/Mirrors/Resources/Vae/Flux2/README.agent.json",
       "source_sha256": "bd447051cf2db4bf67b992e563d89c35ebf1123f009c063361a222ab14e1c4f7",
       "role": "overview"
     },
     {
       "document_id": "urn:iisacc:document:aeec6cf5c9d9d112b29cd12fef32fe09f971983a40ea192a31165445a3abae8a",
       "source": "resources/vae/sdxl/README.md",
-      "agent_json": "docs/mirrors/resources/vae/sdxl/README.agent.json",
-      "source_sha256": "53a552bcc5cb660bd17d53e463690cd8f4d0205671603536fffbce8719d21f77",
+      "agent_json": "docs/Mirrors/Resources/Vae/Sdxl/README.agent.json",
+      "source_sha256": "a990ab89c18803537ad600d7645c21960074d4d829ca51798475288d83b0797d",
       "role": "overview"
     },
     {
       "document_id": "urn:iisacc:document:1cc891832dcd5656062a27f0c45e3d94502c1558222d608f81b9e630d73258d1",
       "source": "resources/vae/wan/NOTICE.md",
-      "agent_json": "docs/mirrors/resources/vae/wan/NOTICE.agent.json",
+      "agent_json": "docs/Mirrors/Resources/Vae/Wan/NOTICE.agent.json",
       "source_sha256": "0791bf886cc9bcc063a39f47a97e9eacf787caeee0694d17ec6c38c054e2655d",
       "role": "guide"
     }

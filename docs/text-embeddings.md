@@ -4,12 +4,10 @@
 
 Python 생성기는 `--text-embedding` 를 통해 로컬 텍스트 인버전 임베딩을 수락합니다. 이 파일들은 선택된 토크나이저와 텍스트 인코더에 학습된 토큰을 추가하며, 프롬프트는 여전히 텍스트 인코딩을 통과합니다. 이는 기존 `--embeddings` 옵션과 다릅니다. 기존 옵션은 완료된 프롬프트/풀링된 텐서를 공급하고 텍스트 인코딩을 우회합니다.
 
-|입력|내용|사용방법|
-|---|---|---|
-| `--text-embedding` / `--textual-inversion` |학습된 토큰 벡터|토큰을 등록한 다음 일반 프롬프트 텍스트에서 사용|
-| `--embeddings` |완성된 `prompt_embeds` 및 관련 텐서|프롬프트 텍스트 인코딩을 제공된 조건 텐서로 교체|
+- 입력: `--text-embedding` / `--textual-inversion`; 내용: 학습된 토큰 벡터; 사용방법: 토큰을 등록한 다음 일반 프롬프트 텍스트에서 사용
+- 입력: `--embeddings`; 내용: 완성된 `prompt_embeds` 및 관련 텐서; 사용방법: 프롬프트 텍스트 인코딩을 제공된 조건 텐서로 교체
 
-2 입력 모드는 하나의 요청에서 결합할 수 없습니다. `--text-embedding` 를 생략해도 [번들로 제공된 부정 기본값](generation-defaults.md)가 여전히 로드됩니다. 명시적인 `--no-default-modifiers` 는 이를 포함하지 않는 기준선을 선택합니다. 이 기능은 기존 `sd15`, `sdxl-base`, `flux1-schnell` 프리셋을 지원하며, ControlNet 와 Hires Fix 생성을 포함합니다. 텍스트 인버전 학습을 추가하지 않습니다. 네이티브 C++ 이미지 생성은 동일한 번들로 제공된 기본값을 사용합니다.
+두 입력 모드는 하나의 요청에서 결합할 수 없다. 기본 설치에는 부정 임베딩이 없으며 `--text-embedding`으로 선택한 임베딩만 사용한다. 별도로 선택한 리소스 카탈로그에는 추가 임베딩을 등록할 수 있다. 이 기능은 `sd15`, `sdxl-base`, `flux1-schnell` 및 ControlNet과 Hires Fix 경로를 지원한다. 텍스트 인버전 학습을 추가하지 않는다. 네이티브 C++와 Python은 같은 [빈 기본 카탈로그](generation-defaults.md)를 사용한다.
 
 <a id="cli-and-token-selection"></a>
 
@@ -25,12 +23,10 @@ reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /ab
 
 `<` 또는 `>` 를 포함하는 토큰을 인용하여 쉘이 이를 텍스트로 취급하게 하십시오. 선택된 토큰은 비어있지 않고 공백이나 제어 문자를 포함하지 않아야 합니다. 해당 토큰을 인코더가 받아야 하는 프롬프트에 사용하십시오. 임베딩을 단순히 로드하는 것만으로는 해당 토큰을 프롬프트에 삽입하는 것이 아니며, 사용하지 않는 임베딩은 허용됩니다.
 
-|인수|기본/동작|
-|---|---|
-| `--text-embedding FILE [FILE ...]` |비활성화됨; 하나 이상의 로컬 `.safetensors` / `.safetensor` 파일|
-| `--textual-inversion FILE [FILE ...]` |`--text-embedding`의 별칭|
-| `--text-embedding-token TOKEN [TOKEN ...]` |소스의 토큰 ID를 추론합니다. 명시적 값은 프롬프트에 사용되는 이름을 선택합니다.|
-| `--text-embedding-encoder auto\|text_encoder\|text_encoder_2 [...]` |각 파일에 대해 `auto`; 지원되는 텐서 키와 로드된 인코더 차원을 사용하여 라우팅합니다.|
+- 인수: `--text-embedding FILE [FILE ...]`; 기본/동작: 비활성화됨; 하나 이상의 로컬 `.safetensors` / `.safetensor` 파일
+- 인수: `--textual-inversion FILE [FILE ...]`; 기본/동작: `--text-embedding`의 별칭
+- 인수: `--text-embedding-token TOKEN [TOKEN ...]`; 기본/동작: 소스의 토큰 ID를 추론합니다. 명시적 값은 프롬프트에 사용되는 이름을 선택합니다.
+- 인수: `--text-embedding-encoder auto\|text_encoder\|text_encoder_2 [...]`; 기본/동작: 각 파일에 대해 `auto`; 지원되는 텐서 키와 로드된 인코더 차원을 사용하여 라우팅합니다.
 
 토큰 또는 인코더 목록이 제공되면 각 목록은 임베딩 파일마다 정확히 하나의 항목을 포함해야 하며, 동일한 순서를 따라야 합니다. 종속 옵션은 최소 하나의 임베딩 파일을 요구합니다. 명시적인 인코더 선택은 의도된 구성 요소를 선택하며, 호환되지 않는 벡터는 크기 조정되거나 관련 없는 인코더에 할당되는 대신 검증에 실패합니다.
 
@@ -61,11 +57,9 @@ reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /ab
 
 지원되는 파일에는 단일 학습 토큰 텐서인 `emb_params` 텐서 또는 지원되는 명명된 인코더 텐서가 포함됩니다. 각 텐서는 부동 소수점 벡터 `[embedding_dimension]` 또는 다중 벡터 행렬 `[number_of_vectors, embedding_dimension]`입니다. 너비는 로드된 대상 인코더의 입력 임베딩 테이블과 일치해야 합니다.
 
-|사전 설정|사용 가능한 대상|명명된 다중 인코더 레이아웃|
-|---|---|---|
-| SD 1.5 | `text_encoder`: CLIP | `text_encoder` |
-|SDXL 베이스|`text_encoder`: CLIP; `text_encoder_2`: 두 번째 CLIP|`clip_l` + `clip_g` 또는 정식 구성 요소 키|
-|FLUX 슈넬| `text_encoder`: CLIP; `text_encoder_2`: T5 |`clip_l` + `t5xxl` 또는 정식 구성 요소 키|
+- 사전 설정: SD 1.5; 사용 가능한 대상: `text_encoder`: CLIP; 명명된 다중 인코더 레이아웃: `text_encoder`
+- 사전 설정: SDXL 베이스; 사용 가능한 대상: `text_encoder`: CLIP; `text_encoder_2`: 두 번째 CLIP; 명명된 다중 인코더 레이아웃: `clip_l` + `clip_g` 또는 정식 구성 요소 키
+- 사전 설정: FLUX 슈넬; 사용 가능한 대상: `text_encoder`: CLIP; `text_encoder_2`: T5; 명명된 다중 인코더 레이아웃: `clip_l` + `t5xxl` 또는 정식 구성 요소 키
 
 `auto` 호환되는 목적지를 형식과 텐서 너비에서 해결합니다. 모호한 목적지는 명시적인 인코더 선택이 필요합니다. 텐서 차원을 매칭하면 로드 호환성이 확립되지만, 이 특정 모델에 대해 가중치가 훈련되었거나 의도된 시각적 효과를 달성한다는 것을 의미하지는 않습니다.
 

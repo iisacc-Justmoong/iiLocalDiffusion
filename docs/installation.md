@@ -33,19 +33,26 @@ IILD_BUILD_JOBS=4 \
 
 ## 설치된 파일 및 유지된 런타임
 
+기본 설치에는 학습 가중치, 임베딩, LoRA, 텍스트 인코더 및 VAE가 없다.
+모델과 필요한 구성 요소는 호출자가 지정한다. 기존에 설치된 알려진 번들
+가중치는 원본 해시가 일치할 때만 제거하며 사용자 파일은 보존한다.
+상세 계약은 [빈 학습 가중치 설치](empty-pretrained-parameters.md)를 따른다.
+Metal C++ 헤더의 소스가 심볼릭 링크이면 실제 소스 디렉터리를 설치한다.
+따라서 이전 설치의 `include/metal_cpp`가 일반 디렉터리여도 링크와 충돌하지
+않으며, 같은 이름의 설치 헤더를 갱신하고 그 밖의 파일은 보존한다.
+
+
 접두사에는 다음 공개 진입점과 리소스가 포함됩니다.
 
-|접두사|에 대한 상대 경로 목차|
-| --- | --- |
-| `bin/iild-run` |네이티브 구성 요소 계산 및 메타데이터 검사 CLI|
-| `bin/iild-generate` |통합 Python 이미지 생성 실행기|
-| `bin/iild-merge` |Python 가중 체크포인트/LoRA 합계/뺄셈 실행기|
-| `lib/` |공유 라이브러리 및 활성화된 번들 네이티브 런타임 리소스|
-| `lib/cmake/iiLocalDiffusion/` |CMake 패키지 구성 및 내보낸 대상|
-| `include/` |공개 C++ 헤더|
-| `share/licenses/iiLocalDiffusion/` |설치된 종속성 라이센스 공지|
-| `share/doc/iiLocalDiffusion/` |README 및 문서|
-| `share/iiLocalDiffusion/reference/` |Python 소스, JSON 구성 및 요구 사항 파일|
+- 접두사: `bin/iild-run`; 에 대한 상대 경로 목차: 네이티브 구성 요소 계산 및 메타데이터 검사 CLI
+- 접두사: `bin/iild-generate`; 에 대한 상대 경로 목차: 통합 Python 이미지 생성 실행기
+- 접두사: `bin/iild-merge`; 에 대한 상대 경로 목차: Python 가중 체크포인트/LoRA 합계/뺄셈 실행기
+- 접두사: `lib/`; 에 대한 상대 경로 목차: 공유 라이브러리 및 활성화된 번들 네이티브 런타임 리소스
+- 접두사: `lib/cmake/iiLocalDiffusion/`; 에 대한 상대 경로 목차: CMake 패키지 구성 및 내보낸 대상
+- 접두사: `include/`; 에 대한 상대 경로 목차: 공개 C++ 헤더
+- 접두사: `share/licenses/iiLocalDiffusion/`; 에 대한 상대 경로 목차: 설치된 종속성 라이센스 공지
+- 접두사: `share/doc/iiLocalDiffusion/`; 에 대한 상대 경로 목차: README 및 문서
+- 접두사: `share/iiLocalDiffusion/reference/`; 에 대한 상대 경로 목차: Python 소스, JSON 구성 및 요구 사항 파일
 
 네이티브 실행 파일은 상대 런타임 검색 경로를 사용하여 설치된 라이브러리를 찾습니다. 활성화되면 MLX 리소스가 설치됩니다. 시스템 라이브러리와 선택적 LibTorch SDK는 외부 종속성을 유지합니다. 해당 백엔드를 구성하는 데 사용된 SDK를 유지합니다.
 
@@ -66,12 +73,10 @@ macOS 모델 패키징 정적 라이브러리는 설치된 `iiLocalDiffusion::Cr
 
 이는 기존 로컬 런타임을 재사용하는 개발자 설치입니다. 있는 경우 설치 프로그램은 기호 링크를 사용하여 이러한 소스 경로를 설치된 참조 트리에 연결합니다.
 
-|설치된 링크|기존 소스 경로|
-| --- | --- |
-| `share/iiLocalDiffusion/reference/diffusers/.venv` |`reference/diffusers/.venv` 결제 중|
-| `share/iiLocalDiffusion/build` |`build/` 결제 중|
+- 설치된 링크: `share/iiLocalDiffusion/reference/diffusers/.venv`; 기존 소스 경로: `reference/diffusers/.venv` 결제 중
+- 설치된 링크: `share/iiLocalDiffusion/build`; 기존 소스 경로: `build/` 결제 중
 
-두 번째 링크는 기존 개발 캐시와 선택적  ComfyUI 자산을 사용 가능하게 만듭니다. 독립형 이미지/비디오 추론에는  Diffusers 환경만 필요하며,  SD1/SDXL 구성과 토크나이저 리소스가 설치에 복사됩니다. Python 소스 파일들이 접두사로 복사됩니다. 체크아웃의 연결된 가상 환경과  `build/` 디렉토리를 유지하여 해당 런타임과 캐시들을 사용 가능하게 유지하세요. 이들을 이동하거나 삭제하면 해당 링크들이 끊깁니다. 체크아웃을 재배치하는 경우, 해당 의존성들을 복원한 후 링크들을 새 위치로 업데이트하세요. 설치기는 다른 곳에 지시하는 기존 런타임 목적지를 대체하지 않습니다.
+두 번째 링크는 기존 개발 캐시와 선택적 ComfyUI 자산을 사용 가능하게 만든다. 독립형 참조 실행기의 SD1/SDXL 아키텍처 설정과 토크나이저 데이터는 유지하지만 모델 가중치는 설치하지 않는다. Python 소스 파일들은 접두사에 복사된다. 체크아웃의 연결된 가상 환경과 `build/`를 유지해야 관련 런타임과 캐시를 사용할 수 있다. 체크아웃을 옮긴 경우 의존성과 링크의 경로를 복원한다. 설치기는 다른 곳을 가리키는 기존 런타임 목적지를 임의로 대체하지 않는다.
 
 <a id="use-from-cmake"></a>
 

@@ -12,7 +12,13 @@ from weight_files import resolve_weight_file
 
 def resource_directory():
     override = os.environ.get("IILD_GENERATION_RESOURCES")
-    return Path(override).expanduser().resolve() if override else Path(__file__).resolve().parents[2] / "resources"
+    if override:
+        return Path(override).expanduser().resolve()
+    package = Path(__file__).resolve().parents[2]
+    resources = package / "resources"
+    # The checkout also contains caller-provisioned assets.  The installed
+    # package contains only the empty catalog at the root of its resources.
+    return resources / "empty" if (package / "CMakeLists.txt").is_file() else resources
 
 
 def read_defaults(directory=None):
@@ -28,7 +34,9 @@ def read_defaults(directory=None):
 
 def sdk_resource_directory():
     """The installed SDK catalog, independent of an application override."""
-    return (Path(__file__).resolve().parents[2] / 'resources').resolve()
+    package = Path(__file__).resolve().parents[2]
+    resources = package / 'resources'
+    return (resources / 'empty' if (package / 'CMakeLists.txt').is_file() else resources).resolve()
 
 
 def resource_catalogs(directory=None):
@@ -82,13 +90,13 @@ def resolve_krea2_components(inspection, components, directory=None):
             raise ValueError("Invalid fallback text encoder catalog.")
         selected = [entry for entry in entries if "krea2" in entry.get("families", [])]
         if len(selected) != 1 or selected[0].get("class_name") != "Qwen3VLForConditionalGeneration":
-            raise ValueError("Add or sync the verified Qwen3-VL-4B generation resources for Krea2.")
+            raise ValueError("Provide a compatible Qwen3-VL-4B encoder or select a resource catalog containing one for Krea2.")
         components["llm"] = checked_resource(root, selected[0]).path
     if "vae" in missing:
         entries = ([manifest["fallback_vae"]] if "fallback_vae" in manifest else []) + manifest.get("fallback_vaes", [])
         selected = [entry for entry in entries if "wan" in entry.get("families", [])]
         if len(selected) != 1 or selected[0].get("class_name") != "AutoencoderKLWan":
-            raise ValueError("Add or sync the verified Wan2.1 VAE generation resources for Krea2.")
+            raise ValueError("Provide a compatible Wan2.1 VAE or select a resource catalog containing one for Krea2.")
         components["vae"] = checked_resource(root, selected[0]).path
     return components
 
@@ -108,7 +116,7 @@ def resolve_anima_components(inspection, components, directory=None):
         selected = [entry for entry in entries if isinstance(entry.get("families"), list)
                     and "anima" in entry["families"]]
         if len(selected) != 1 or selected[0].get("class_name") != "Qwen3ForCausalLM":
-            raise ValueError("Add or sync the verified Qwen3-0.6B-Base generation resources for Anima.")
+            raise ValueError("Provide a compatible Qwen3-0.6B-Base encoder or select a resource catalog containing one for Anima.")
         components["llm"] = checked_native_resource(root, selected[0]).path
     if "vae" in missing:
         vaes = manifest.get("fallback_vaes", [])
@@ -118,7 +126,7 @@ def resolve_anima_components(inspection, components, directory=None):
         selected = [entry for entry in entries if isinstance(entry, dict)
                     and isinstance(entry.get("families"), list) and "qwen-image" in entry["families"]]
         if len(selected) != 1 or selected[0].get("class_name") != "AutoencoderKLQwenImage":
-            raise ValueError("Add or sync the verified Qwen Image VAE generation resources for Anima.")
+            raise ValueError("Provide a compatible Qwen Image VAE or select a resource catalog containing one for Anima.")
         components["vae"] = checked_native_resource(root, selected[0]).path
     return components
 

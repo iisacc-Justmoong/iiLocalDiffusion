@@ -138,7 +138,7 @@ def resolve_fallback(args, index, folder, role):
         raise ValueError('Invalid FLUX text encoder weight catalog.')
     matches = [entry for entry in entries if entry.get('component') == role]
     if len(matches) != 1 or matches[0].get('class_name') != ROLES[role][0] or not isinstance(matches[0].get('file'), str):
-        raise ValueError(f'Missing FLUX {role} fallback catalog entry.')
+        raise ValueError(f'Missing FLUX {role} fallback catalog entry; provide a compatible encoder or select a resource catalog containing one.')
     item = matches[0]
     relative = Path(item['file'])
     if relative.is_absolute() or '..' in relative.parts or not (root / relative).resolve().is_relative_to(root):

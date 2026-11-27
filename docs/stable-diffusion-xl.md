@@ -46,15 +46,13 @@ model-root/
 
 C++ `StableDiffusionXLBase` 프로필은 공식 Base 1.0 프롬프트 이미지 패키지 계약을 검증합니다.
 
-|컴포넌트|클래스|검사자가 사용하는 계약|
-|---|---|---|
-| Tokenizer 1 | `CLIPTokenizer` |최대 시퀀스 길이 77|
-| Tokenizer 2 | `CLIPTokenizer` |최대 시퀀스 길이 77|
-|텍스트 인코더 1| `CLIPTextModel` |숨겨진 너비 768; 투사 폭 768; 최대 위치 77|
-|텍스트 인코더 2| `CLIPTextModelWithProjection` |숨겨진 및 투영 너비 1,280; 최대 위치 77|
-|디노이저| `UNet2DConditionModel` |잠재 표현 채널 4 ; 샘플 크기 128 ; 교차 주의 폭 2,048 ; `text_time` 추가 컨디셔닝|
-|이미지 코덱| `AutoencoderKL` |RGB 입력/출력; 잠재 채널 4; 샘플 크기 1,024; 0.13025 규모; 강제 업캐스트|
-|스케줄러| `EulerDiscreteScheduler` |1,000 훈련 단계; 베타 0.00085 ~ 0.012; 확장된 선형 일정; 엡실론 예측; 선행 시간 간격|
+- 컴포넌트: Tokenizer 1; 클래스: `CLIPTokenizer`; 검사자가 사용하는 계약: 최대 시퀀스 길이 77
+- 컴포넌트: Tokenizer 2; 클래스: `CLIPTokenizer`; 검사자가 사용하는 계약: 최대 시퀀스 길이 77
+- 컴포넌트: 텍스트 인코더 1; 클래스: `CLIPTextModel`; 검사자가 사용하는 계약: 숨겨진 너비 768; 투사 폭 768; 최대 위치 77
+- 컴포넌트: 텍스트 인코더 2; 클래스: `CLIPTextModelWithProjection`; 검사자가 사용하는 계약: 숨겨진 및 투영 너비 1,280; 최대 위치 77
+- 컴포넌트: 디노이저; 클래스: `UNet2DConditionModel`; 검사자가 사용하는 계약: 잠재 표현 채널 4 ; 샘플 크기 128 ; 교차 주의 폭 2,048 ; `text_time` 추가 컨디셔닝
+- 컴포넌트: 이미지 코덱; 클래스: `AutoencoderKL`; 검사자가 사용하는 계약: RGB 입력/출력; 잠재 채널 4; 샘플 크기 1,024; 0.13025 규모; 강제 업캐스트
+- 컴포넌트: 스케줄러; 클래스: `EulerDiscreteScheduler`; 검사자가 사용하는 계약: 1,000 훈련 단계; 베타 0.00085 ~ 0.012; 확장된 선형 일정; 엡실론 예측; 선행 시간 간격
 
 UNet의 `addition_time_embed_dim`는 256이며, `projection_class_embeddings_input_dim`는 2,816입니다. 이 값들은 2 교차 구성 요소 불변량을 인코딩합니다:
 

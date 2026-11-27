@@ -6,6 +6,7 @@ import argparse
 import importlib.util
 import io
 import json
+import os
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 import subprocess
@@ -26,6 +27,10 @@ import presets
 
 class GenerationRouterTests(unittest.TestCase):
     def setUp(self):
+        # The routing cases that require fallback use a caller-selected catalog.
+        catalog = patch.dict(os.environ, {"IILD_GENERATION_RESOURCES": str(ROOT / "resources")})
+        catalog.start()
+        self.addCleanup(catalog.stop)
         (ROOT / "build").mkdir(exist_ok=True)
         temporary = resource_fixture.TemporaryDirectory(prefix="generation-router-")
         self.addCleanup(temporary.cleanup)

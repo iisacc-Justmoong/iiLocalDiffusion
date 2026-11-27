@@ -46,6 +46,12 @@ class ControlNetTests(unittest.TestCase):
         self.directory = Path(temporary.name)
         self.model_directory = self.directory / "local-checkpoint"
         self.model_directory.mkdir()
+        # The local SDXL test model supplies its own decoder component.
+        vae = self.model_directory / "vae" / "diffusion_pytorch_model.safetensors"
+        vae.parent.mkdir()
+        vae.write_bytes(b"test VAE fixture")
+        (self.model_directory / "model_index.json").write_text(json.dumps({
+            "_class_name": "StableDiffusionXLPipeline", "vae": ["diffusers", "AutoencoderKL"]}))
         self.controlnet = self.directory / "controlnet"
         self.controlnet.mkdir()
         (self.controlnet / "config.json").write_text(

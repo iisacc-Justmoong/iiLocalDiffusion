@@ -76,7 +76,7 @@ def resolve(args, index, folder):
         matches = [entry for entry in entries if isinstance(entry.get('families'), list)
                    and 'flux1' in entry['families'] and entry.get('component') == role]
         if len(matches) != 1 or matches[0].get('class_name') != class_name:
-            raise ValueError(f'Install the verified FLUX {role} resources.')
+            raise ValueError(f'Provide FLUX {role} files in the model or select a resource catalog containing them.')
         files = matches[0].get('files')
         if (not isinstance(files, list) or len(files) != len(names)
                 or any(not isinstance(item, dict) or not isinstance(item.get('file'), str) for item in files)

@@ -62,7 +62,7 @@ class StandaloneImageTests(unittest.TestCase):
         }
         model = self.safetensors(shapes)
         preset, args = standalone_image.resolve_arguments(standalone_image.build_parser().parse_args(
-            ["--model", str(model), "--no-default-modifiers"]))
+            ["--model", str(model), "--no-default-modifiers", "--generation-resources", str(ROOT / "resources")]))
         self.assertIsNone(args.vae_file)
         self.assertEqual(args.vae_status, "fallback")
         vae = SimpleNamespace(config=SimpleNamespace(in_channels=3, out_channels=3, latent_channels=4,

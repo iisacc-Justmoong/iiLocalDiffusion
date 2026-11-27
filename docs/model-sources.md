@@ -4,11 +4,9 @@
 
 Python 생성 진입점(`reference/generate.py`, `iild-generate`로 설치)은 정확히 하나의 모델 소스를 허용합니다. 모델 위치와 생성 방법은 별도의 선택입니다. 클라우드 모델은 해당 공급자에 의해 원격으로 평가됩니다. 해당 가중치는 로컬 실행을 위해 다운로드되지 않습니다.
 
-|입력| CLI |JSON / Python 값|실행|
-|---|---|---|---|
-|로컬 경로| `--model-path PATH` |`model_path`(표준 `model`)|기존 로컬 체크포인트/Diffusers 런타임|
-|직접 API| `--model-api URL` | `model_api` |제공된 추론 엔드포인트에 POST|
-|클라우드 모델| `--model-cloud OWNER/MODEL --model-provider PROVIDER` | `model_cloud`, `model_provider` |Hugging Face 추론 공급자가 이름으로 명시적으로 선택됨|
+- 입력: 로컬 경로; CLI: `--model-path PATH`; JSON / Python 값: `model_path`(표준 `model`); 실행: 기존 로컬 체크포인트/Diffusers 런타임
+- 입력: 직접 API; CLI: `--model-api URL`; JSON / Python 값: `model_api`; 실행: 제공된 추론 엔드포인트에 POST
+- 입력: 클라우드 모델; CLI: `--model-cloud OWNER/MODEL --model-provider PROVIDER`; JSON / Python 값: `model_cloud`, `model_provider`; 실행: Hugging Face 추론 공급자가 이름으로 명시적으로 선택됨
 
 `--model` 는 **로컬** `--model-path` 의 별칭으로 남아 있습니다. 누락된 경로가 클라우드 모델인 것으로 추측하는 일은 절대 없습니다. 2 원격 입력은 로컬 모델 경로를 허용하지 않습니다. CLI 와 config 간의 혼합과 같은 혼합 소스 타입은 거부되며, 동일한 필드의 CLI 값은 config 를 덮어쓸 수 있습니다. 로컬 config 경로는 설정 디렉토리에 대해 해결되며, API URL 과 클라우드 ID 는 불투명한 식별자로 남아 있습니다.
 

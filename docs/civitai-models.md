@@ -117,109 +117,107 @@ python reference/generate.py \
 
 `local` 는 상위 공급 측 로컬 구현이 런타임 요구 사항에 따라 존재한다는 것을 의미합니다. `hosted` 는 이 카탈로그에 검증된 로컬 경로가 없는 Civitai 공급자/카테고리를 설명하며, `unknown` 는 명시적인 아키텍처 식별이 필요합니다. 소스 증거와 변형 주의사항은 JSON 카탈로그의 각 행마다 유지됩니다.
 
-|Civitai 기본 모델 이름|상태|선호 경로|작업|
-|---|---|---|---|
-|Anima|로컬| `comfyui` |텍스트를 이미지로 변환|
-| AuraFlow |로컬| `AuraFlowPipeline` |텍스트를 이미지로 변환|
-|크로마|로컬| `ChromaPipeline` |텍스트를 이미지로 변환|
-| CogVideoX |로컬| `CogVideoXPipeline` |텍스트-비디오,이미지-비디오,비디오-비디오|
-|Ernie|로컬| `ErnieImagePipeline` |텍스트를 이미지로 변환|
-| Flux.1S |로컬| `flux1-schnell-compatible` |텍스트를 이미지로 변환|
-| Flux.1D |로컬| `flux1-dev` |텍스트를 이미지로 변환|
-| Flux.1Krea |로컬| `flux1-krea-dev` |텍스트를 이미지로 변환|
-|Flux.1 Kontext|로컬| `FluxKontextPipeline` |이미지 대 이미지|
-| Flux.2D |로컬| `Flux2Pipeline` |텍스트-이미지, 이미지-이미지|
-|Flux.2 클라인 9B|로컬| `Flux2KleinPipeline` |텍스트-이미지, 이미지-이미지|
-|Flux.2 Klein 9B 기반|로컬| `Flux2KleinPipeline` |텍스트-이미지, 이미지-이미지|
-|Flux.2 클라인 4B|로컬| `Flux2KleinPipeline` |텍스트-이미지, 이미지-이미지|
-|Flux.2 Klein 4B 기반|로컬| `Flux2KleinPipeline` |텍스트-이미지, 이미지-이미지|
-|Flux 3 비디오|호스팅| `unavailable` |텍스트-비디오|
-|Grok|호스팅| `unavailable` |텍스트-이미지, 텍스트-비디오, 이미지-비디오|
-| HappyHorse |호스팅| `unavailable` |텍스트-비디오|
-| HiDream |로컬| `HiDreamImagePipeline` |텍스트를 이미지로 변환|
-| HiDream-O1 |로컬| `comfyui` |텍스트-이미지, 이미지-이미지|
-|훈위안 1|로컬| `HunyuanDiTPipeline` |텍스트를 이미지로 변환|
-|훈위안 비디오|로컬| `HunyuanVideoPipeline` |텍스트-비디오,이미지-비디오|
-|표의 문자 4.0|로컬| `Ideogram4Pipeline` |텍스트를 이미지로 변환|
-|Boogu|로컬| `comfyui` |텍스트-이미지, 이미지-이미지|
-|일러스트리어스|로컬| `illustrious` |텍스트를 이미지로 변환|
-|Imagen4|호스팅| `unavailable` |텍스트를 이미지로 변환|
-|컬러스|로컬| `KolorsPipeline` |텍스트를 이미지로 변환|
-| Krea 2 |로컬| `Krea2Pipeline` |텍스트를 이미지로 변환|
-| LTXV |로컬| `LTXPipeline` |텍스트-비디오,이미지-비디오|
-| LTXV2 |로컬| `comfyui` |텍스트-비디오,이미지-비디오|
-| LTXV 2.3 |로컬| `comfyui` |텍스트-비디오,이미지-비디오|
-| LTXV 2.5 |로컬| `comfyui` |텍스트-비디오,이미지-비디오|
-|렌즈|로컬| `comfyui` |텍스트를 이미지로 변환|
-|Lumina|로컬| `Lumina2Pipeline` |텍스트를 이미지로 변환|
-| MageFlow |로컬| `comfyui` |텍스트-이미지, 이미지-이미지|
-| MAI |호스팅| `unavailable` |텍스트-이미지, 이미지-이미지|
-|떡|로컬| `MochiPipeline` |텍스트-비디오|
-|나노 바나나|호스팅| `unavailable` |텍스트-이미지, 이미지-이미지|
-| NoobAI |로컬| `noobai` |텍스트를 이미지로 변환|
-| ODOR |알 수 없음| `unavailable` |알 수 없음|
-| OpenAI |호스팅| `unavailable` |텍스트를 이미지로 변환|
-|업스케일러|로컬| `comfyui` |이미지 업스케일|
-|기타|알 수 없음| `unavailable` |알 수 없음|
-| PixArt a |로컬| `PixArtAlphaPipeline` |텍스트를 이미지로 변환|
-| PixArt E |로컬| `PixArtSigmaPipeline` |텍스트를 이미지로 변환|
-|놀이터 v2|로컬| `StableDiffusionXLPipeline` |텍스트를 이미지로 변환|
-|포니|로컬| `pony` |텍스트를 이미지로 변환|
-|포니 V7|로컬| `AuraFlowPipeline` |텍스트를 이미지로 변환|
-|Qwen|로컬| `QwenImagePipeline` |텍스트를 이미지로 변환|
-|Qwen 2|호스팅| `unavailable` |텍스트-이미지, 이미지-이미지|
-|Qwen 3|호스팅| `unavailable` |텍스트-이미지, 이미지-이미지|
-|안정적인 캐스케이드|로컬| `StableCascadeCombinedPipeline` |텍스트를 이미지로 변환|
-| SD 1.4 |로컬| `StableDiffusionPipeline` |텍스트를 이미지로 변환|
-| SD 1.5 |로컬| `sd15-compatible` |텍스트를 이미지로 변환|
-| SD 1.5 LCM |로컬| `LatentConsistencyModelPipeline` |텍스트를 이미지로 변환|
-|SD 1.5 하이퍼|로컬| `StableDiffusionPipeline` |텍스트를 이미지로 변환|
-| SD 2.0 |로컬| `StableDiffusionPipeline` |텍스트를 이미지로 변환|
-| SD 2.0 768 |로컬| `StableDiffusionPipeline` |텍스트를 이미지로 변환|
-| SD 2.1 |로컬| `StableDiffusionPipeline` |텍스트를 이미지로 변환|
-| SD 2.1 768 |로컬| `StableDiffusionPipeline` |텍스트를 이미지로 변환|
-|SD 2.1|로컬| `StableUnCLIPImg2ImgPipeline` |이미지 대 이미지|
-| SD 3 |로컬| `StableDiffusion3Pipeline` |텍스트를 이미지로 변환|
-| SD 3.5 |로컬| `StableDiffusion3Pipeline` |텍스트를 이미지로 변환|
-|SD 3.5 대형|로컬| `StableDiffusion3Pipeline` |텍스트를 이미지로 변환|
-|SD 3.5 대형 터보|로컬| `StableDiffusion3Pipeline` |텍스트를 이미지로 변환|
-|SD 3.5 중간|로컬| `StableDiffusion3Pipeline` |텍스트를 이미지로 변환|
-| SDXL 0.9 |로컬| `StableDiffusionXLPipeline` |텍스트를 이미지로 변환|
-| SDXL 1.0 |로컬| `sdxl` |텍스트를 이미지로 변환|
-| SDXL 1.0 LCM |로컬| `StableDiffusionXLPipeline` |텍스트를 이미지로 변환|
-|SDXL 라이트닝|로컬| `StableDiffusionXLPipeline` |텍스트를 이미지로 변환|
-|SDXL 하이퍼|로컬| `StableDiffusionXLPipeline` |텍스트를 이미지로 변환|
-|SDXL 터보|로컬| `StableDiffusionXLPipeline` |텍스트를 이미지로 변환|
-|SDXL 증류된|로컬| `StableDiffusionXLPipeline` |텍스트를 이미지로 변환|
-|Reve|호스팅| `unavailable` |텍스트-이미지, 이미지-이미지|
-|뮤즈 이미지|호스팅| `unavailable` |텍스트-이미지, 이미지-이미지|
-|Seedream|호스팅| `unavailable` |텍스트를 이미지로 변환|
-| SVD |로컬| `StableVideoDiffusionPipeline` |이미지-비디오|
-| SVD XT |로컬| `StableVideoDiffusionPipeline` |이미지-비디오|
-|소라 2|호스팅| `unavailable` |텍스트-비디오|
-|Veo 3|호스팅| `unavailable` |텍스트-비디오|
-|완 비디오|로컬| `WanPipeline` |텍스트-비디오|
-|완 비디오 1.3B t2v|로컬| `WanPipeline` |텍스트-비디오|
-|Wan 비디오 14B t2v|로컬| `WanPipeline` |텍스트-비디오|
-|Wan 비디오 14B i2v 480p|로컬| `WanImageToVideoPipeline` |이미지-비디오|
-|Wan 비디오 14B i2v 720p|로컬| `WanImageToVideoPipeline` |이미지-비디오|
-|완 비디오 2.2 TI2V-5B|로컬| `WanPipeline` |텍스트-비디오,이미지-비디오|
-|완 비디오 2.2 I2V-A14B|로컬| `WanImageToVideoPipeline` |이미지-비디오|
-|완 비디오 2.2 T2V-A14B|로컬| `WanPipeline` |텍스트-비디오|
-|완 비디오 2.5 T2V|호스팅| `unavailable` |텍스트-비디오|
-|완 비디오 2.5 I2V|호스팅| `unavailable` |이미지-비디오|
-|Wan 이미지 2.7|호스팅| `unavailable` |텍스트를 이미지로 변환|
-|완 비디오 2.7|호스팅| `unavailable` |텍스트-비디오|
-|완 비디오 3.0|호스팅| `unavailable` |텍스트-비디오|
-| ZImageTurbo |로컬| `ZImagePipeline` |텍스트를 이미지로 변환|
-| ZImageBase |로컬| `ZImagePipeline` |텍스트를 이미지로 변환|
-|Vidu Q1|호스팅| `unavailable` |텍스트-비디오|
-| MiniMax H3 |로컬| `comfyui` |텍스트-비디오,이미지-비디오,비디오-비디오|
-|Kling|호스팅| `unavailable` |텍스트-비디오|
-|ACE 오디오|로컬| `comfyui` |텍스트-오디오|
-|MiniMax 음악 3|로컬| `comfyui` |텍스트-오디오|
-| PolyGen |호스팅| `unavailable` |텍스트-3d, 이미지-3d|
-|Tripo|호스팅| `unavailable` |이미지를3D로|
-|Hunyuan3D|로컬| `comfyui` |이미지를3D로|
-|Pixal3D|로컬| `comfyui` |이미지를3D로|
-|Trellis.2|로컬| `comfyui` |이미지를3D로|
+- Civitai 기본 모델 이름: Anima; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: AuraFlow; 상태: 로컬; 선호 경로: `AuraFlowPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: 크로마; 상태: 로컬; 선호 경로: `ChromaPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: CogVideoX; 상태: 로컬; 선호 경로: `CogVideoXPipeline`; 작업: 텍스트-비디오,이미지-비디오,비디오-비디오
+- Civitai 기본 모델 이름: Ernie; 상태: 로컬; 선호 경로: `ErnieImagePipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Flux.1S; 상태: 로컬; 선호 경로: `flux1-schnell-compatible`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Flux.1D; 상태: 로컬; 선호 경로: `flux1-dev`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Flux.1Krea; 상태: 로컬; 선호 경로: `flux1-krea-dev`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Flux.1 Kontext; 상태: 로컬; 선호 경로: `FluxKontextPipeline`; 작업: 이미지 대 이미지
+- Civitai 기본 모델 이름: Flux.2D; 상태: 로컬; 선호 경로: `Flux2Pipeline`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: Flux.2 클라인 9B; 상태: 로컬; 선호 경로: `Flux2KleinPipeline`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: Flux.2 Klein 9B 기반; 상태: 로컬; 선호 경로: `Flux2KleinPipeline`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: Flux.2 클라인 4B; 상태: 로컬; 선호 경로: `Flux2KleinPipeline`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: Flux.2 Klein 4B 기반; 상태: 로컬; 선호 경로: `Flux2KleinPipeline`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: Flux 3 비디오; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: Grok; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-이미지, 텍스트-비디오, 이미지-비디오
+- Civitai 기본 모델 이름: HappyHorse; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: HiDream; 상태: 로컬; 선호 경로: `HiDreamImagePipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: HiDream-O1; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: 훈위안 1; 상태: 로컬; 선호 경로: `HunyuanDiTPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: 훈위안 비디오; 상태: 로컬; 선호 경로: `HunyuanVideoPipeline`; 작업: 텍스트-비디오,이미지-비디오
+- Civitai 기본 모델 이름: 표의 문자 4.0; 상태: 로컬; 선호 경로: `Ideogram4Pipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Boogu; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: 일러스트리어스; 상태: 로컬; 선호 경로: `illustrious`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Imagen4; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: 컬러스; 상태: 로컬; 선호 경로: `KolorsPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Krea 2; 상태: 로컬; 선호 경로: `Krea2Pipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: LTXV; 상태: 로컬; 선호 경로: `LTXPipeline`; 작업: 텍스트-비디오,이미지-비디오
+- Civitai 기본 모델 이름: LTXV2; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트-비디오,이미지-비디오
+- Civitai 기본 모델 이름: LTXV 2.3; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트-비디오,이미지-비디오
+- Civitai 기본 모델 이름: LTXV 2.5; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트-비디오,이미지-비디오
+- Civitai 기본 모델 이름: 렌즈; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Lumina; 상태: 로컬; 선호 경로: `Lumina2Pipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: MageFlow; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: MAI; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: 떡; 상태: 로컬; 선호 경로: `MochiPipeline`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: 나노 바나나; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: NoobAI; 상태: 로컬; 선호 경로: `noobai`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: ODOR; 상태: 알 수 없음; 선호 경로: `unavailable`; 작업: 알 수 없음
+- Civitai 기본 모델 이름: OpenAI; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: 업스케일러; 상태: 로컬; 선호 경로: `comfyui`; 작업: 이미지 업스케일
+- Civitai 기본 모델 이름: 기타; 상태: 알 수 없음; 선호 경로: `unavailable`; 작업: 알 수 없음
+- Civitai 기본 모델 이름: PixArt a; 상태: 로컬; 선호 경로: `PixArtAlphaPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: PixArt E; 상태: 로컬; 선호 경로: `PixArtSigmaPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: 놀이터 v2; 상태: 로컬; 선호 경로: `StableDiffusionXLPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: 포니; 상태: 로컬; 선호 경로: `pony`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: 포니 V7; 상태: 로컬; 선호 경로: `AuraFlowPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Qwen; 상태: 로컬; 선호 경로: `QwenImagePipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Qwen 2; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: Qwen 3; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: 안정적인 캐스케이드; 상태: 로컬; 선호 경로: `StableCascadeCombinedPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 1.4; 상태: 로컬; 선호 경로: `StableDiffusionPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 1.5; 상태: 로컬; 선호 경로: `sd15-compatible`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 1.5 LCM; 상태: 로컬; 선호 경로: `LatentConsistencyModelPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 1.5 하이퍼; 상태: 로컬; 선호 경로: `StableDiffusionPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 2.0; 상태: 로컬; 선호 경로: `StableDiffusionPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 2.0 768; 상태: 로컬; 선호 경로: `StableDiffusionPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 2.1; 상태: 로컬; 선호 경로: `StableDiffusionPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 2.1 768; 상태: 로컬; 선호 경로: `StableDiffusionPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 2.1; 상태: 로컬; 선호 경로: `StableUnCLIPImg2ImgPipeline`; 작업: 이미지 대 이미지
+- Civitai 기본 모델 이름: SD 3; 상태: 로컬; 선호 경로: `StableDiffusion3Pipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 3.5; 상태: 로컬; 선호 경로: `StableDiffusion3Pipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 3.5 대형; 상태: 로컬; 선호 경로: `StableDiffusion3Pipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 3.5 대형 터보; 상태: 로컬; 선호 경로: `StableDiffusion3Pipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SD 3.5 중간; 상태: 로컬; 선호 경로: `StableDiffusion3Pipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SDXL 0.9; 상태: 로컬; 선호 경로: `StableDiffusionXLPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SDXL 1.0; 상태: 로컬; 선호 경로: `sdxl`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SDXL 1.0 LCM; 상태: 로컬; 선호 경로: `StableDiffusionXLPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SDXL 라이트닝; 상태: 로컬; 선호 경로: `StableDiffusionXLPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SDXL 하이퍼; 상태: 로컬; 선호 경로: `StableDiffusionXLPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SDXL 터보; 상태: 로컬; 선호 경로: `StableDiffusionXLPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SDXL 증류된; 상태: 로컬; 선호 경로: `StableDiffusionXLPipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Reve; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: 뮤즈 이미지; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-이미지, 이미지-이미지
+- Civitai 기본 모델 이름: Seedream; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: SVD; 상태: 로컬; 선호 경로: `StableVideoDiffusionPipeline`; 작업: 이미지-비디오
+- Civitai 기본 모델 이름: SVD XT; 상태: 로컬; 선호 경로: `StableVideoDiffusionPipeline`; 작업: 이미지-비디오
+- Civitai 기본 모델 이름: 소라 2; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: Veo 3; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: 완 비디오; 상태: 로컬; 선호 경로: `WanPipeline`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: 완 비디오 1.3B t2v; 상태: 로컬; 선호 경로: `WanPipeline`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: Wan 비디오 14B t2v; 상태: 로컬; 선호 경로: `WanPipeline`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: Wan 비디오 14B i2v 480p; 상태: 로컬; 선호 경로: `WanImageToVideoPipeline`; 작업: 이미지-비디오
+- Civitai 기본 모델 이름: Wan 비디오 14B i2v 720p; 상태: 로컬; 선호 경로: `WanImageToVideoPipeline`; 작업: 이미지-비디오
+- Civitai 기본 모델 이름: 완 비디오 2.2 TI2V-5B; 상태: 로컬; 선호 경로: `WanPipeline`; 작업: 텍스트-비디오,이미지-비디오
+- Civitai 기본 모델 이름: 완 비디오 2.2 I2V-A14B; 상태: 로컬; 선호 경로: `WanImageToVideoPipeline`; 작업: 이미지-비디오
+- Civitai 기본 모델 이름: 완 비디오 2.2 T2V-A14B; 상태: 로컬; 선호 경로: `WanPipeline`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: 완 비디오 2.5 T2V; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: 완 비디오 2.5 I2V; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 이미지-비디오
+- Civitai 기본 모델 이름: Wan 이미지 2.7; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: 완 비디오 2.7; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: 완 비디오 3.0; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: ZImageTurbo; 상태: 로컬; 선호 경로: `ZImagePipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: ZImageBase; 상태: 로컬; 선호 경로: `ZImagePipeline`; 작업: 텍스트를 이미지로 변환
+- Civitai 기본 모델 이름: Vidu Q1; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: MiniMax H3; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트-비디오,이미지-비디오,비디오-비디오
+- Civitai 기본 모델 이름: Kling; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-비디오
+- Civitai 기본 모델 이름: ACE 오디오; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트-오디오
+- Civitai 기본 모델 이름: MiniMax 음악 3; 상태: 로컬; 선호 경로: `comfyui`; 작업: 텍스트-오디오
+- Civitai 기본 모델 이름: PolyGen; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 텍스트-3d, 이미지-3d
+- Civitai 기본 모델 이름: Tripo; 상태: 호스팅; 선호 경로: `unavailable`; 작업: 이미지를3D로
+- Civitai 기본 모델 이름: Hunyuan3D; 상태: 로컬; 선호 경로: `comfyui`; 작업: 이미지를3D로
+- Civitai 기본 모델 이름: Pixal3D; 상태: 로컬; 선호 경로: `comfyui`; 작업: 이미지를3D로
+- Civitai 기본 모델 이름: Trellis.2; 상태: 로컬; 선호 경로: `comfyui`; 작업: 이미지를3D로

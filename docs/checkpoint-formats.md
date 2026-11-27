@@ -6,12 +6,10 @@
 역할 판별, 필요한 구성 요소의 완전성 검증, 실제 생성은 이후 로더의 책임이다.
 확장자가 같다고 서로 다른 모델 계열이 호환되는 것은 아니다.
 
-| 확인된 컨테이너 | 처리 |
-| --- | --- |
-| safetensors 단일 파일 또는 분할 인덱스 | 단일 파일은 원본 경로와 identity를 반환한다. 분할 인덱스는 샤드와 이름 매핑을 검사해 제한된 버퍼로 결합한 파일을 캐시에 준비한다. |
-| PyTorch ZIP 또는 pickle 내용 | 설치된 Torch의 제한된 weights-only 로더로 읽고 dense tensor state dictionary를 safetensors로 변환한다. |
-| GGUF 내용 | Safetensors로 변환하지 않는다. 해당 모델 계열과 GGUF 양자화를 지원하는 네이티브 로더, 로컬 구성 기반 Diffusers 변환기 또는 ComfyUI workflow가 필요하다. |
-| 판별할 수 없고 확장자 힌트도 없는 내용 또는 ONNX | 명확한 오류로 거부한다. |
+- 확인된 컨테이너: safetensors 단일 파일 또는 분할 인덱스; 처리: 단일 파일은 원본 경로와 identity를 반환한다. 분할 인덱스는 샤드와 이름 매핑을 검사해 제한된 버퍼로 결합한 파일을 캐시에 준비한다.
+- 확인된 컨테이너: PyTorch ZIP 또는 pickle 내용; 처리: 설치된 Torch의 제한된 weights-only 로더로 읽고 dense tensor state dictionary를 safetensors로 변환한다.
+- 확인된 컨테이너: GGUF 내용; 처리: Safetensors로 변환하지 않는다. 해당 모델 계열과 GGUF 양자화를 지원하는 네이티브 로더, 로컬 구성 기반 Diffusers 변환기 또는 ComfyUI workflow가 필요하다.
+- 확인된 컨테이너: 판별할 수 없고 확장자 힌트도 없는 내용 또는 ONNX; 처리: 명확한 오류로 거부한다.
 
 파일 내용을 우선 판별하며 확장자는 보조 힌트다. Legacy 컨테이너는 임의의 Python 객체나
 완성된 `torch.nn.Module`을 허용하지 않는다. 입력은 문자열 key와 일반
@@ -80,14 +78,12 @@ loader_path = prepared["converted_path"]
 
 반환값은 다음 필드를 포함한다.
 
-| 필드 | 의미 |
-| --- | --- |
-| `converted_path` | 후속 로더에 공급할 절대 경로 |
-| `converted` | legacy 파일에서 변환했는지 여부 |
-| `cache_hit` | 기존 검증된 변환 산출물을 재사용했는지 여부 |
-| `original` | 이번 호출의 원본 `path`, `resolved_file`, `sha256`, `size_bytes` |
-| `output` | 공급 파일의 `path`, `resolved_file`, `sha256`, `size_bytes` |
-| `manifest_path`, `manifest` | 변환 manifest의 경로와 내용. 원본 safetensors를 그대로 쓰면 `None` |
+- 필드: `converted_path`; 의미: 후속 로더에 공급할 절대 경로
+- 필드: `converted`; 의미: legacy 파일에서 변환했는지 여부
+- 필드: `cache_hit`; 의미: 기존 검증된 변환 산출물을 재사용했는지 여부
+- 필드: `original`; 의미: 이번 호출의 원본 `path`, `resolved_file`, `sha256`, `size_bytes`
+- 필드: `output`; 의미: 공급 파일의 `path`, `resolved_file`, `sha256`, `size_bytes`
+- 필드: `manifest_path`, `manifest`; 의미: 변환 manifest의 경로와 내용. 원본 safetensors를 그대로 쓰면 `None`
 
 Legacy cache는 전체 검증에서 `<cache_dir>/v1-<original_sha256>/model.safetensors`,
 메타데이터 검증에서 `v1-metadata2-<identity>/model.safetensors`와 `conversion.json`을 포함한다. 임시 directory에서 두 파일을 완성한 뒤 동일

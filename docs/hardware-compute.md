@@ -8,13 +8,11 @@ GPU 계산은 기본 정책입니다. MLX 은 실행 런타임 이고, Metal 와
 
 ## 구현된 경로
 
-|진입점| 런타임 |가속기|범위|
-|---|---|---|---|
-| C++ `LinearLayer` | MLX 0.32.2 |Apple Silicon에 대한 Metal, Linux / NVIDIA에 대한 CUDA|이름이 지정된 safetensors 가중치를 포함하는 묶음 선형 구성 요소|
-| C++ `LinearLayer` |옵션 LibTorch HIP|지원되는 AMD Radeon/ROCm GPU|동일한 구성 요소 API, 정밀도, CPU 파티션 및 RAM 스테이징|
-| C++ `CoreMLModel` |시스템 Core ML|Apple 신경 엔진(명시적으로 허용된 CPU/GPU 포함)|호출자가 제공하는 컴파일된 고정 모양 구성 요소. ANE-기본적으로 필요한 계획|
-| Python `generate.py` | PyTorch / Diffusers |Metal ~ MPS, NVIDIA CUDA, AMD ROCm|기존 SD 1.5, SDXL Base, 및 FLUX.1 -schnell 생성 오라클|
-| `iild-run inspect` |C++ / json-c|필요 없음|패키지 메타데이터 및 아티팩트 경로만|
+- 진입점: C++ `LinearLayer`; 런타임: MLX 0.32.2; 가속기: Apple Silicon에 대한 Metal, Linux / NVIDIA에 대한 CUDA; 범위: 이름이 지정된 safetensors 가중치를 포함하는 묶음 선형 구성 요소
+- 진입점: C++ `LinearLayer`; 런타임: 옵션 LibTorch HIP; 가속기: 지원되는 AMD Radeon/ROCm GPU; 범위: 동일한 구성 요소 API, 정밀도, CPU 파티션 및 RAM 스테이징
+- 진입점: C++ `CoreMLModel`; 런타임: 시스템 Core ML; 가속기: Apple 신경 엔진(명시적으로 허용된 CPU/GPU 포함); 범위: 호출자가 제공하는 컴파일된 고정 모양 구성 요소. ANE-기본적으로 필요한 계획
+- 진입점: Python `generate.py`; 런타임: PyTorch / Diffusers; 가속기: Metal ~ MPS, NVIDIA CUDA, AMD ROCm; 범위: 기존 SD 1.5, SDXL Base, 및 FLUX.1 -schnell 생성 오라클
+- 진입점: `iild-run inspect`; 런타임: C++ / json-c; 가속기: 필요 없음; 범위: 패키지 메타데이터 및 아티팩트 경로만
 
 MLX 텐서·GPU 커널·할당·그래프 실행은 비공개 구현 세부사항으로 유지한다. C++ 라이브러리는 Python을 호출하지 않는다. 이 변경은 완전한 MLX 텍스트 인코더·디노이저·VAE·확산 파이프라인을 구현하지 않는다. 따라서 `--device mlx`는 Python 생성 옵션이 아니다. 별도의 Core ML 실행 경로·하드웨어 탐색·CUDA 행렬 정밀도·계획과 측정된 사용량의 구분은 [Neural Engine과 Tensor Cores](neural-accelerators.md)를 참고한다. Tensor Cores는 네 번째 장치 유형이 아니라 CUDA 실행 유닛이다. PyTorch/MLX가 자동으로 ANE 백엔드가 되는 것은 아니다.
 
@@ -71,15 +69,13 @@ ctest --test-dir build --output-on-failure
 
 고정된 런타임의 [소스 빌드 요구사항](https://github.com/ml-explore/mlx/blob/v0.32.2/docs/src/install.rst)을 따른다. CMake 구성은 CUDA Toolkit 13.1을 명시적으로 거부한다. 보이는 GPU가 없는 헤드리스 교차 빌드에서는 `MLX_CUDA_ARCHITECTURES`도 대상 아키텍처로 설정해야 한다. 툴킷과 cuDNN는 시스템 의존성이며 이 프로젝트가 자동으로 구매하거나 설치하거나 재배포하지 않는다.
 
-|CMake 옵션|기본값|의미|
-|---|---|---|
-| `IILD_ENABLE_MLX` | `ON` |MLX 컴포넌트 백엔드를 빌드하세요; LibTorch 와 Core ML 에 독립적입니다.|
-| `IILD_ENABLE_LIBTORCH` | `OFF` |외부에서 제공되는 Torch를 사용하여 선택적 AMD ROCm/명시적 CPU 백엔드 구축 SDK|
-| `IILD_ENABLE_COREML` |`ON` (Apple) 또는 `OFF` (그 외)|독립형 네이티브 Core ML 컴포넌트 지원; macOS SDK 를 노출하는 14.4 API 를 필요로 함|
-| `IILD_MLX_GPU_BACKEND` | `auto` |Apple Silicon 은 Metal 를 선택하며, Linux 에 CUDA 컴파일러가 있는 경우 CUDA 를 선택함|
-| `IILD_MLX_GPU_BACKEND=metal` |명시적|Apple Silicon Metal 빌드를 필요로 함|
-| `IILD_MLX_GPU_BACKEND=cuda` |명시적|Linux / NVIDIA CUDA 빌드를 필요로 함|
-| `IILD_MLX_GPU_BACKEND=none` |명시적|MLX의 CPU 백엔드만 빌드합니다. 자동 실행이 여전히 실패함|
+- CMake 옵션: `IILD_ENABLE_MLX`; 기본값: `ON`; 의미: MLX 컴포넌트 백엔드를 빌드하세요; LibTorch 와 Core ML 에 독립적입니다.
+- CMake 옵션: `IILD_ENABLE_LIBTORCH`; 기본값: `OFF`; 의미: 외부에서 제공되는 Torch를 사용하여 선택적 AMD ROCm/명시적 CPU 백엔드 구축 SDK
+- CMake 옵션: `IILD_ENABLE_COREML`; 기본값: `ON` (Apple) 또는 `OFF` (그 외); 의미: 독립형 네이티브 Core ML 컴포넌트 지원; macOS SDK 를 노출하는 14.4 API 를 필요로 함
+- CMake 옵션: `IILD_MLX_GPU_BACKEND`; 기본값: `auto`; 의미: Apple Silicon 은 Metal 를 선택하며, Linux 에 CUDA 컴파일러가 있는 경우 CUDA 를 선택함
+- CMake 옵션: `IILD_MLX_GPU_BACKEND=metal`; 기본값: 명시적; 의미: Apple Silicon Metal 빌드를 필요로 함
+- CMake 옵션: `IILD_MLX_GPU_BACKEND=cuda`; 기본값: 명시적; 의미: Linux / NVIDIA CUDA 빌드를 필요로 함
+- CMake 옵션: `IILD_MLX_GPU_BACKEND=none`; 기본값: 명시적; 의미: MLX의 CPU 백엔드만 빌드합니다. 자동 실행이 여전히 실패함
 
 Linux 에 CUDA 컴파일러가 없는 경우, 자동 구성은 CPU 전용 빌드를 보고함. 이는 자동 CPU 실행을 활성화하지 않음. 대신 Apple Silicon 은 `none` 또는 MLX `OFF` 가 명시적이지 않은 한 작동하는 Metal 컴파일러를 필요로 함. 경량 메타데이터 전용 빌드는 `-DIILD_ENABLE_MLX=OFF -DIILD_ENABLE_COREML=OFF -DIILD_ENABLE_LIBTORCH=OFF` 로 모든 실행 런타임을 비활성화함
 
@@ -144,12 +140,10 @@ const auto &allocation = layer.resourceInfo();
 
 `fromWeights(weights, inputs, outputs, bias, options, resources)`는 동일한 정책을 제공합니다. 기본값은 `cpuShare=0`, 장치 상주 가중치 및 RAM 스토리지가 선택된 경우에만 사용되는 64 MiB 스테이징 예산으로 유지됩니다.
 
-|옵션|계약|
-|---|---|
-| `cpuShare` / `--cpu-share` |`[0,1)`의 유한 분수. 양수 공유는 CPU에서 `[1, outputs-1]`에 고정된 `floor(outputs * share)`를 계산합니다. GPU와 최소 2개의 출력 기능이 필요합니다. 이는 CPU 활용률이 아닙니다.|
-| `WeightStorage::device` / `--weight-storage device` |CPU 샤드는 CPU에 유지되고 나머지 가중치는 GPU에 유지됩니다.|
-| `WeightStorage::ram` / `--weight-storage ram` |호스트 RAM의 모든 가중치를 유지합니다. 출력 기능 블록에 GPU 샤드를 보냅니다. CPU 전용 실행에서는 이미 RAM를 사용하고 있습니다.|
-| `gpuWeightBudgetBytes` / `--gpu-weight-mib` |선택한 GPU 정밀도에서 하나의 논리적 가중치/편향 블록에 대한 상한입니다. 하나 이상의 출력 행과 해당 편향이 맞아야 합니다. CLI는 양수 전체 MiB를 허용하며 RAM와 GPU가 필요합니다.|
+- 옵션: `cpuShare` / `--cpu-share`; 계약: `[0,1)`의 유한 분수. 양수 공유는 CPU에서 `[1, outputs-1]`에 고정된 `floor(outputs * share)`를 계산합니다. GPU와 최소 2개의 출력 기능이 필요합니다. 이는 CPU 활용률이 아닙니다.
+- 옵션: `WeightStorage::device` / `--weight-storage device`; 계약: CPU 샤드는 CPU에 유지되고 나머지 가중치는 GPU에 유지됩니다.
+- 옵션: `WeightStorage::ram` / `--weight-storage ram`; 계약: 호스트 RAM의 모든 가중치를 유지합니다. 출력 기능 블록에 GPU 샤드를 보냅니다. CPU 전용 실행에서는 이미 RAM를 사용하고 있습니다.
+- 옵션: `gpuWeightBudgetBytes` / `--gpu-weight-mib`; 계약: 선택한 GPU 정밀도에서 하나의 논리적 가중치/편향 블록에 대한 상한입니다. 하나 이상의 출력 행과 해당 편향이 맞아야 합니다. CLI는 양수 전체 MiB를 허용하며 RAM와 GPU가 필요합니다.
 
 CPU 샤드는 자체 MLX CPU 스트림을 사용하는 독립적인 워커에서 실행되지만, 호출 스레드는 GPU 샤드를 실행합니다. 결과는 원래 행-주 출력 순서로 병합됩니다. 같은 레이어에 대한 호출은 직렬로 유지되며, 실패 또한 반환하기 전에 CPU 워커에 연결됩니다. MLX 는 스케줄링과 커널을 소유하며, 동시 제출은 속도 향상, 모든 커널에 대한 오버랩, 또는 특정 활용 수준을 보장하지 않습니다.
 
@@ -168,12 +162,10 @@ CPU 샤드는 자체 MLX CPU 스트림을 사용하는 독립적인 워커에서
 
 `--cpu-threads N`는 양의 PyTorch 작업 내 CPU 스레드를 설정합니다. 이를 생략하면 런타임 기본값이 유지됩니다. 별도의 MLX 런타임를 구성하지 않습니다.
 
-| `--offload` |GPU 중량 정책|
-|---|---|
-|`auto`(기본값)|기존 사전 설정: SD/SDXL 상주, FLUX 순차. CPU 텍스트 인코딩을 사용하면 SD/SDXL가 모델 오프로드를 사용하므로 사용되지 않는 텍스트 인코더는 RAM에 유지됩니다.|
-| `none` |파이프라인을 GPU로 이동합니다. RAM 오프로드 후크가 없습니다. 이 명시적 재정의는 이미 사용된 텍스트 인코더를 GPU로 이동할 수도 있습니다.|
-| `model` |RAM에서 비활성 모델을 유지합니다. 호출 시 전체 모델을 GPU로 이동합니다. 가장 큰 실행 모델과 해당 활성화가 적합해야 합니다.|
-| `sequential` |RAM에 가중치를 유지합니다. 일반적으로 전송 비용이 더 높은 호출된 대로 하위 모듈을 GPU로 이동합니다.|
+- `--offload`: `auto`(기본값); GPU 중량 정책: 기존 사전 설정: SD/SDXL 상주, FLUX 순차. CPU 텍스트 인코딩을 사용하면 SD/SDXL가 모델 오프로드를 사용하므로 사용되지 않는 텍스트 인코더는 RAM에 유지됩니다.
+- `--offload`: `none`; GPU 중량 정책: 파이프라인을 GPU로 이동합니다. RAM 오프로드 후크가 없습니다. 이 명시적 재정의는 이미 사용된 텍스트 인코더를 GPU로 이동할 수도 있습니다.
+- `--offload`: `model`; GPU 중량 정책: RAM에서 비활성 모델을 유지합니다. 호출 시 전체 모델을 GPU로 이동합니다. 가장 큰 실행 모델과 해당 활성화가 적합해야 합니다.
+- `--offload`: `sequential`; GPU 중량 정책: RAM에 가중치를 유지합니다. 일반적으로 전송 비용이 더 높은 호출된 대로 하위 모듈을 GPU로 이동합니다.
 
 명시적 모델/순차 오프로드에는 GPU 실행이 필요합니다. 오프로드만으로는 CPU에서 텍스트/노이즈 제거를 계산하지 않습니다. `--device cpu`를 사용하면 `auto`는 CPU/RAM를 직접 사용합니다. 장애가 발생해도 장치가 자동으로 전환되거나 정책이 오프로드되지는 않습니다.
 

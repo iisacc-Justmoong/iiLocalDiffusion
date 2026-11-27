@@ -382,7 +382,7 @@ class MossSingleFileRuntimeTests(unittest.TestCase):
         import moss_runtime
         import resource_fixture
         with resource_fixture.TemporaryDirectory(prefix='moss-tokenizer-') as temporary:
-            selection, status = moss_tokenizer.resolve(argparse.Namespace(pipeline_class=None, generation_resources=None),
+            selection, status = moss_tokenizer.resolve(argparse.Namespace(pipeline_class=None, generation_resources=ROOT / 'resources'),
                 {'_class_name': 'MOSSImagePipeline', **moss_runtime.COMPONENTS}, Path(temporary))
             self.assertEqual(status, 'fallback')
             tokenizer = moss_tokenizer.load(selection)
@@ -392,7 +392,7 @@ class MossSingleFileRuntimeTests(unittest.TestCase):
                     tokenize=False, add_generation_prompt=True, enable_thinking=True)
                 self.assertEqual(prompt, case['formatted'])
                 self.assertEqual(tokenizer(prompt).input_ids, case['input_ids'])
-            config = moss_text_encoder.resolve_config(Path(temporary))
+            config = moss_text_encoder.resolve_config(Path(temporary), ROOT / 'resources')
             self.assertEqual(config.status, 'fallback')
             self.assertEqual(json.loads(Path(config.path).read_text())['model_type'], 'qwen3_5')
             moss_text_encoder.verify_config(config)

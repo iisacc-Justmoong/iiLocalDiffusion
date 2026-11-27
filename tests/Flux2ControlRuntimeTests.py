@@ -392,7 +392,9 @@ class Flux2ControlRuntimeTests(unittest.TestCase):
                                  if method == 'canny' else
                                  ['--control-preprocess', 'depth', '--control-depth-model', str(depth_model)])
                 with contextlib.redirect_stdout(io.StringIO()):
-                    status = generate_any.main(['--model', str(model_dir), '--controlnet', str(path),
+                    # The fallback branch selects this caller-owned catalog explicitly.
+                    status = generate_any.main(['--model', str(model_dir),
+                        '--generation-resources', str(ROOT / 'resources'), '--controlnet', str(path),
                         '--control-image', str(image), *preprocessing, '--device', 'cpu', '--seed', '11',
                         '--width', '64', '--height', '64', '--steps', '2', '--guidance-scale', '4',
                         '--pipeline-inputs', json.dumps({'prompt_embeds': embed, 'output_type': 'latent'}),

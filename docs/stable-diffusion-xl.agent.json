@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/stable-diffusion-xl.md",
-    "sha256": "fa40a867c8a955d66fd7727b1588e9dd3cd6665ad87fbf62ca47983a1f253013",
-    "bytes": 6197,
-    "line_count": 113,
+    "sha256": "b8d56aff14ed88680dbec507a3caeab5b8084b0ae75ee5dc3c79a57c8615e558",
+    "bytes": 6534,
+    "line_count": 111,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -218,79 +218,74 @@
     },
     {
       "id": "b000027",
-      "kind": "table",
       "start_line": 49,
-      "end_line": 57,
-      "raw": "|컴포넌트|클래스|검사자가 사용하는 계약|\n|---|---|---|\n| Tokenizer 1 | `CLIPTokenizer` |최대 시퀀스 길이 77|\n| Tokenizer 2 | `CLIPTokenizer` |최대 시퀀스 길이 77|\n|텍스트 인코더 1| `CLIPTextModel` |숨겨진 너비 768; 투사 폭 768; 최대 위치 77|\n|텍스트 인코더 2| `CLIPTextModelWithProjection` |숨겨진 및 투영 너비 1,280; 최대 위치 77|\n|디노이저| `UNet2DConditionModel` |잠재 표현 채널 4 ; 샘플 크기 128 ; 교차 주의 폭 2,048 ; `text_time` 추가 컨디셔닝|\n|이미지 코덱| `AutoencoderKL` |RGB 입력/출력; 잠재 채널 4; 샘플 크기 1,024; 0.13025 규모; 강제 업캐스트|\n|스케줄러| `EulerDiscreteScheduler` |1,000 훈련 단계; 베타 0.00085 ~ 0.012; 확장된 선형 일정; 엡실론 예측; 선행 시간 간격|\n",
-      "columns": [
-        "컴포넌트",
-        "클래스",
-        "검사자가 사용하는 계약"
-      ],
-      "rows": [
-        [
-          "Tokenizer 1",
-          "`CLIPTokenizer`",
-          "최대 시퀀스 길이 77"
-        ],
-        [
-          "Tokenizer 2",
-          "`CLIPTokenizer`",
-          "최대 시퀀스 길이 77"
-        ],
-        [
-          "텍스트 인코더 1",
-          "`CLIPTextModel`",
-          "숨겨진 너비 768; 투사 폭 768; 최대 위치 77"
-        ],
-        [
-          "텍스트 인코더 2",
-          "`CLIPTextModelWithProjection`",
-          "숨겨진 및 투영 너비 1,280; 최대 위치 77"
-        ],
-        [
-          "디노이저",
-          "`UNet2DConditionModel`",
-          "잠재 표현 채널 4 ; 샘플 크기 128 ; 교차 주의 폭 2,048 ; `text_time` 추가 컨디셔닝"
-        ],
-        [
-          "이미지 코덱",
-          "`AutoencoderKL`",
-          "RGB 입력/출력; 잠재 채널 4; 샘플 크기 1,024; 0.13025 규모; 강제 업캐스트"
-        ],
-        [
-          "스케줄러",
-          "`EulerDiscreteScheduler`",
-          "1,000 훈련 단계; 베타 0.00085 ~ 0.012; 확장된 선형 일정; 엡실론 예측; 선행 시간 간격"
-        ]
+      "end_line": 55,
+      "raw": "- 컴포넌트: Tokenizer 1; 클래스: `CLIPTokenizer`; 검사자가 사용하는 계약: 최대 시퀀스 길이 77\n- 컴포넌트: Tokenizer 2; 클래스: `CLIPTokenizer`; 검사자가 사용하는 계약: 최대 시퀀스 길이 77\n- 컴포넌트: 텍스트 인코더 1; 클래스: `CLIPTextModel`; 검사자가 사용하는 계약: 숨겨진 너비 768; 투사 폭 768; 최대 위치 77\n- 컴포넌트: 텍스트 인코더 2; 클래스: `CLIPTextModelWithProjection`; 검사자가 사용하는 계약: 숨겨진 및 투영 너비 1,280; 최대 위치 77\n- 컴포넌트: 디노이저; 클래스: `UNet2DConditionModel`; 검사자가 사용하는 계약: 잠재 표현 채널 4 ; 샘플 크기 128 ; 교차 주의 폭 2,048 ; `text_time` 추가 컨디셔닝\n- 컴포넌트: 이미지 코덱; 클래스: `AutoencoderKL`; 검사자가 사용하는 계약: RGB 입력/출력; 잠재 채널 4; 샘플 크기 1,024; 0.13025 규모; 강제 업캐스트\n- 컴포넌트: 스케줄러; 클래스: `EulerDiscreteScheduler`; 검사자가 사용하는 계약: 1,000 훈련 단계; 베타 0.00085 ~ 0.012; 확장된 선형 일정; 엡실론 예측; 선행 시간 간격\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "컴포넌트: Tokenizer 1; 클래스: `CLIPTokenizer`; 검사자가 사용하는 계약: 최대 시퀀스 길이 77",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "컴포넌트: Tokenizer 2; 클래스: `CLIPTokenizer`; 검사자가 사용하는 계약: 최대 시퀀스 길이 77",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "컴포넌트: 텍스트 인코더 1; 클래스: `CLIPTextModel`; 검사자가 사용하는 계약: 숨겨진 너비 768; 투사 폭 768; 최대 위치 77",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "컴포넌트: 텍스트 인코더 2; 클래스: `CLIPTextModelWithProjection`; 검사자가 사용하는 계약: 숨겨진 및 투영 너비 1,280; 최대 위치 77",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "컴포넌트: 디노이저; 클래스: `UNet2DConditionModel`; 검사자가 사용하는 계약: 잠재 표현 채널 4 ; 샘플 크기 128 ; 교차 주의 폭 2,048 ; `text_time` 추가 컨디셔닝",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "컴포넌트: 이미지 코덱; 클래스: `AutoencoderKL`; 검사자가 사용하는 계약: RGB 입력/출력; 잠재 채널 4; 샘플 크기 1,024; 0.13025 규모; 강제 업캐스트",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "컴포넌트: 스케줄러; 클래스: `EulerDiscreteScheduler`; 검사자가 사용하는 계약: 1,000 훈련 단계; 베타 0.00085 ~ 0.012; 확장된 선형 일정; 엡실론 예측; 선행 시간 간격",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000028",
+      "kind": "blank",
+      "start_line": 56,
+      "end_line": 56,
+      "raw": "\n"
+    },
+    {
+      "id": "b000029",
+      "kind": "paragraph",
+      "start_line": 57,
+      "end_line": 57,
+      "raw": "UNet의 `addition_time_embed_dim`는 256이며, `projection_class_embeddings_input_dim`는 2,816입니다. 이 값들은 2 교차 구성 요소 불변량을 인코딩합니다:\n"
+    },
+    {
+      "id": "b000030",
       "kind": "blank",
       "start_line": 58,
       "end_line": 58,
       "raw": "\n"
     },
     {
-      "id": "b000029",
-      "kind": "paragraph",
-      "start_line": 59,
-      "end_line": 59,
-      "raw": "UNet의 `addition_time_embed_dim`는 256이며, `projection_class_embeddings_input_dim`는 2,816입니다. 이 값들은 2 교차 구성 요소 불변량을 인코딩합니다:\n"
-    },
-    {
-      "id": "b000030",
-      "kind": "blank",
-      "start_line": 60,
-      "end_line": 60,
-      "raw": "\n"
-    },
-    {
       "id": "b000031",
       "kind": "fenced_code",
-      "start_line": 61,
-      "end_line": 64,
+      "start_line": 59,
+      "end_line": 62,
       "raw": "```text\n768 + 1280 = 2048\n6 * 256 + 1280 = 2816\n```\n",
       "language": "text",
       "code": "768 + 1280 = 2048\n6 * 256 + 1280 = 2816\n",
@@ -299,43 +294,43 @@
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 65,
-      "end_line": 65,
+      "start_line": 63,
+      "end_line": 63,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 66,
-      "end_line": 66,
+      "start_line": 64,
+      "end_line": 64,
       "raw": "첫 번째는 연결된 토큰 조절 너비입니다. 두 번째는 6개의 마이크로 컨디셔닝 값을 텍스트 인코더 2의 풀링된 투영과 결합합니다. 또한 검사관은 파이프라인 인덱스의 `force_zeros_for_empty_prompt=true`와 UNet의 `use_linear_projection=true`를 요구합니다.\n"
     },
     {
       "id": "b000034",
+      "kind": "blank",
+      "start_line": 65,
+      "end_line": 65,
+      "raw": "\n"
+    },
+    {
+      "id": "b000035",
+      "kind": "html",
+      "start_line": 66,
+      "end_line": 66,
+      "raw": "<a id=\"tensor-flow\"></a>\n"
+    },
+    {
+      "id": "b000036",
       "kind": "blank",
       "start_line": 67,
       "end_line": 67,
       "raw": "\n"
     },
     {
-      "id": "b000035",
-      "kind": "html",
-      "start_line": 68,
-      "end_line": 68,
-      "raw": "<a id=\"tensor-flow\"></a>\n"
-    },
-    {
-      "id": "b000036",
-      "kind": "blank",
-      "start_line": 69,
-      "end_line": 69,
-      "raw": "\n"
-    },
-    {
       "id": "b000037",
       "kind": "heading",
-      "start_line": 70,
-      "end_line": 70,
+      "start_line": 68,
+      "end_line": 68,
       "raw": "## 텐서 흐름\n",
       "level": 2,
       "title": "텐서 흐름"
@@ -343,29 +338,29 @@
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 71,
-      "end_line": 71,
+      "start_line": 69,
+      "end_line": 69,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "paragraph",
-      "start_line": 72,
-      "end_line": 72,
+      "start_line": 70,
+      "end_line": 70,
       "raw": "프롬프트 배치 `B`, 유효 이미지 배치 `E` 및 분류자 없는 안내 요소 `G`(활성화된 경우 `2`, 그렇지 않은 경우 `1`)의 경우:\n"
     },
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 73,
-      "end_line": 73,
+      "start_line": 71,
+      "end_line": 71,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "fenced_code",
-      "start_line": 74,
-      "end_line": 85,
+      "start_line": 72,
+      "end_line": 83,
       "raw": "```text\n각 토크나이저의 토큰 ID                          [B, 77]\n텍스트 인코더 1의 끝에서 두 번째 은닉 상태       [B, 77, 768]\n텍스트 인코더 2의 끝에서 두 번째 은닉 상태       [B, 77, 1280]\n이어 붙인 프롬프트 임베딩                        [G*E, 77, 2048]\n텍스트 인코더 2의 풀링된 임베딩                  [G*E, 1280]\n미세 조건 ID                                    [G*E, 6]\n초기 잠재 표현                                  [E, 4, H/8, W/8]\nUNet 잠재 표현 입력과 노이즈 예측                [G*E, 4, H/8, W/8]\nguidance가 적용된 잠재 표현                      [E, 4, H/8, W/8]\nVAE로 디코딩한 이미지                           [E, 3, H, W]\n```\n",
       "language": "text",
       "code": "각 토크나이저의 토큰 ID                          [B, 77]\n텍스트 인코더 1의 끝에서 두 번째 은닉 상태       [B, 77, 768]\n텍스트 인코더 2의 끝에서 두 번째 은닉 상태       [B, 77, 1280]\n이어 붙인 프롬프트 임베딩                        [G*E, 77, 2048]\n텍스트 인코더 2의 풀링된 임베딩                  [G*E, 1280]\n미세 조건 ID                                    [G*E, 6]\n초기 잠재 표현                                  [E, 4, H/8, W/8]\nUNet 잠재 표현 입력과 노이즈 예측                [G*E, 4, H/8, W/8]\nguidance가 적용된 잠재 표현                      [E, 4, H/8, W/8]\nVAE로 디코딩한 이미지                           [E, 3, H, W]\n",
@@ -374,43 +369,43 @@
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 86,
-      "end_line": 86,
+      "start_line": 84,
+      "end_line": 84,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "paragraph",
-      "start_line": 87,
-      "end_line": 87,
+      "start_line": 85,
+      "end_line": 85,
       "raw": "6 미조절 값은 원래 높이, 원래 너비, 상단 자르기, 좌측 자르기, 목표 높이, 및 목표 너비입니다. 정준 1,024 by 1,024 해상도에서 잠재 공간 크기는 128 by 128입니다. VAE 디코드는 잠재를 0.13025 로 나누고 `force_upcast` 가 참이므로 부동소수점32 을 사용합니다.\n"
     },
     {
       "id": "b000044",
+      "kind": "blank",
+      "start_line": 86,
+      "end_line": 86,
+      "raw": "\n"
+    },
+    {
+      "id": "b000045",
+      "kind": "html",
+      "start_line": 87,
+      "end_line": 87,
+      "raw": "<a id=\"fixed-reference-fixture\"></a>\n"
+    },
+    {
+      "id": "b000046",
       "kind": "blank",
       "start_line": 88,
       "end_line": 88,
       "raw": "\n"
     },
     {
-      "id": "b000045",
-      "kind": "html",
-      "start_line": 89,
-      "end_line": 89,
-      "raw": "<a id=\"fixed-reference-fixture\"></a>\n"
-    },
-    {
-      "id": "b000046",
-      "kind": "blank",
-      "start_line": 90,
-      "end_line": 90,
-      "raw": "\n"
-    },
-    {
       "id": "b000047",
       "kind": "heading",
-      "start_line": 91,
-      "end_line": 91,
+      "start_line": 89,
+      "end_line": 89,
       "raw": "## 고정 참조 픽스처\n",
       "level": 2,
       "title": "고정 참조 픽스처"
@@ -418,15 +413,15 @@
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 92,
-      "end_line": 92,
+      "start_line": 90,
+      "end_line": 90,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "fenced_code",
-      "start_line": 93,
-      "end_line": 102,
+      "start_line": 91,
+      "end_line": 100,
       "raw": "```text\n프롬프트:           a red cube on a white table\n부정 프롬프트:      빈 문자열\n시드:               42\n해상도:             1024 x 1024\n추론 단계:          20\nGuidance scale:     5.0\n스케줄러:           고정된 저장소의 EulerDiscreteScheduler\n워터마커:           명시적으로 비활성화\n```\n",
       "language": "text",
       "code": "프롬프트:           a red cube on a white table\n부정 프롬프트:      빈 문자열\n시드:               42\n해상도:             1024 x 1024\n추론 단계:          20\nGuidance scale:     5.0\n스케줄러:           고정된 저장소의 EulerDiscreteScheduler\n워터마커:           명시적으로 비활성화\n",
@@ -435,43 +430,43 @@
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 103,
-      "end_line": 103,
+      "start_line": 101,
+      "end_line": 101,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 104,
-      "end_line": 104,
+      "start_line": 102,
+      "end_line": 102,
       "raw": "20단계는 Diffusers 호출 기본값이 아니라 iiLocalDiffusion 연기/참조 선택입니다. 빈 부정 프롬프트도 의도적인 것입니다. SDXL에서는 고정된 파이프라인이 프롬프트가 없는 경우에만 부정 임베딩을 0으로 설정하기 때문에 `None`와 동일하지 않습니다.\n"
     },
     {
       "id": "b000052",
+      "kind": "blank",
+      "start_line": 103,
+      "end_line": 103,
+      "raw": "\n"
+    },
+    {
+      "id": "b000053",
+      "kind": "html",
+      "start_line": 104,
+      "end_line": 104,
+      "raw": "<a id=\"compatibility-boundary\"></a>\n"
+    },
+    {
+      "id": "b000054",
       "kind": "blank",
       "start_line": 105,
       "end_line": 105,
       "raw": "\n"
     },
     {
-      "id": "b000053",
-      "kind": "html",
-      "start_line": 106,
-      "end_line": 106,
-      "raw": "<a id=\"compatibility-boundary\"></a>\n"
-    },
-    {
-      "id": "b000054",
-      "kind": "blank",
-      "start_line": 107,
-      "end_line": 107,
-      "raw": "\n"
-    },
-    {
       "id": "b000055",
       "kind": "heading",
-      "start_line": 108,
-      "end_line": 108,
+      "start_line": 106,
+      "end_line": 106,
       "raw": "## 호환성 경계\n",
       "level": 2,
       "title": "호환성 경계"
@@ -479,29 +474,29 @@
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 109,
-      "end_line": 109,
+      "start_line": 107,
+      "end_line": 107,
       "raw": "\n"
     },
     {
       "id": "b000057",
       "kind": "paragraph",
-      "start_line": 110,
-      "end_line": 110,
+      "start_line": 108,
+      "end_line": 108,
       "raw": "`StableDiffusionXLBase` 는 정준 Base 1.0 패키지 메타데이터와 필요한 아티팩트 경로가 일치한다는 것을 의미합니다. safetensors 본문이 파싱되었거나 일관된 fp16/fp32 변형이 선택되었거나 추론이 실행되었다는 것을 의미하지는 않습니다. 단일 파일 체크포인트, ONNX, OpenVINO, Flax, 보조 VAE, SDXL 리파이너, img2img, 및 임의의 파생 계약은 이 C++ 메타데이터 프로파일에 포함되지 않습니다.\n"
     },
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 111,
-      "end_line": 111,
+      "start_line": 109,
+      "end_line": 109,
       "raw": "\n"
     },
     {
       "id": "b000059",
       "kind": "paragraph",
-      "start_line": 112,
-      "end_line": 113,
+      "start_line": 110,
+      "end_line": 111,
       "raw": "Python 오라클은 더 강력한 다음 검사를 수행합니다: Diffusers 는 실제 가중치를 로드하고 구성 요소 클래스 및 중요한 텐서 구성을 확인하며, 1,024 를 1,024 MPS 픽스처 로 생성할 수 있습니다. SDXL Base 에 안전 검사기가 없고 어떤 워터마커가 있었는지 여부를 기록하며, 수행되지 않은 안전 단계를 주장하지 않습니다. 독립적인 단일 파일 모델인 VAE 와 LoRA 조합 경계는 문서화되어 있습니다.\n[model-inputs.md](model-inputs.md).\n"
     }
   ],
@@ -536,7 +531,7 @@
       "level": 2,
       "title": "텐서 흐름",
       "anchor": "텐서-흐름",
-      "start_line": 70
+      "start_line": 68
     },
     {
       "block_id": "b000047",
@@ -544,7 +539,7 @@
       "level": 2,
       "title": "고정 참조 픽스처",
       "anchor": "고정-참조-픽스처",
-      "start_line": 91
+      "start_line": 89
     },
     {
       "block_id": "b000055",
@@ -552,7 +547,7 @@
       "level": 2,
       "title": "호환성 경계",
       "anchor": "호환성-경계",
-      "start_line": 108
+      "start_line": 106
     }
   ],
   "indexes": {
@@ -579,56 +574,10 @@
         "label": "model-inputs.md",
         "target": "model-inputs.md",
         "kind": "relative",
-        "line": 113
+        "line": 111
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000027",
-        "columns": [
-          "컴포넌트",
-          "클래스",
-          "검사자가 사용하는 계약"
-        ],
-        "rows": [
-          [
-            "Tokenizer 1",
-            "`CLIPTokenizer`",
-            "최대 시퀀스 길이 77"
-          ],
-          [
-            "Tokenizer 2",
-            "`CLIPTokenizer`",
-            "최대 시퀀스 길이 77"
-          ],
-          [
-            "텍스트 인코더 1",
-            "`CLIPTextModel`",
-            "숨겨진 너비 768; 투사 폭 768; 최대 위치 77"
-          ],
-          [
-            "텍스트 인코더 2",
-            "`CLIPTextModelWithProjection`",
-            "숨겨진 및 투영 너비 1,280; 최대 위치 77"
-          ],
-          [
-            "디노이저",
-            "`UNet2DConditionModel`",
-            "잠재 표현 채널 4 ; 샘플 크기 128 ; 교차 주의 폭 2,048 ; `text_time` 추가 컨디셔닝"
-          ],
-          [
-            "이미지 코덱",
-            "`AutoencoderKL`",
-            "RGB 입력/출력; 잠재 채널 4; 샘플 크기 1,024; 0.13025 규모; 강제 업캐스트"
-          ],
-          [
-            "스케줄러",
-            "`EulerDiscreteScheduler`",
-            "1,000 훈련 단계; 베타 0.00085 ~ 0.012; 확장된 선형 일정; 엡실론 예측; 선행 시간 간격"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

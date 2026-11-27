@@ -29,3 +29,6 @@
 /resources/depth-estimators/
 /resources/models/flux1-instantx-canny/
 resources/
+!/resources/
+/resources/*
+!/resources/empty/

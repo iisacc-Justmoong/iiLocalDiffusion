@@ -2,6 +2,8 @@
 
 # 일반 Diffusers 생성
 
+기본 설치의 모델 가중치와 리소스 카탈로그는 비어 있다. 아래에서 설명하는 VAE·텍스트 인코더·임베딩·LoRA 폴백은 호출자가 해당 구성 요소 또는 별도의 카탈로그를 명시적으로 제공한 경우에만 사용할 수 있다. [빈 설치 계약](empty-pretrained-parameters.md)을 따른다.
+
 `reference/diffusers/generate_any.py` 는 설치된 Diffusers 런타임에 내장된 공개 파이프라인과 프로젝트에 고정된 MOSS-Image 파이프라인을 실행한다. 이는 완전한 Diffusers 디렉터리로 배포된 모델에 대한 3-프리셋 제한을 제거하면서, 더 구체적인 구성 요소 검증 및 생성 확장을 위한 기존 프리셋 오라클을 유지한다. 현재 의존성 핀은 Diffusers 0.40.0이다.
 
 고정된 Krea 2, FLUX.1 및 MOSS 리소스와 기존 전처리기를 결합하는 명시적 호출 예제는 [로컬 ControlNet 리소스 실행 조합](controlnet-resource-recipes.md)을 참조한다.
@@ -487,14 +489,12 @@ reference/diffusers/.venv/bin/python reference/diffusers/generate_any.py \
 
 출력 디렉터리에는 첫 번째 배치 요소뿐 아니라 생성된 모든 항목이 포함됩니다.
 
-|파이프라인 출력|아티팩트|
-| --- | --- |
-| `images` | `image-0001.png`, `image-0002.png`, ... |
-| `frames` | `video-0001/frame-000001.png`, ... |
-|`audios` 또는 `audio`|`audio-0001.wav` , ...  PCM16 로|
-|명시적인  `--tensor-outputs` 필드|`<field>.safetensors` 및  `generation.json` 의 재사용 가능한 설명자|
-|`sequences` 또는 `token_ids`|`sequences.safetensors` 또는  `token_ids.safetensors` , 정수 데이터 타입을 보존하며|
-|`text` 또는 `texts`|`text-0001.txt` / `texts-0001.txt`, ... UTF-8|
+- 파이프라인 출력: `images`; 아티팩트: `image-0001.png`, `image-0002.png`, ...
+- 파이프라인 출력: `frames`; 아티팩트: `video-0001/frame-000001.png`, ...
+- 파이프라인 출력: `audios` 또는 `audio`; 아티팩트: `audio-0001.wav` , ...  PCM16 로
+- 파이프라인 출력: 명시적인  `--tensor-outputs` 필드; 아티팩트: `<field>.safetensors` 및  `generation.json` 의 재사용 가능한 설명자
+- 파이프라인 출력: `sequences` 또는 `token_ids`; 아티팩트: `sequences.safetensors` 또는  `token_ids.safetensors` , 정수 데이터 타입을 보존하며
+- 파이프라인 출력: `text` 또는 `texts`; 아티팩트: `text-0001.txt` / `texts-0001.txt`, ... UTF-8
 
 `[0, 1]` 에서 지원되는  Pillow 이미지, 디코딩된 uint8 배열, 및 유한한 디코딩된 부동소수점 픽셀입니다. Torch 출력은  CPU 로 이동되어 내보내집니다. 비디오는 프레임 시퀀스이며, 코덱이나 추측된 재생 프레임 속도가 부과되지 않습니다. NumPy 비디오 출력은 기본값으로  `[batch, frames, height, width, channels]` ( BFHWC )이며,  Torch 출력은 기본값으로  Diffusers 의  VideoProcessor  `[batch, frames, channels, height, width]` ( BFCHW )입니다. `--video-layout bfhwc|bfchw|bcfhw` 는 명시적으로 다른 레이아웃을 선택합니다. 런너는 작은 프레임 수에서 프레임/채널 축을 추측하지 않습니다. 오디오 샘플 레이트는 실제 파이프라인의 vocoder/VAE/config 에서 읽거나 `--audio-sample-rate` 에 의해 제공되며, 누락된 샘플 레이트는 런너가 추측하지 않습니다. 오디오 부동소수점 진폭은 `[-1, 1]` 로 인코딩될 때 PCM16 로 잘립니다. 지원되지 않는 미디어, 텍스트, 토큰 또는 명시적으로 선언된 텐서 출력이 없는 결과는 실패하며, 메시와 임의의 객체는 생성된 미디어로 표현되지 않습니다.
 

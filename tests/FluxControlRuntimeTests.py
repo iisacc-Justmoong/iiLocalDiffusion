@@ -216,7 +216,10 @@ class FluxControlRuntimeTests(unittest.TestCase):
                 selected_inputs = (inputs if prompt is None else
                                    {'prompt': prompt, 'max_sequence_length': 32, 'output_type': 'latent'})
                 with contextlib.redirect_stdout(io.StringIO()):
-                    self.assertEqual(generate_any.main(['--model', str(package), *encoder_options, '--controlnet', str(adapter),
+                    # This case exercises an explicitly provided fallback catalog;
+                    # the installed SDK itself has no pretrained VAE or tokenizer.
+                    self.assertEqual(generate_any.main(['--model', str(package),
+                        '--generation-resources', str(ROOT / 'resources'), *encoder_options, '--controlnet', str(adapter),
                         '--control-image', str(image), *preprocessing, '--device', device, '--dtype', 'float32',
                         '--seed', '17', '--width', '64', '--height', '64', '--steps', '2', '--guidance-scale', '1',
                         '--pipeline-inputs', json.dumps(selected_inputs), '--tensor-outputs', json.dumps({'images': {

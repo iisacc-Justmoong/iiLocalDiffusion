@@ -15,14 +15,12 @@ ANE 검색은 Apple의 공개를 사용합니다.
 
 Tensor Core 지원은 CUDA 가용성에서만이 아니라 CUDA 컴퓨팅 기능 및 장치 제품군에서 추론됩니다.
 
-|CUDA 장치|보고된 지원|적격 연산|
-|---|---|---|
-|미만의 컴퓨팅 기능 7|지원되지 않음|Tensor Core 청구 없음|
-|볼타 7.0 / 자비에르 7.2|지원됨| FP16 |
-|튜링 7.5 RTX / 테슬라 T4|지원됨| FP16 |
-|GTX 16시리즈, 7.5|지원되지 않음|CUDA는 Tensor 코어 없이도 작동함|
-|미확인 7.x 제품군|알 수 없음|긍정적인 Tensor Core 주장 없음|
-|암페어 이상, 기능 8+|지원됨| FP16, BF16, TF32 |
+- CUDA 장치: 미만의 컴퓨팅 기능 7; 보고된 지원: 지원되지 않음; 적격 연산: Tensor Core 청구 없음
+- CUDA 장치: 볼타 7.0 / 자비에르 7.2; 보고된 지원: 지원됨; 적격 연산: FP16
+- CUDA 장치: 튜링 7.5 RTX / 테슬라 T4; 보고된 지원: 지원됨; 적격 연산: FP16
+- CUDA 장치: GTX 16시리즈, 7.5; 보고된 지원: 지원되지 않음; 적격 연산: CUDA는 Tensor 코어 없이도 작동함
+- CUDA 장치: 미확인 7.x 제품군; 보고된 지원: 알 수 없음; 적격 연산: 긍정적인 Tensor Core 주장 없음
+- CUDA 장치: 암페어 이상, 기능 8+; 보고된 지원: 지원됨; 적격 연산: FP16, BF16, TF32
 
 Python ROCm 장치는 NVIDIA Tensor 코어로 표시되지 않습니다. 네이티브 검색에서는 NVIDIA를 대상으로 하는 MLX CUDA 런타임를 사용합니다. 이 정책은 NVIDIA의 정책을 따릅니다.
 [능력 참조](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html) 와 [cuBLAS 수학 모드](https://docs.nvidia.com/cuda/cublas/index.html)입니다. 알 수 없는 장치 가족은 고안된 코어 수를 의도적으로 할당하지 않습니다. AMD 라데온은 자체 [LibTorch /ROCm 경로](radeon-rocm.md)를 가집니다. HIP 실행은 NVIDIA TF32 세터에 접근하지 않으며, 명시적인 NVIDIA TF32 스위치는 거부됩니다.

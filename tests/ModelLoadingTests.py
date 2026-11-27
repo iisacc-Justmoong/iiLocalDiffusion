@@ -920,6 +920,10 @@ class ModelLoadingTests(unittest.TestCase):
         weights = directory / "text_encoder" / "model.safetensors"
         weights.parent.mkdir()
         weights.write_bytes(b"nonvariant fixture")
+        # The directory case supplies its own VAE; the SDK catalog is empty.
+        vae = directory / "vae" / "diffusion_pytorch_model.safetensors"
+        vae.parent.mkdir()
+        vae.write_bytes(b"nonvariant VAE fixture")
         cases = (
             ["--model", model.path, "--model-config", str(directory)],
             ["--model", str(directory)],
