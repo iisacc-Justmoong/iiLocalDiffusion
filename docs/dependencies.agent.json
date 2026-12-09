@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/dependencies.md",
-    "sha256": "e8956476af7235b36dfe85ce7b2022eb8129e0a811c9ad4611f78badb3ebe99a",
-    "bytes": 33311,
-    "line_count": 223,
+    "sha256": "0918200de3c879c5a982e2a196530460b6eea6450bb5cc1262ed8f6f7c16fcff",
+    "bytes": 33715,
+    "line_count": 230,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -1103,11 +1103,11 @@
       "raw": "\n"
     },
     {
-      "id": "b000139",
       "kind": "paragraph",
       "start_line": 174,
       "end_line": 174,
-      "raw": "iiLocalDiffusion의 원본 코드와 문서는 MIT 라이선스(`SPDX-License-Identifier: MIT`)로 배포하며, 전체 라이선스 텍스트는 [LICENSE](../LICENSE)에서 확인할 수 있다. 제3자 코드, 라이브러리, 도구와 모델 가중치는 각각의 라이선스를 유지하며, [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)에서 확인할 수 있다.\n"
+      "raw": "iiLocalDiffusion의 원본 코드와 문서는 Apache License 2.0(`SPDX-License-Identifier: Apache-2.0`)으로 배포하며, 전체 라이선스 텍스트는 [LICENSE](../LICENSE)에서 확인할 수 있다. 저작권 표시는 `Copyright (c) 2026 iisacc`이고 고지는 [NOTICE](../NOTICE)이다. 같은 정책의 한국어 설명은 [License.md](License.md)이다. 제3자 코드, 라이브러리, 도구와 모델 가중치는 각각의 라이선스를 유지하며, [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)에서 확인할 수 있다.\n",
+      "id": "b000139"
     },
     {
       "id": "b000140",
@@ -1196,6 +1196,64 @@
       "start_line": 197,
       "end_line": 223,
       "raw": "Native model-cache metadata identity uses the provider's normalized native\nchange-time token. Publishing preview attributes must not invalidate an\notherwise unchanged Q8 derivative. External writes still change its identity;\nthe disk-cache regression forces preview publication before checking warm reuse,\nthen retains corruption, cancellation and source-replacement checks.\nReference media and merge fixtures use iiFileProvider temporary directories so\ncleanup first cancels pending preview publication. The payload, rollback and\noriginal-byte assertions remain active; background derivatives can no longer\nrecreate a fixture directory while the test removes it. The merge workspace\nprobe observes the provider factory used by the production merger.\nNative Pose sets the process-wide `ORT_DISABLE_TELEMETRY=1` before creating its\nfirst ONNX environment, then also disables non-essential events through the API.\nThe API switch alone follows ORT's initialization event and does not prevent its\n1DS uploader from starting. The bundled 1.30 uploader crashed during process\nshutdown in the synthetic Pose regression. Applications that initialize another\nORT consumer first should set this variable before that initialization, as\ndescribed in the [upstream telemetry documentation](https://github.com/microsoft/onnxruntime/blob/main/docs/Privacy.md).\nPose inference, cancellation and the selected CPU execution provider remain enabled.\nThe reference RGB VAE selector accepts the known Wan resource manifest entry\nused by the native/video backend, while retaining its own supported pipeline\nboundary. Unrelated Wan resources no longer invalidate Qwen/SDXL/Flux defaults;\nthis does not add a Wan route to the RGB loader.\nPublication regressions distinguish generated payloads from provider-owned\npreview companions and the persistent temporary-lease sentinel. The sentinel is\nretained to coordinate writers; transient application locks must still disappear.\nInstalled-resource validation includes the existing Wan VAE alongside the three\nRGB-family defaults and verifies each resource's declared hash.\n"
+    },
+    {
+      "id": "b000152",
+      "kind": "blank",
+      "start_line": 224,
+      "end_line": 224,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 225,
+      "end_line": 225,
+      "raw": "---\n",
+      "id": "b000153"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 226,
+      "end_line": 226,
+      "raw": "수정: Codex (GPT-6) · 2026-12-10 02:09 KST · 모듈 라이선스와 제품 라이선스 범위 정리\n",
+      "id": "b000154"
+    },
+    {
+      "id": "b000155",
+      "kind": "blank",
+      "start_line": 227,
+      "end_line": 227,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 228,
+      "end_line": 228,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000156"
+    },
+    {
+      "id": "b000157",
+      "kind": "blank",
+      "start_line": 229,
+      "end_line": 229,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 230,
+      "end_line": 230,
+      "raw": "- 변경: Codex | 2026-12-10T02:09:00+09:00 | 라이선스 고지와 문서 색인 동기화.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T02:09:00+09:00 | 라이선스 고지와 문서 색인 동기화.",
+          "checked": null
+        }
+      ],
+      "id": "b000158"
     }
   ],
   "outline": [
@@ -1326,10 +1384,25 @@
       "title": "Pinned MLX header portability",
       "anchor": "pinned-mlx-header-portability",
       "start_line": 182
+    },
+    {
+      "block_id": "b000156",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 228
     }
   ],
   "indexes": {
     "directive_candidates": [
+      {
+        "block_id": "b000009",
+        "line": 9,
+        "text": "모델 병합은 설치된 PyTorch(BSD-3-Clause)와 고정한 `safetensors==0.8.0`(Apache-2.0)를 재사용하며, 추가 패키지·네이티브 의존성·모델 다운로드는 없다. 설치 환경에서 Torch 2.13.0와 safetensors 0.8.0를 확인했다. 유지보수되는 상위 공급 측 텐서 연산, 지연 읽기 모듈과 공식 직렬화기가 수치 연산과 파일 바이트를 처리한다. SDK 코드는 계수/기본값 정책·호환성·출처·출력 게시를 담당한다. 레거시 체크포인트는 기존 조건부 weights-only 변환기를 재사용한다. 이 방식은 별도의 WebUI/모델 병합 스택이나 자체 텐서/파일 구현을 추가하지 않도록 한다. 상위 공급 측 [safetensors Torch API](https://huggingface.co/docs/safetensors/api/torch)를 참고한다,",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
       {
         "block_id": "b000047",
         "line": 57,
@@ -1376,6 +1449,13 @@
         "block_id": "b000137",
         "line": 172,
         "text": "추론 라이브러리 라이선스는 모델 가중치를 포함하지 않습니다. 고정된 Stable Diffusion  1.5 미러는  CreativeML   OpenRAIL -M 을 선언합니다. 고정된 SDXL Base 1.0 저장소는 CreativeML Open RAIL ++-M 을 선언하며, 이는 별도의 SDXL 0.9 연구 용어와 혼동되어서는 안 됩니다. 고정된 FLUX.1 -schnell 저장소는 Apache-2.0 를 선언하며, FLUX.1 -dev 의 별도의 비상업적 라이선스와 혼동되어서는 안 됩니다. 모델 정체성, 수정본, 라이선스 메타데이터, 안전 검사기 상태, 그리고 워터마커 상태는 최종 생성 결과에 반드시 포함되어야 합니다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000145",
+        "line": 180,
+        "text": "비디오 백엔드는 Diffusers 0.40.0 `LTXConditionPipeline` 와 유지되는 LTX 트랜스포머, 시간적 VAE , T5 및 플로우 매칭 스케줄러를 재사용합니다. 기존 PyTorch / Transformers /Accelerate 스택은 신경 추론 및 오프로드를 담당하며, 기존 Pillow / FFmpeg 유틸리티는 이미지 준비 및 검증된 MP4 게시를 담당합니다. `requirements-video.txt` 는 `protobuf==7.36.1` 의 Transformers ' 게시된 T5 SentencePiece 토크나이저 변환을 추가합니다. 이 유지되는 BSD-3 -Clause 패키지는 작은 네이티브 휠을 제공하고 커스텀 토크나이저 구현을 피하며, [고정된 릴리스](https://pypi.org/project/protobuf/7.36.1/)를 참조하세요. Tokenizer 로딩은 다중 GB 모델 가중치를 읽기 전에 확인됩니다. 이전에 검증된 LTX Video 2B 0.9.5 가중치는 별도의 Open RAIL-M 용어를 가지며, 호출자는 호환 가능한 로컬 가중치를 제공해야 합니다. 새로운 모델 버전은 다른 용어를 가집니다. 참고 워크플로우, 선택 근거 및 범위에 대한 [비디오 계약](temporal-video.md) 을 참조하십시오.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
@@ -1692,6 +1772,20 @@
       },
       {
         "block_id": "b000139",
+        "label": "NOTICE",
+        "target": "../NOTICE",
+        "kind": "relative",
+        "line": 174
+      },
+      {
+        "block_id": "b000139",
+        "label": "License.md",
+        "target": "License.md",
+        "kind": "relative",
+        "line": 174
+      },
+      {
+        "block_id": "b000139",
         "label": "THIRD_PARTY_NOTICES.md",
         "target": "../THIRD_PARTY_NOTICES.md",
         "kind": "relative",
@@ -1722,7 +1816,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

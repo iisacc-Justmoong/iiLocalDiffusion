@@ -524,15 +524,17 @@ non-goals are recorded in:
 
 SPDX-License-Identifier: Apache-2.0
 
-The original code and documentation in iiLocalDiffusion are distributed under
-the Apache License 2.0. See [LICENSE](LICENSE)
-for the full license text.
+The iiLocalDiffusion tree in this repository is licensed under the
+[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).
+The copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this
+distribution is in [NOTICE](NOTICE). The Korean statement of the same policy
+is [docs/License.md](docs/License.md).
 
-Third-party code, libraries, tools, and model weights retain their respective
-licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependency
-notices. The SD 1.5 reference uses CreativeML OpenRAIL-M, SDXL Base 1.0 uses
-CreativeML Open RAIL++-M, and FLUX.1-schnell uses Apache-2.0; no model weights
-are stored in this repository.
+Third-party and vendored code, libraries, tools, and model weights
+keep their original licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+for dependency notices. The SD 1.5 reference uses CreativeML OpenRAIL-M,
+SDXL Base 1.0 uses CreativeML Open RAIL++-M, and FLUX.1-schnell uses
+Apache-2.0; no model weights are stored in this repository.
 
 Native progress now distinguishes weight loading, denoising and image decoding. The pinned backend patch and cooperative cancellation/deadline contract are described in [native-image-generation.md](docs/native-image-generation.md).
 
@@ -561,3 +563,10 @@ Model merging uses the reserved `.iild-merge-<tempfile token>` workspace beneath
 - Human documentation: [documentation index](docs/README.md).
 - Structured agent documentation: [agent index](docs/agent-index.json).
 <!-- workspace-docs:readme:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 02:09 KST · 모듈 라이선스와 제품 라이선스 범위 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T02:09:00+09:00 | 라이선스 고지와 문서 색인 동기화.

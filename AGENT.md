@@ -1,5 +1,11 @@
 # iiLocalDiffusion 에이전트 지침
 
+## 라이선스
+
+이 저장소의 iiLocalDiffusion 모듈은 Apache License 2.0이다. 자사 코드, 문서, 도구, 테스트가 포함된다. 저작권 표시는 `Copyright (c) 2026 iisacc`이고 고지는 루트 `NOTICE`에 있다. 사람용 한국어 설명은 [docs/License.md](docs/License.md)이다.
+
+제3자와 벤더 코드는 원래 라이선스를 유지한다. 문서 재편 중에도 그 라이선스와 외부 원본은 보존한다.
+
 <!-- workspace-docs:agent:start -->
 ## 문서 구조와 에이전트 탐색
 
@@ -17,3 +23,10 @@ Workspace에서 이 프로젝트의 문서를 갱신하는 명령은 다음과 �
 python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiLocalDiffusion
 ```
 <!-- workspace-docs:agent:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 02:09 KST · 모듈 라이선스와 제품 라이선스 범위 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T02:09:00+09:00 | 라이선스 고지와 문서 색인 동기화.

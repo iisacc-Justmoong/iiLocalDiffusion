@@ -5,12 +5,13 @@
 
 Markdown is the maintained human source. Agent JSON is a structured, source-traceable projection.
 
-- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](Entrypoints/AGENT.agent.json)
-- Document: [`README.md`](../README.md); Agent JSON: [JSON](Entrypoints/README.agent.json)
-- Document: [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md); Agent JSON: [JSON](Entrypoints/THIRD_PARTY_NOTICES.agent.json)
+- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](entrypoints/AGENT.agent.json)
+- Document: [`README.md`](../README.md); Agent JSON: [JSON](entrypoints/README.agent.json)
+- Document: [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md); Agent JSON: [JSON](entrypoints/THIRD_PARTY_NOTICES.agent.json)
 - Document: [`docs/BuildLayout.md`](BuildLayout.md); Agent JSON: [JSON](BuildLayout.agent.json)
 - Document: [`docs/DynamicLinking.md`](DynamicLinking.md); Agent JSON: [JSON](DynamicLinking.agent.json)
 - Document: [`docs/FILE_PROVIDER.md`](FILE_PROVIDER.md); Agent JSON: [JSON](FILE_PROVIDER.agent.json)
+- Document: [`docs/License.md`](License.md); Agent JSON: [JSON](License.agent.json)
 - Document: [`docs/ModelInspection.md`](ModelInspection.md); Agent JSON: [JSON](ModelInspection.agent.json)
 - Document: [`docs/NativeVideo.md`](NativeVideo.md); Agent JSON: [JSON](NativeVideo.agent.json)
 - Document: [`docs/RuntimeRetirement.md`](RuntimeRetirement.md); Agent JSON: [JSON](RuntimeRetirement.agent.json)
@@ -68,14 +69,21 @@ Markdown is the maintained human source. Agent JSON is a structured, source-trac
 - Document: [`docs/standalone-validation.md`](standalone-validation.md); Agent JSON: [JSON](standalone-validation.agent.json)
 - Document: [`docs/temporal-video.md`](temporal-video.md); Agent JSON: [JSON](temporal-video.agent.json)
 - Document: [`docs/text-embeddings.md`](text-embeddings.md); Agent JSON: [JSON](text-embeddings.agent.json)
-- Document: [`reference/coreml/README.md`](../reference/coreml/README.md); Agent JSON: [JSON](Mirrors/Reference/Coreml/README.agent.json)
-- Document: [`reference/diffusers/README.md`](../reference/diffusers/README.md); Agent JSON: [JSON](Mirrors/Reference/Diffusers/README.agent.json)
-- Document: [`reference/diffusers/configs/sdxl/LICENSE.md`](../reference/diffusers/configs/sdxl/LICENSE.md); Agent JSON: [JSON](Mirrors/Reference/Diffusers/Configs/Sdxl/LICENSE.agent.json)
-- Document: [`resources/README.md`](../resources/README.md); Agent JSON: [JSON](Mirrors/Resources/README.agent.json)
-- Document: [`resources/text_encoders/NOTICE.md`](../resources/text_encoders/NOTICE.md); Agent JSON: [JSON](Mirrors/Resources/Text_encoders/NOTICE.agent.json)
-- Document: [`resources/vae/flux1/NOTICE.md`](../resources/vae/flux1/NOTICE.md); Agent JSON: [JSON](Mirrors/Resources/Vae/Flux1/NOTICE.agent.json)
-- Document: [`resources/vae/flux2/LICENSE.md`](../resources/vae/flux2/LICENSE.md); Agent JSON: [JSON](Mirrors/Resources/Vae/Flux2/LICENSE.agent.json)
-- Document: [`resources/vae/flux2/README.md`](../resources/vae/flux2/README.md); Agent JSON: [JSON](Mirrors/Resources/Vae/Flux2/README.agent.json)
-- Document: [`resources/vae/sdxl/README.md`](../resources/vae/sdxl/README.md); Agent JSON: [JSON](Mirrors/Resources/Vae/Sdxl/README.agent.json)
-- Document: [`resources/vae/wan/NOTICE.md`](../resources/vae/wan/NOTICE.md); Agent JSON: [JSON](Mirrors/Resources/Vae/Wan/NOTICE.agent.json)
+- Document: [`reference/coreml/README.md`](../reference/coreml/README.md); Agent JSON: [JSON](mirrors/Reference/Coreml/README.agent.json)
+- Document: [`reference/diffusers/README.md`](../reference/diffusers/README.md); Agent JSON: [JSON](mirrors/Reference/Diffusers/README.agent.json)
+- Document: [`reference/diffusers/configs/sdxl/LICENSE.md`](../reference/diffusers/configs/sdxl/LICENSE.md); Agent JSON: [JSON](mirrors/Reference/Diffusers/Configs/Sdxl/LICENSE.agent.json)
+- Document: [`resources/README.md`](../resources/README.md); Agent JSON: [JSON](mirrors/Resources/README.agent.json)
+- Document: [`resources/text_encoders/NOTICE.md`](../resources/text_encoders/NOTICE.md); Agent JSON: [JSON](mirrors/Resources/Text_encoders/NOTICE.agent.json)
+- Document: [`resources/vae/flux1/NOTICE.md`](../resources/vae/flux1/NOTICE.md); Agent JSON: [JSON](mirrors/Resources/Vae/Flux1/NOTICE.agent.json)
+- Document: [`resources/vae/flux2/LICENSE.md`](../resources/vae/flux2/LICENSE.md); Agent JSON: [JSON](mirrors/Resources/Vae/Flux2/LICENSE.agent.json)
+- Document: [`resources/vae/flux2/README.md`](../resources/vae/flux2/README.md); Agent JSON: [JSON](mirrors/Resources/Vae/Flux2/README.agent.json)
+- Document: [`resources/vae/sdxl/README.md`](../resources/vae/sdxl/README.md); Agent JSON: [JSON](mirrors/Resources/Vae/Sdxl/README.agent.json)
+- Document: [`resources/vae/wan/NOTICE.md`](../resources/vae/wan/NOTICE.md); Agent JSON: [JSON](mirrors/Resources/Vae/Wan/NOTICE.agent.json)
 <!-- workspace-docs:document-map:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 02:09 KST · 모듈 라이선스와 제품 라이선스 범위 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T02:09:00+09:00 | 라이선스 고지와 문서 색인 동기화.
