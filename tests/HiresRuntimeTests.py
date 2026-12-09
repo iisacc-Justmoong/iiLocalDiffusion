@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 import unittest
-from local_model_fixture import local_request
+from local_model_fixture import create_sdxl_fixture, local_request
 from unittest.mock import Mock, patch
 
 
@@ -235,6 +235,7 @@ class HiresRuntimeTests(unittest.TestCase):
         temporary = resource_fixture.TemporaryDirectory(prefix="hires-runtime-model-")
         self.addCleanup(temporary.cleanup)
         self.model_directory = Path(temporary.name)
+        create_sdxl_fixture(self.model_directory)
 
     def test_upscaling_retains_batch_order_and_exposes_every_filter(self):
         for method in ("nearest", "bilinear", "bicubic", "lanczos"):

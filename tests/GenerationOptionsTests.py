@@ -29,6 +29,12 @@ class GenerationOptionsTests(unittest.TestCase):
         temporary = resource_fixture.TemporaryDirectory(prefix="generation-options-")
         self.addCleanup(temporary.cleanup)
         self.model_directory = Path(temporary.name)
+        # Preset checks use a self-contained model fixture, not an SDK VAE.
+        vae = self.model_directory / "vae" / "diffusion_pytorch_model.safetensors"
+        vae.parent.mkdir()
+        vae.write_bytes(b"test VAE fixture")
+        (self.model_directory / "model_index.json").write_text(json.dumps({
+            "_class_name": "StableDiffusionXLPipeline", "vae": ["diffusers", "AutoencoderKL"]}))
 
     def preset_arguments(self, preset):
         arguments = ["--preset", preset.name]

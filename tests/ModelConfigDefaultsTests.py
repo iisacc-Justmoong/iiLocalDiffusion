@@ -122,6 +122,35 @@ class ModelConfigDefaultsTests(unittest.TestCase):
                 generate_any.resolve_arguments(args)
             loader.assert_not_called()
 
+    def test_flux_index_checks_the_materialized_tensor_header(self):
+        import checkpoint_conversion
+        import downloaded_model
+        source = self.root / 'model.safetensors.index.json'
+        source.write_text('{}')
+        merged = self.root / 'merged.safetensors'
+        merged.write_bytes(b'fixture')
+        args = generate_any.build_parser().parse_args([
+            '--model', str(source), '--model-config-preset', 'flux1-schnell',
+            '--generation-resources', str(self.resources), '--output-dir', str(self.root / 'out')])
+        steps = []
+        def index(_):
+            steps.append('index')
+            return {'_class_name': 'FluxPipeline'}, self.resources / 'model-configs/flux1-schnell'
+        def materialize(*_args, **_kwargs):
+            steps.append('materialize')
+            return {'converted': True, 'converted_path': str(merged)}
+        def validate(path, _config):
+            steps.append(('validate', str(path)))
+            raise RuntimeError('materialized header checked')
+        with (patch.object(downloaded_model, 'model_container_format', return_value='safetensors-index'),
+              patch.object(generate_any, 'load_model_index', side_effect=index),
+              patch.object(checkpoint_conversion, 'materialize_safetensors', side_effect=materialize),
+              patch.object(checkpoint_conversion, 'verify_conversion_source'),
+              patch.object(generate_any.flux1_single_file, 'validate_schnell', side_effect=validate)):
+            with self.assertRaisesRegex(RuntimeError, 'materialized header checked'):
+                generate_any.resolve_arguments(args)
+        self.assertEqual(steps, ['index', 'materialize', ('validate', str(merged))])
+
 
 if __name__ == '__main__':
     unittest.main()

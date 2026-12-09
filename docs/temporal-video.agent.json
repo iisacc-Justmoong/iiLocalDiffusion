@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/temporal-video.md",
-    "sha256": "c68c1c3985404016a5931fe438aabb2ce87cdc5702f44f890f67892db93cd971",
-    "bytes": 17723,
-    "line_count": 137,
+    "sha256": "7a2d75d2ac1b3af82465342bf8afb081afe51f25930ed0340ec3272b34f4141d",
+    "bytes": 18409,
+    "line_count": 135,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -572,135 +572,147 @@
     },
     {
       "id": "b000073",
-      "kind": "table",
       "start_line": 98,
-      "end_line": 115,
-      "raw": "||설정 기본값 및 계약|\n| --- | --- |\n| `width`, `height` |704 × 480 ; 32의 배수, 32에서 4096까지|\n| `duration` / `frames` |5 초 또는 명시적인 프레임 수; 상호 배타적|\n| `fps` |24; 보간 후 최종 출력 속도|\n| `interpolation_factor` |2, 정수 2 – 8 ; 원본 프레임 최소 간격. 높은 FPS에서는 SDK가 자동 증가|\n| `steps`, `guidance_scale` | 30, 3 |\n| `seed` |비디오당 무작위 32-비트 기본 시드; 이후 샷은 별도 지정이 없는 한 이를 증가시킵니다.|\n| `max_sequence_length` |256 ; T5 프롬프트 제한, 최대 512까지 구성 가능|\n| `device` |GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm|\n| `dtype` |자동 사용은 CPU에 float32를 사용하고, 가속기에서는 bfloat16를 사용합니다.|\n| `offload` |자동 사용 모델 RAM는 GPU에서 하역하고, CPU에서는 제외합니다.|\n| `cpu_text_encoding` |False; CPU에 모든 캡션을 인코딩하고 샘플링 전에 T5를 해제하도록 선택하십시오.|\n| `vae_tiling` |참|\n| `decode_timestep`, `decode_noise_scale` | 0.05, 0.025 |\n| `image_cond_noise_scale` | 0 |\n| `video_crf`, `video_preset` |18, 중간|\n| `encoding_timeout` |300 초|\n",
-      "columns": [
-        "",
-        "설정 기본값 및 계약"
-      ],
-      "rows": [
-        [
-          "`width`, `height`",
-          "704 × 480 ; 32의 배수, 32에서 4096까지"
-        ],
-        [
-          "`duration` / `frames`",
-          "5 초 또는 명시적인 프레임 수; 상호 배타적"
-        ],
-        [
-          "`fps`",
-          "24; 보간 후 최종 출력 속도"
-        ],
-        [
-          "`interpolation_factor`",
-          "2, 정수 2 – 8 ; 원본 프레임 최소 간격. 높은 FPS에서는 SDK가 자동 증가"
-        ],
-        [
-          "`steps`, `guidance_scale`",
-          "30, 3"
-        ],
-        [
-          "`seed`",
-          "비디오당 무작위 32-비트 기본 시드; 이후 샷은 별도 지정이 없는 한 이를 증가시킵니다."
-        ],
-        [
-          "`max_sequence_length`",
-          "256 ; T5 프롬프트 제한, 최대 512까지 구성 가능"
-        ],
-        [
-          "`device`",
-          "GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm"
-        ],
-        [
-          "`dtype`",
-          "자동 사용은 CPU에 float32를 사용하고, 가속기에서는 bfloat16를 사용합니다."
-        ],
-        [
-          "`offload`",
-          "자동 사용 모델 RAM는 GPU에서 하역하고, CPU에서는 제외합니다."
-        ],
-        [
-          "`cpu_text_encoding`",
-          "False; CPU에 모든 캡션을 인코딩하고 샘플링 전에 T5를 해제하도록 선택하십시오."
-        ],
-        [
-          "`vae_tiling`",
-          "참"
-        ],
-        [
-          "`decode_timestep`, `decode_noise_scale`",
-          "0.05, 0.025"
-        ],
-        [
-          "`image_cond_noise_scale`",
-          "0"
-        ],
-        [
-          "`video_crf`, `video_preset`",
-          "18, 중간"
-        ],
-        [
-          "`encoding_timeout`",
-          "300 초"
-        ]
+      "end_line": 113,
+      "raw": "- : `width`, `height`; 설정 기본값 및 계약: 704 × 480 ; 32의 배수, 32에서 4096까지\n- : `duration` / `frames`; 설정 기본값 및 계약: 5 초 또는 명시적인 프레임 수; 상호 배타적\n- : `fps`; 설정 기본값 및 계약: 24; 보간 후 최종 출력 속도\n- : `interpolation_factor`; 설정 기본값 및 계약: 2, 정수 2 – 8 ; 원본 프레임 최소 간격. 높은 FPS에서는 SDK가 자동 증가\n- : `steps`, `guidance_scale`; 설정 기본값 및 계약: 30, 3\n- : `seed`; 설정 기본값 및 계약: 비디오당 무작위 32-비트 기본 시드; 이후 샷은 별도 지정이 없는 한 이를 증가시킵니다.\n- : `max_sequence_length`; 설정 기본값 및 계약: 256 ; T5 프롬프트 제한, 최대 512까지 구성 가능\n- : `device`; 설정 기본값 및 계약: GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm\n- : `dtype`; 설정 기본값 및 계약: 자동 사용은 CPU에 float32를 사용하고, 가속기에서는 bfloat16를 사용합니다.\n- : `offload`; 설정 기본값 및 계약: 자동 사용 모델 RAM는 GPU에서 하역하고, CPU에서는 제외합니다.\n- : `cpu_text_encoding`; 설정 기본값 및 계약: False; CPU에 모든 캡션을 인코딩하고 샘플링 전에 T5를 해제하도록 선택하십시오.\n- : `vae_tiling`; 설정 기본값 및 계약: 참\n- : `decode_timestep`, `decode_noise_scale`; 설정 기본값 및 계약: 0.05, 0.025\n- : `image_cond_noise_scale`; 설정 기본값 및 계약: 0\n- : `video_crf`, `video_preset`; 설정 기본값 및 계약: 18, 중간\n- : `encoding_timeout`; 설정 기본값 및 계약: 300 초\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": ": `width`, `height`; 설정 기본값 및 계약: 704 × 480 ; 32의 배수, 32에서 4096까지",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `duration` / `frames`; 설정 기본값 및 계약: 5 초 또는 명시적인 프레임 수; 상호 배타적",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `fps`; 설정 기본값 및 계약: 24; 보간 후 최종 출력 속도",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `interpolation_factor`; 설정 기본값 및 계약: 2, 정수 2 – 8 ; 원본 프레임 최소 간격. 높은 FPS에서는 SDK가 자동 증가",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `steps`, `guidance_scale`; 설정 기본값 및 계약: 30, 3",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `seed`; 설정 기본값 및 계약: 비디오당 무작위 32-비트 기본 시드; 이후 샷은 별도 지정이 없는 한 이를 증가시킵니다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `max_sequence_length`; 설정 기본값 및 계약: 256 ; T5 프롬프트 제한, 최대 512까지 구성 가능",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `device`; 설정 기본값 및 계약: GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `dtype`; 설정 기본값 및 계약: 자동 사용은 CPU에 float32를 사용하고, 가속기에서는 bfloat16를 사용합니다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `offload`; 설정 기본값 및 계약: 자동 사용 모델 RAM는 GPU에서 하역하고, CPU에서는 제외합니다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `cpu_text_encoding`; 설정 기본값 및 계약: False; CPU에 모든 캡션을 인코딩하고 샘플링 전에 T5를 해제하도록 선택하십시오.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `vae_tiling`; 설정 기본값 및 계약: 참",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `decode_timestep`, `decode_noise_scale`; 설정 기본값 및 계약: 0.05, 0.025",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `image_cond_noise_scale`; 설정 기본값 및 계약: 0",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `video_crf`, `video_preset`; 설정 기본값 및 계약: 18, 중간",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": ": `encoding_timeout`; 설정 기본값 및 계약: 300 초",
+          "checked": null
+        }
       ]
     },
     {
       "id": "b000074",
+      "kind": "blank",
+      "start_line": 114,
+      "end_line": 114,
+      "raw": "\n"
+    },
+    {
+      "id": "b000075",
+      "kind": "paragraph",
+      "start_line": 115,
+      "end_line": 115,
+      "raw": "지속 시간은 가장 가까운 출력 프레임으로 반올림됩니다. 샘플러는 각 샷의 **LTX 소스 카운트** 를 `8k+1` 프레임으로 패드한 다음 초과된 꼬리 프레임만 잘라냅니다. 인터폴레이터는 남은 출력 위치를 채웁니다. 요청된 지속 시간, FPS 및 프레임 카운트는 명시적으로 유지됩니다. 각 샷은 2 – 4097 출력 프레임을 수락하며, 스토리보드는 최대 256 샷을 수락합니다. 큰 요청은 더 많은 메모리가 필요합니다. 추론 오류는 아무런 알림 없이 CPU 또는 이미지 애니메이션 대체 경로 없이 보고됩니다.\n"
+    },
+    {
+      "id": "b000076",
       "kind": "blank",
       "start_line": 116,
       "end_line": 116,
       "raw": "\n"
     },
     {
-      "id": "b000075",
+      "id": "b000077",
       "kind": "paragraph",
       "start_line": 117,
       "end_line": 117,
-      "raw": "지속 시간은 가장 가까운 출력 프레임으로 반올림됩니다. 샘플러는 각 샷의 **LTX 소스 카운트** 를 `8k+1` 프레임으로 패드한 다음 초과된 꼬리 프레임만 잘라냅니다. 인터폴레이터는 남은 출력 위치를 채웁니다. 요청된 지속 시간, FPS 및 프레임 카운트는 명시적으로 유지됩니다. 각 샷은 2 – 4097 출력 프레임을 수락하며, 스토리보드는 최대 256 샷을 수락합니다. 큰 요청은 더 많은 메모리가 필요합니다. 추론 오류는 아무런 알림 없이 CPU 또는 이미지 애니메이션 대체 경로 없이 보고됩니다.\n"
+      "raw": "로컬 실행을 위해 `--model-path` / `--model` 는 완전한 LTX Diffusers 디렉토리 또는 네이티브 safetensors/GGUF 체크포인트를 사용한다. 파일 확장자가 달라도 내용으로 형식 후보를 판별하며 텍스트 인코더에도 같은 규칙을 적용한다. ONNX와 PyTorch는 이 비디오 파일 경로에서 허용하지 않는다. 비-null 수정어거먼트는 거부됩니다. 내장 컴포넌트와 safetensors 만 로드되며, 누락된 리소스는 다운로드 없이 실패합니다. `--cache-dir` 는 임시 작업 저장소를 제어하며, 모델 선택이 아닙니다. 모델 신원 기록에는 컴포넌트 파일 해시와 크기가 포함되며, 로드와 추론은 소스 파일 변경을 확인합니다.\n"
     },
     {
-      "id": "b000076",
+      "id": "b000078",
       "kind": "blank",
       "start_line": 118,
       "end_line": 118,
       "raw": "\n"
     },
     {
-      "id": "b000077",
-      "kind": "paragraph",
+      "id": "b000079",
+      "kind": "html",
       "start_line": 119,
       "end_line": 119,
-      "raw": "로컬 실행을 위해 `--model-path` / `--model` 는 완전한 LTX Diffusers 디렉토리가 필요합니다. 비-null 수정어거먼트는 거부됩니다. 내장 컴포넌트와 safetensors 만 로드되며, 누락된 리소스는 다운로드 없이 실패합니다. `--cache-dir` 는 임시 작업 저장소를 제어하며, 모델 선택이 아닙니다. 모델 신원 기록에는 컴포넌트 파일 해시와 크기가 포함되며, 로드와 추론은 소스 파일 변경을 확인합니다.\n"
+      "raw": "<a id=\"outputs-and-verification\"></a>\n"
     },
     {
-      "id": "b000078",
+      "id": "b000080",
       "kind": "blank",
       "start_line": 120,
       "end_line": 120,
       "raw": "\n"
     },
     {
-      "id": "b000079",
-      "kind": "html",
-      "start_line": 121,
-      "end_line": 121,
-      "raw": "<a id=\"outputs-and-verification\"></a>\n"
-    },
-    {
-      "id": "b000080",
-      "kind": "blank",
-      "start_line": 122,
-      "end_line": 122,
-      "raw": "\n"
-    },
-    {
       "id": "b000081",
       "kind": "heading",
-      "start_line": 123,
-      "end_line": 123,
+      "start_line": 121,
+      "end_line": 121,
       "raw": "## 출력 및 검증\n",
       "level": 2,
       "title": "출력 및 검증"
@@ -708,71 +720,71 @@
     {
       "id": "b000082",
       "kind": "blank",
-      "start_line": 124,
-      "end_line": 124,
+      "start_line": 122,
+      "end_line": 122,
       "raw": "\n"
     },
     {
       "id": "b000083",
       "kind": "paragraph",
-      "start_line": 125,
-      "end_line": 125,
+      "start_line": 123,
+      "end_line": 123,
       "raw": "각 완료된 런은 `name.mp4`, `name.json`, `name-frames/` 를 게시합니다. JSON 는 모델 파일/수정어거먼트, 요청된 설정, 실제 캡션, 카메라 제어, 키프레임 해시, 컷 위치, 디노이징 텐서 형식과 장치, 개별 PNG 해시, 그리고 디코딩된 MP4 의 개수, 지속 시간, FPS, 해상도와 SHA-256 를 포함합니다. 비 유한 잠재 표현 또는 디코딩된 픽셀은 거부됩니다.\n"
     },
     {
       "id": "b000084",
+      "kind": "blank",
+      "start_line": 124,
+      "end_line": 124,
+      "raw": "\n"
+    },
+    {
+      "id": "b000085",
+      "kind": "paragraph",
+      "start_line": 125,
+      "end_line": 125,
+      "raw": "`stages` 는 LTX 와 인터폴레이터를 별도로 기록합니다. `source_frames` 는 `name-frames/ltx/shot-NNNN/` 하의 LTX PNG 를 식별하며, 해시와 출력 위치를 포함합니다; `frames` 는 완전한 출력 시퀀스를 식별합니다. 각 삽입된 프레임은 인접한 소스 인덱스와 인터폴레이션 분수를 기록합니다. `interpolation` 는 FFmpeg 필터, CPU 실행, 실제 간격 `factor`, 요청한 최소 간격 `requested_factor`, 원본 FPS 상한 `source_fps_limit`, 실제 삽입된 개수, 샷별 원본 FPS와 검증 및 타이밍을 기록합니다. 소스 앵커 해시는 변경 없이 살아남아야 합니다.\n"
+    },
+    {
+      "id": "b000086",
       "kind": "blank",
       "start_line": 126,
       "end_line": 126,
       "raw": "\n"
     },
     {
-      "id": "b000085",
+      "id": "b000087",
       "kind": "paragraph",
       "start_line": 127,
       "end_line": 127,
-      "raw": "`stages` 는 LTX 와 인터폴레이터를 별도로 기록합니다. `source_frames` 는 `name-frames/ltx/shot-NNNN/` 하의 LTX PNG 를 식별하며, 해시와 출력 위치를 포함합니다; `frames` 는 완전한 출력 시퀀스를 식별합니다. 각 삽입된 프레임은 인접한 소스 인덱스와 인터폴레이션 분수를 기록합니다. `interpolation` 는 FFmpeg 필터, CPU 실행, 실제 간격 `factor`, 요청한 최소 간격 `requested_factor`, 원본 FPS 상한 `source_fps_limit`, 실제 삽입된 개수, 샷별 원본 FPS와 검증 및 타이밍을 기록합니다. 소스 앵커 해시는 변경 없이 살아남아야 합니다.\n"
+      "raw": "로딩, 샘플링, 보간, 인코딩 또는 게시가 실패하면 기존 번들이 그대로 유지됩니다. 또한 일반적인 독점 잠금 또한 동시적으로 같은 목적지에 애니메이션 및 비디오 작업을 게시하는 것을 방지합니다. 기존 명시적 출력은 `--overwrite` 를 필요로 합니다; 생성된 기본 이름은 새 런 접미사를 받습니다.\n"
     },
     {
-      "id": "b000086",
+      "id": "b000088",
       "kind": "blank",
       "start_line": 128,
       "end_line": 128,
       "raw": "\n"
     },
     {
-      "id": "b000087",
+      "id": "b000089",
       "kind": "paragraph",
       "start_line": 129,
       "end_line": 129,
-      "raw": "로딩, 샘플링, 보간, 인코딩 또는 게시가 실패하면 기존 번들이 그대로 유지됩니다. 또한 일반적인 독점 잠금 또한 동시적으로 같은 목적지에 애니메이션 및 비디오 작업을 게시하는 것을 방지합니다. 기존 명시적 출력은 `--overwrite` 를 필요로 합니다; 생성된 기본 이름은 새 런 접미사를 받습니다.\n"
+      "raw": "`VideoOptionsTests.py` 은 계획 및 라우팅을 담당하며, `VideoRuntimeTests.py` 는 텐서/미디어/게시 계약서를 담당합니다. `VideoInterpolationTests.py` 은 타이밍, 운동 삽입, 소스 해시, 그리드 밖 앵커, 컷 경계 및 실패를 확인합니다. `VideoDiffusersSmoke.py` 는 텍스트, 엔드포인트-키프레임 및 체인샷 요청에 대해 LTX 파이프라인을 실제로 재귀적으로 실행하며, 두 단계가 기본적으로 활성화되어 CPU 또는 MPS 에서 실행됩니다; `--fps 8` 는 저-FPS 예외를 확인합니다. 작은 무작위 픽스처 는 실행을 증명하며, 훈련된 모델의 시각적 품질을 증명하지 않습니다. 네이티브 C++ SDK 의 기존 매니페스트/계산 경계는 변경되지 않으며, 이 기능은 설치된 Python 생성 진입점을 통해 실행됩니다.\n"
     },
     {
-      "id": "b000088",
+      "id": "b000090",
       "kind": "blank",
       "start_line": 130,
       "end_line": 130,
       "raw": "\n"
     },
     {
-      "id": "b000089",
-      "kind": "paragraph",
-      "start_line": 131,
-      "end_line": 131,
-      "raw": "`VideoOptionsTests.py` 은 계획 및 라우팅을 담당하며, `VideoRuntimeTests.py` 는 텐서/미디어/게시 계약서를 담당합니다. `VideoInterpolationTests.py` 은 타이밍, 운동 삽입, 소스 해시, 그리드 밖 앵커, 컷 경계 및 실패를 확인합니다. `VideoDiffusersSmoke.py` 는 텍스트, 엔드포인트-키프레임 및 체인샷 요청에 대해 LTX 파이프라인을 실제로 재귀적으로 실행하며, 두 단계가 기본적으로 활성화되어 CPU 또는 MPS 에서 실행됩니다; `--fps 8` 는 저-FPS 예외를 확인합니다. 작은 무작위 픽스처 는 실행을 증명하며, 훈련된 모델의 시각적 품질을 증명하지 않습니다. 네이티브 C++ SDK 의 기존 매니페스트/계산 경계는 변경되지 않으며, 이 기능은 설치된 Python 생성 진입점을 통해 실행됩니다.\n"
-    },
-    {
-      "id": "b000090",
-      "kind": "blank",
-      "start_line": 132,
-      "end_line": 132,
-      "raw": "\n"
-    },
-    {
       "id": "b000091",
       "kind": "heading",
-      "start_line": 133,
-      "end_line": 133,
+      "start_line": 131,
+      "end_line": 131,
       "raw": "## 데스크톱 앱의 작업 진행률\n",
       "level": 2,
       "title": "데스크톱 앱의 작업 진행률"
@@ -780,29 +792,29 @@
     {
       "id": "b000092",
       "kind": "blank",
-      "start_line": 134,
-      "end_line": 134,
+      "start_line": 132,
+      "end_line": 132,
       "raw": "\n"
     },
     {
       "id": "b000093",
       "kind": "paragraph",
-      "start_line": 135,
-      "end_line": 135,
+      "start_line": 133,
+      "end_line": 133,
       "raw": "`IILD_WORKER_PROGRESS=1`인 설치된 워커는 `IILD_VIDEO_PROGRESS` 뒤에 `iild-video-progress-v1` JSON을 출력한다. `stage`는 loading, encoding, denoising, decoding, interpolating, encoding-video, complete이며 `step`/`total`은 실제 단계 경계와 유한 잠재 텐서 검증을 통과한 샘플링 진행을 나타낸다. 단순 heartbeat를 진행으로 취급하지 않는다. Dreamscapes는 이 이벤트를 작업 화면과 정체 감시 타이머에 사용한다. 모델은 실행 전에 로컬 LTX 패키지로 준비되어 있어야 한다.\n"
     },
     {
       "id": "b000094",
       "kind": "blank",
-      "start_line": 136,
-      "end_line": 136,
+      "start_line": 134,
+      "end_line": 134,
       "raw": "\n"
     },
     {
       "id": "b000095",
       "kind": "paragraph",
-      "start_line": 137,
-      "end_line": 137,
+      "start_line": 135,
+      "end_line": 135,
       "raw": "60/120 FPS 회귀 검사는 자동 간격 증가, 짧은 샷과 밀집된 이미지 조건의 원본 FPS 상한, 설정 재실행, 키프레임 해시 보존 및 실제 FFmpeg 보간/MP4 인코딩의 최종 프레임 수와 재생 시간을 확인한다. `VideoRuntimeTests.py`는 로컬 모델에 전달하는 `frame_rate`를 검사하고, `RemoteGenerationTests.py`는 로컬 테스트 HTTP endpoint의 요청과 최종 MP4에 같은 정책이 적용되는 것을 확인한다. 이 정책은 현재 지원하는 LTX 계열에 적용하며 다른 모델의 FPS 능력을 추측하여 추가하지 않는다.\n"
     }
   ],
@@ -861,7 +873,7 @@
       "level": 2,
       "title": "출력 및 검증",
       "anchor": "출력-및-검증",
-      "start_line": 123
+      "start_line": 121
     },
     {
       "block_id": "b000091",
@@ -869,7 +881,7 @@
       "level": 2,
       "title": "데스크톱 앱의 작업 진행률",
       "anchor": "데스크톱-앱의-작업-진행률",
-      "start_line": 133
+      "start_line": 131
     }
   ],
   "indexes": {
@@ -897,21 +909,21 @@
       },
       {
         "block_id": "b000073",
-        "line": 107,
-        "text": "| `device` |GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm|",
+        "line": 105,
+        "text": "- : `device`; 설정 기본값 및 계약: GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm",
         "basis": "lexical_match",
-        "context": "table"
+        "context": "list"
       },
       {
         "block_id": "b000093",
-        "line": 135,
+        "line": 133,
         "text": "`IILD_WORKER_PROGRESS=1`인 설치된 워커는 `IILD_VIDEO_PROGRESS` 뒤에 `iild-video-progress-v1` JSON을 출력한다. `stage`는 loading, encoding, denoising, decoding, interpolating, encoding-video, complete이며 `step`/`total`은 실제 단계 경계와 유한 잠재 텐서 검증을 통과한 샘플링 진행을 나타낸다. 단순 heartbeat를 진행으로 취급하지 않는다. Dreamscapes는 이 이벤트를 작업 화면과 정체 감시 타이머에 사용한다. 모델은 실행 전에 로컬 LTX 패키지로 준비되어 있어야 한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000095",
-        "line": 137,
+        "line": 135,
         "text": "60/120 FPS 회귀 검사는 자동 간격 증가, 짧은 샷과 밀집된 이미지 조건의 원본 FPS 상한, 설정 재실행, 키프레임 해시 보존 및 실제 FFmpeg 보간/MP4 인코딩의 최종 프레임 수와 재생 시간을 확인한다. `VideoRuntimeTests.py`는 로컬 모델에 전달하는 `frame_rate`를 검사하고, `RemoteGenerationTests.py`는 로컬 테스트 HTTP endpoint의 요청과 최종 MP4에 같은 정책이 적용되는 것을 확인한다. 이 정책은 현재 지원하는 LTX 계열에 적용하며 다른 모델의 FPS 능력을 추측하여 추가하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -997,81 +1009,7 @@
         "line": 45
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000073",
-        "columns": [
-          "",
-          "설정 기본값 및 계약"
-        ],
-        "rows": [
-          [
-            "`width`, `height`",
-            "704 × 480 ; 32의 배수, 32에서 4096까지"
-          ],
-          [
-            "`duration` / `frames`",
-            "5 초 또는 명시적인 프레임 수; 상호 배타적"
-          ],
-          [
-            "`fps`",
-            "24; 보간 후 최종 출력 속도"
-          ],
-          [
-            "`interpolation_factor`",
-            "2, 정수 2 – 8 ; 원본 프레임 최소 간격. 높은 FPS에서는 SDK가 자동 증가"
-          ],
-          [
-            "`steps`, `guidance_scale`",
-            "30, 3"
-          ],
-          [
-            "`seed`",
-            "비디오당 무작위 32-비트 기본 시드; 이후 샷은 별도 지정이 없는 한 이를 증가시킵니다."
-          ],
-          [
-            "`max_sequence_length`",
-            "256 ; T5 프롬프트 제한, 최대 512까지 구성 가능"
-          ],
-          [
-            "`device`",
-            "GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm"
-          ],
-          [
-            "`dtype`",
-            "자동 사용은 CPU에 float32를 사용하고, 가속기에서는 bfloat16를 사용합니다."
-          ],
-          [
-            "`offload`",
-            "자동 사용 모델 RAM는 GPU에서 하역하고, CPU에서는 제외합니다."
-          ],
-          [
-            "`cpu_text_encoding`",
-            "False; CPU에 모든 캡션을 인코딩하고 샘플링 전에 T5를 해제하도록 선택하십시오."
-          ],
-          [
-            "`vae_tiling`",
-            "참"
-          ],
-          [
-            "`decode_timestep`, `decode_noise_scale`",
-            "0.05, 0.025"
-          ],
-          [
-            "`image_cond_noise_scale`",
-            "0"
-          ],
-          [
-            "`video_crf`, `video_preset`",
-            "18, 중간"
-          ],
-          [
-            "`encoding_timeout`",
-            "300 초"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",

@@ -31,16 +31,14 @@ reference/diffusers/.venv/bin/python reference/generate.py \
 
 프롬프트 전용 변경을 위해 양쪽 끝에서 동일한 시드를 사용하거나 `--end-seed` 를 생략하세요. 시드 전용 변경을 위해 양쪽 끝에서 동일한 프롬프트를 사용하거나 `--end-prompt` 를 생략하세요. 양쪽 끝 값을 의도적으로 생략하면 결정론적 스케줄러를 가진 일정한 시퀀스가 생성됩니다. `--max-frames` 는 양쪽 끝점을 포함하며 2 와 1,000,000사이여야 합니다. 지속 시간은 `max_frames / fps` 입니다; 마지막 프레임은 `(max_frames - 1) / fps` 에서 시작합니다.
 
-|옵션|기본값|의미|
-|---|---|---|
-| `end_prompt`, `end_negative_prompt` |시작 텍스트|최종 양수 및 음수 텍스트|
-| `end_prompt_2`, `end_negative_prompt_2` |최종 기본 텍스트 또는 명시적으로 제공된 시작 보조 텍스트|최종 SDXL/FLUX 보조 인코더 텍스트|
-| `end_seed` | `seed` |최종 초기 노이즈 시드는 `[-2^63, 2^64-1]` 에 있습니다.|
-| `max_frames` / `frames`, `fps` | 120, 12 |MP4: 양수 FPS 최대 12; GIF: `100/65535` ~ 100|
-| `duration` |없음|프레임 수로 반올림된 초; 프레임 수와 배타적입니다.|
-| `video_crf`, `video_preset` | 18, `medium` |H.264 품질 및 인코딩 속도|
-| `ffmpeg`, `ffprobe` |실행 파일 이름|미디어 도구 경로 재정의|
-| `encoding_timeout` | 300 |인코딩/디코드 확인 시간 초과(초)|
+- 옵션: `end_prompt`, `end_negative_prompt`; 기본값: 시작 텍스트; 의미: 최종 양수 및 음수 텍스트
+- 옵션: `end_prompt_2`, `end_negative_prompt_2`; 기본값: 최종 기본 텍스트 또는 명시적으로 제공된 시작 보조 텍스트; 의미: 최종 SDXL/FLUX 보조 인코더 텍스트
+- 옵션: `end_seed`; 기본값: `seed`; 의미: 최종 초기 노이즈 시드는 `[-2^63, 2^64-1]` 에 있습니다.
+- 옵션: `max_frames` / `frames`, `fps`; 기본값: 120, 12; 의미: MP4: 양수 FPS 최대 12; GIF: `100/65535` ~ 100
+- 옵션: `duration`; 기본값: 없음; 의미: 프레임 수로 반올림된 초; 프레임 수와 배타적입니다.
+- 옵션: `video_crf`, `video_preset`; 기본값: 18, `medium`; 의미: H.264 품질 및 인코딩 속도
+- 옵션: `ffmpeg`, `ffprobe`; 기본값: 실행 파일 이름; 의미: 미디어 도구 경로 재정의
+- 옵션: `encoding_timeout`; 기본값: 300; 의미: 인코딩/디코드 확인 시간 초과(초)
 
 명시적인 빈 기본 부정 프롬프트는 빈 상태를 유지합니다. 빈 2 차 문자열은 기존 Diffusers 대체 경로 를 기본 텍스트로 유지합니다. JSON 와 Python 값은 CLI 인수의 동일한 엄격한 스키마를 사용하며, CLI 는 JSON 를 덮어씁니다. `--print-config` 는 Torch 또는 미디어 패키지를 가져오지 않고 가중치를 로드하거나 FFmpeg 를 실행하지 않고 모든 해결된 끝점 값을 검증하고 내보냅니다.
 

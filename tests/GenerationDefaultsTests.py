@@ -22,6 +22,8 @@ class GenerationDefaultsTests(unittest.TestCase):
     def request(self, preset="sdxl-base", **values):
         model = ROOT / "tests/fixtures" / {"sdxl-base": "sdxl-base-manifest", "sd15": "sd-v1-manifest",
                                          "flux1-schnell": "flux1-schnell-manifest"}[preset]
+        # These cases exercise an explicitly selected, caller-owned catalog.
+        values.setdefault("generation_resources", str(ROOT / "resources"))
         return generate.resolve_request({"preset": preset, "model": str(model), **values})[1]
 
     def test_sdxl_keeps_all_seven_embeddings_without_automatic_lora(self):
@@ -76,7 +78,7 @@ class GenerationDefaultsTests(unittest.TestCase):
                 self.request(generation_resources=directory)
 
     def test_all_manifest_identities_match_actual_files(self):
-        root, manifest = read_defaults()
+        root, manifest = read_defaults(ROOT / "resources")
         for item in [*fallback_loras(manifest), *manifest["negative_embeddings"]]:
             file = checked_resource(root, item)
             self.assertEqual(file.sha256, item["sha256"])
@@ -123,6 +125,25 @@ class GenerationDefaultsTests(unittest.TestCase):
             (root / entry["file"]).write_bytes(b"x" * len(payload))
             with self.assertRaisesRegex(ValueError, "resource identity changed"):
                 audit.prepare(root, check=False)
+
+    def test_optional_llm_is_checked_only_when_present_and_never_rewritten(self):
+        spec = importlib.util.spec_from_file_location("prepare_generation_defaults", ROOT / "scripts/prepare_generation_defaults.py")
+        audit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(audit)
+        with resource_fixture.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            payload = b"optional Anima encoder"
+            entry = {"file": "anima.safetensors", "size": len(payload),
+                     "sha256": hashlib.sha256(payload).hexdigest(), "optional": True}
+            catalog = root / "generation-defaults.json"
+            catalog.write_text(json.dumps({"version": 1, "negative_embeddings": [], "fallback_llms": [entry]}))
+            audit.prepare(root, check=True)
+            (root / entry["file"]).write_bytes(payload)
+            audit.prepare(root, check=True)
+            (root / entry["file"]).write_bytes(b"x" * len(payload))
+            with self.assertRaisesRegex(ValueError, "resource identity changed"):
+                audit.prepare(root, check=False)
+            self.assertEqual(json.loads(catalog.read_text())["fallback_llms"][0]["sha256"], entry["sha256"])
 
 
 if __name__ == "__main__":

@@ -10,8 +10,8 @@
   },
   "source": {
     "path": "docs/downloaded-models.md",
-    "sha256": "5777825de53acb1d99feebdce29f77e91ba29e459e3322d832071187cdcf2fe2",
-    "bytes": 10408,
+    "sha256": "6df7c8cea4b33f6fb6cd4ffb4dac1d9d01b84827abd5df0d58947ce1075462be",
+    "bytes": 11240,
     "line_count": 101,
     "encoding": "utf-8",
     "language": "ko"
@@ -67,10 +67,24 @@
       "raw": "\n"
     },
     {
+      "id": "b000060",
+      "kind": "paragraph",
+      "start_line": 7,
+      "end_line": 7,
+      "raw": "Safetensors의 FP8 FNUZ와 C64는 저장 크기와 범위를 검사하며 가중치를 변환하지 않는다. 이는 모델을 실제 실행할 엔진이 해당 자료형을 지원한다는 뜻은 아니다. 내장 이미지 패키지는 원본 체크포인트 및 사용 가능한 가중치 경로를 `embedded_package`에 보고한다. 구성 요소별 원래 텐서 이름으로 아키텍처를 식별하므로 별도 LoRA나 ControlNet이 체크포인트와 혼합되어 판정되지 않는다. 분할 그룹은 인덱스로만 구성되며, 페이로드와 선택한 인덱스의 체크섬은 복원 시 검사한다.\n"
+    },
+    {
+      "id": "b000061",
+      "kind": "blank",
+      "start_line": 8,
+      "end_line": 8,
+      "raw": "\n"
+    },
+    {
       "id": "b000007",
       "kind": "fenced_code",
-      "start_line": 7,
-      "end_line": 15,
+      "start_line": 9,
+      "end_line": 17,
       "raw": "```python\nfrom downloaded_model import inspect_downloaded_model\n\nidentity = inspect_downloaded_model(\"/models/download.safetensors\")\n# 별도로 저장한 Civitai 모델 버전 응답도 받는다:\nidentity = inspect_downloaded_model(\n    \"/models/download.safetensors\", info_path=\"/models/model-version.json\"\n)\n```\n",
       "language": "python",
       "code": "from downloaded_model import inspect_downloaded_model\n\nidentity = inspect_downloaded_model(\"/models/download.safetensors\")\n# 별도로 저장한 Civitai 모델 버전 응답도 받는다:\nidentity = inspect_downloaded_model(\n    \"/models/download.safetensors\", info_path=\"/models/model-version.json\"\n)\n",
@@ -79,79 +93,86 @@
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 16,
-      "end_line": 16,
-      "raw": "\n"
-    },
-    {
-      "id": "b000009",
-      "kind": "paragraph",
-      "start_line": 17,
-      "end_line": 17,
-      "raw": "결과는 JSON 호환 사전입니다.\n"
-    },
-    {
-      "id": "b000010",
-      "kind": "blank",
       "start_line": 18,
       "end_line": 18,
       "raw": "\n"
     },
     {
-      "id": "b000011",
-      "kind": "table",
+      "id": "b000009",
+      "kind": "paragraph",
       "start_line": 19,
+      "end_line": 19,
+      "raw": "결과는 JSON 호환 사전입니다.\n"
+    },
+    {
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 20,
+      "end_line": 20,
+      "raw": "\n"
+    },
+    {
+      "id": "b000011",
+      "start_line": 21,
       "end_line": 31,
-      "raw": "|필드|의미|\n| --- | --- |\n| `format` |`safetensors`, `gguf` 또는 `pytorch` 컨테이너|\n| `base_model` |메타데이터의 정확한 카탈로그 검증 Civita 카테고리 또는 null|\n| `architecture` |Tensor 파생 아키텍처 또는 명시적으로 선언된 카테고리 패밀리|\n| `preset`, `pipeline_class` |호환되는 초기 생성 경로 또는 경로가 설정되지 않은 경우 null|\n| `role` |`checkpoint`, `lora`, `vae`, `embedding`, `controlnet`, 다른 선언된 구성요소 유형, 또는 `unknown`|\n| `weights_role` |`denoiser` 생성 모델에 내장된 VAE 또는 텍스트 인코더 가중치에 대한 증거가 부족한 경우 그렇지 않으면 구성 요소 역할|\n| `available_components`, `missing_components` |이 컨테이너에서 디노이저, VAE 및 텍스트 인코더 가중치가 발생한다는 증거입니다. 이는 완전한 구성 요소 무결성 검사가 아닙니다.|\n| `prediction_type` |선언 시 명시적 엡실론, v-예측, 샘플 또는 흐름 매개변수화|\n| `task` |필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다.|\n| `confidence` |`exact` 는 제공된 SHA256 가 일치함을 의미하며, `metadata` 는 해시 없이 카테고리가 선언됨을 의미하고, `architecture` 는 구조가 인식됨을 의미하며, `unknown` 는 라우트가 설정되지 않음을 의미합니다.|\n| `evidence`, `role_guidance` |구성 요소에 대한 검사 기준 및 적절한 첨부 인수|\n",
-      "columns": [
-        "필드",
-        "의미"
-      ],
-      "rows": [
-        [
-          "`format`",
-          "`safetensors`, `gguf` 또는 `pytorch` 컨테이너"
-        ],
-        [
-          "`base_model`",
-          "메타데이터의 정확한 카탈로그 검증 Civita 카테고리 또는 null"
-        ],
-        [
-          "`architecture`",
-          "Tensor 파생 아키텍처 또는 명시적으로 선언된 카테고리 패밀리"
-        ],
-        [
-          "`preset`, `pipeline_class`",
-          "호환되는 초기 생성 경로 또는 경로가 설정되지 않은 경우 null"
-        ],
-        [
-          "`role`",
-          "`checkpoint`, `lora`, `vae`, `embedding`, `controlnet`, 다른 선언된 구성요소 유형, 또는 `unknown`"
-        ],
-        [
-          "`weights_role`",
-          "`denoiser` 생성 모델에 내장된 VAE 또는 텍스트 인코더 가중치에 대한 증거가 부족한 경우 그렇지 않으면 구성 요소 역할"
-        ],
-        [
-          "`available_components`, `missing_components`",
-          "이 컨테이너에서 디노이저, VAE 및 텍스트 인코더 가중치가 발생한다는 증거입니다. 이는 완전한 구성 요소 무결성 검사가 아닙니다."
-        ],
-        [
-          "`prediction_type`",
-          "선언 시 명시적 엡실론, v-예측, 샘플 또는 흐름 매개변수화"
-        ],
-        [
-          "`task`",
-          "필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다."
-        ],
-        [
-          "`confidence`",
-          "`exact` 는 제공된 SHA256 가 일치함을 의미하며, `metadata` 는 해시 없이 카테고리가 선언됨을 의미하고, `architecture` 는 구조가 인식됨을 의미하며, `unknown` 는 라우트가 설정되지 않음을 의미합니다."
-        ],
-        [
-          "`evidence`, `role_guidance`",
-          "구성 요소에 대한 검사 기준 및 적절한 첨부 인수"
-        ]
+      "raw": "- 필드: `format`; 의미: `safetensors`, `gguf` 또는 `pytorch` 컨테이너\n- 필드: `base_model`; 의미: 메타데이터의 정확한 카탈로그 검증 Civita 카테고리 또는 null\n- 필드: `architecture`; 의미: Tensor 파생 아키텍처 또는 명시적으로 선언된 카테고리 패밀리\n- 필드: `preset`, `pipeline_class`; 의미: 호환되는 초기 생성 경로 또는 경로가 설정되지 않은 경우 null\n- 필드: `role`; 의미: `checkpoint`, `lora`, `vae`, `embedding`, `controlnet`, 다른 선언된 구성요소 유형, 또는 `unknown`\n- 필드: `weights_role`; 의미: `denoiser` 생성 모델에 내장된 VAE 또는 텍스트 인코더 가중치에 대한 증거가 부족한 경우 그렇지 않으면 구성 요소 역할\n- 필드: `available_components`, `missing_components`; 의미: 이 컨테이너에서 디노이저, VAE 및 텍스트 인코더 가중치가 발생한다는 증거입니다. 이는 완전한 구성 요소 무결성 검사가 아닙니다.\n- 필드: `prediction_type`; 의미: 선언 시 명시적 엡실론, v-예측, 샘플 또는 흐름 매개변수화\n- 필드: `task`; 의미: 필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다.\n- 필드: `confidence`; 의미: `exact` 는 제공된 SHA256 가 일치함을 의미하며, `metadata` 는 해시 없이 카테고리가 선언됨을 의미하고, `architecture` 는 구조가 인식됨을 의미하며, `unknown` 는 라우트가 설정되지 않음을 의미합니다.\n- 필드: `evidence`, `role_guidance`; 의미: 구성 요소에 대한 검사 기준 및 적절한 첨부 인수\n",
+      "kind": "list",
+      "items": [
+        {
+          "marker": "-",
+          "text": "필드: `format`; 의미: `safetensors`, `gguf` 또는 `pytorch` 컨테이너",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "필드: `base_model`; 의미: 메타데이터의 정확한 카탈로그 검증 Civita 카테고리 또는 null",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "필드: `architecture`; 의미: Tensor 파생 아키텍처 또는 명시적으로 선언된 카테고리 패밀리",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "필드: `preset`, `pipeline_class`; 의미: 호환되는 초기 생성 경로 또는 경로가 설정되지 않은 경우 null",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "필드: `role`; 의미: `checkpoint`, `lora`, `vae`, `embedding`, `controlnet`, 다른 선언된 구성요소 유형, 또는 `unknown`",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "필드: `weights_role`; 의미: `denoiser` 생성 모델에 내장된 VAE 또는 텍스트 인코더 가중치에 대한 증거가 부족한 경우 그렇지 않으면 구성 요소 역할",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "필드: `available_components`, `missing_components`; 의미: 이 컨테이너에서 디노이저, VAE 및 텍스트 인코더 가중치가 발생한다는 증거입니다. 이는 완전한 구성 요소 무결성 검사가 아닙니다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "필드: `prediction_type`; 의미: 선언 시 명시적 엡실론, v-예측, 샘플 또는 흐름 매개변수화",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "필드: `task`; 의미: 필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "필드: `confidence`; 의미: `exact` 는 제공된 SHA256 가 일치함을 의미하며, `metadata` 는 해시 없이 카테고리가 선언됨을 의미하고, `architecture` 는 구조가 인식됨을 의미하며, `unknown` 는 라우트가 설정되지 않음을 의미합니다.",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "필드: `evidence`, `role_guidance`; 의미: 구성 요소에 대한 검사 기준 및 적절한 첨부 인수",
+          "checked": null
+        }
       ]
     },
     {
@@ -400,7 +421,7 @@
       "kind": "paragraph",
       "start_line": 81,
       "end_line": 81,
-      "raw": "`.ckpt`, `.pt`, `.pth` 및 `.bin` 검사에는 안정적인 PyTorch 2.10.0 또는 그 이상의 런타임 가 필요하며, `torch.load(weights_only=True, map_location=\"meta\")` 를 사용합니다. 지원되지 않는 객체는 오류를 발생시키며, 안전하지 않은 pickle 대체 경로 는 없습니다. PyTorch 가 누락되면 파일은 열리지 않으며 명시적으로 제공된 메타데이터만 경로를 설정할 수 있습니다. 생성 환경은 생성 전에 유지되는 PyTorch 로더와 모든 필요한 구성 요소를 제공해야 합니다.\n"
+      "raw": "PyTorch ZIP 및 레거시 pickle 컨테이너 검사에는 안정적인 PyTorch 2.10.0 이상의 런타임이 필요하며, 파일명에 따른 로더 오인을 방지하도록 열린 파일에서 `torch.load(weights_only=True, map_location=\"meta\")`를 사용합니다. 지원되지 않는 객체는 오류를 발생시키며, 안전하지 않은 pickle 대체 경로 는 없습니다. PyTorch 가 누락되면 파일은 열리지 않으며 명시적으로 제공된 메타데이터만 경로를 설정할 수 있습니다. 생성 환경은 생성 전에 유지되는 PyTorch 로더와 모든 필요한 구성 요소를 제공해야 합니다.\n"
     },
     {
       "id": "b000046",
@@ -570,11 +591,18 @@
   "indexes": {
     "directive_candidates": [
       {
+        "block_id": "b000060",
+        "line": 7,
+        "text": "Safetensors의 FP8 FNUZ와 C64는 저장 크기와 범위를 검사하며 가중치를 변환하지 않는다. 이는 모델을 실제 실행할 엔진이 해당 자료형을 지원한다는 뜻은 아니다. 내장 이미지 패키지는 원본 체크포인트 및 사용 가능한 가중치 경로를 `embedded_package`에 보고한다. 구성 요소별 원래 텐서 이름으로 아키텍처를 식별하므로 별도 LoRA나 ControlNet이 체크포인트와 혼합되어 판정되지 않는다. 분할 그룹은 인덱스로만 구성되며, 페이로드와 선택한 인덱스의 체크섬은 복원 시 검사한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000011",
         "line": 29,
-        "text": "| `task` |필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다.|",
+        "text": "- 필드: `task`; 의미: 필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다.",
         "basis": "lexical_match",
-        "context": "table"
+        "context": "list"
       },
       {
         "block_id": "b000013",
@@ -654,65 +682,11 @@
         "line": 101
       }
     ],
-    "tables": [
-      {
-        "block_id": "b000011",
-        "columns": [
-          "필드",
-          "의미"
-        ],
-        "rows": [
-          [
-            "`format`",
-            "`safetensors`, `gguf` 또는 `pytorch` 컨테이너"
-          ],
-          [
-            "`base_model`",
-            "메타데이터의 정확한 카탈로그 검증 Civita 카테고리 또는 null"
-          ],
-          [
-            "`architecture`",
-            "Tensor 파생 아키텍처 또는 명시적으로 선언된 카테고리 패밀리"
-          ],
-          [
-            "`preset`, `pipeline_class`",
-            "호환되는 초기 생성 경로 또는 경로가 설정되지 않은 경우 null"
-          ],
-          [
-            "`role`",
-            "`checkpoint`, `lora`, `vae`, `embedding`, `controlnet`, 다른 선언된 구성요소 유형, 또는 `unknown`"
-          ],
-          [
-            "`weights_role`",
-            "`denoiser` 생성 모델에 내장된 VAE 또는 텍스트 인코더 가중치에 대한 증거가 부족한 경우 그렇지 않으면 구성 요소 역할"
-          ],
-          [
-            "`available_components`, `missing_components`",
-            "이 컨테이너에서 디노이저, VAE 및 텍스트 인코더 가중치가 발생한다는 증거입니다. 이는 완전한 구성 요소 무결성 검사가 아닙니다."
-          ],
-          [
-            "`prediction_type`",
-            "선언 시 명시적 엡실론, v-예측, 샘플 또는 흐름 매개변수화"
-          ],
-          [
-            "`task`",
-            "필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다."
-          ],
-          [
-            "`confidence`",
-            "`exact` 는 제공된 SHA256 가 일치함을 의미하며, `metadata` 는 해시 없이 카테고리가 선언됨을 의미하고, `architecture` 는 구조가 인식됨을 의미하며, `unknown` 는 라우트가 설정되지 않음을 의미합니다."
-          ],
-          [
-            "`evidence`, `role_guidance`",
-            "구성 요소에 대한 검사 기준 및 적절한 첨부 인수"
-          ]
-        ]
-      }
-    ]
+    "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",
-    "version": "1.0.0",
+    "version": "1.0.0+manual-sync",
     "profile": "lossless-blocks-v1",
     "derived": true
   }

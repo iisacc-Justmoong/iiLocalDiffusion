@@ -5,7 +5,8 @@ import json
 import sys
 from pathlib import Path
 import unittest
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'reference/diffusers'))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'reference/diffusers'))
 import krea2_contract as k
 import krea2_controlnet as control
 import krea2_color_control as color_control
@@ -709,7 +710,8 @@ class Krea2RuntimeTests(unittest.TestCase):
             save_file(weights, str(adapter))
             Image.new('RGB', (64, 64), (160, 160, 160)).save(image_path)
             args = generate_any.resolve_arguments(generate_any.build_parser().parse_args([
-                '--model', str(model), '--controlnet', str(adapter), '--control-image', str(image_path),
+                '--model', str(model), '--generation-resources', str(ROOT / 'resources'),
+                '--controlnet', str(adapter), '--control-image', str(image_path),
                 '--seed', '7', '--prompt', 'red fox', '--width', '64', '--height', '64', '--steps', '2',
                 '--pipeline-inputs', json.dumps({'max_sequence_length': 8, 'output_type': 'latent'}),
                 '--tensor-outputs', json.dumps({'images': {'semantic': 'latents', 'layout': 'BSC',
@@ -752,7 +754,8 @@ class Krea2RuntimeTests(unittest.TestCase):
                                  ['--control-preprocess', 'depth', '--control-depth-model', str(depth_model)])
                 with contextlib.redirect_stdout(io.StringIO()):
                     status = generate_any.main([
-                        '--model', str(model), '--controlnet', str(adapter), '--control-image', str(image),
+                        '--model', str(model), '--generation-resources', str(ROOT / 'resources'),
+                        '--controlnet', str(adapter), '--control-image', str(image),
                         *preprocessing,
                         '--device', 'cpu', '--seed', '7', '--prompt', 'red fox', '--width', '64', '--height', '64',
                         '--steps', '2', '--pipeline-inputs', json.dumps({'max_sequence_length': 8, 'output_type': 'latent'}),

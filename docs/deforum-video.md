@@ -45,28 +45,26 @@ python3 reference/generate.py --backend deforum --model /absolute/path/image-dif
 
 ## 옵션 및 일정 의미
 
-|옵션|2D 모드의 기본값|의미|
-|---|---|---|
-| `max_frames` / `frames` | 120 |출력 프레임 수, 1 ~ 1,000,000|
-| `duration` |없음|프레임 수로 반올림된 초; 프레임 수와 배타적입니다.|
-| `fps` | 12 |MP4: 양수 및 최대 12; GIF: `100/65535` ~ 100|
-| `init_image` |없음|정적 로컬 이미지, EXIF 수정 및 요청된 크기로 크기 조정|
-| `animation_prompts` | `{"0": prompt}` |표준 0기반 프레임 번호로 키가 지정된 양수 텍스트|
-| `animation_negative_prompts` | `{"0": negative_prompt}` |부정적인 텍스트 키프레임|
-| `animation_prompts_2`, `animation_negative_prompts_2` |주 스케줄|SDXL / FLUX 의 2 차 인코더 스케줄; 명시적인 2 차 텍스트는 스케줄되지 않는 한 고정됩니다.|
-| `zoom` | `0:(1)` |프레임당 배율; 위의 1 확대, `(0,100]`|
-| `angle` | `0:(0)` |프레임당 시계 반대 방향 회전(도)|
-| `translation_x`, `translation_y` | `0:(0)` |프레임당 픽셀 변환; 긍정적인 움직임 이미지 내용을 오른쪽/아래로 이동|
-| `strength_schedule` | `0:(0.35)` |`[0,1]` 의 Diffusers 디노이징 강도; 더 높은 값은 이전 이미지의 더 많은 부분을 변경합니다.|
-| `cfg_scale_schedule` | `0:(guidance_scale)` |각 프레임의 가이드스케일; FLUX schnell 은 0를 필요로 합니다.|
-| `noise_schedule` | `0:(0)` |255에 대한 독립적인 가우시안 픽셀 노이즈 표준편차, `[0,1]` 단위.|
-| `contrast_schedule` | `0:(1)` |잡음 제거 전 음이 아닌 픽셀 승수|
-| `seed_behavior` | `fixed` |`fixed`, `iter`(`seed_stride` 사용) 또는 재현 가능한 해시 기반 `random`|
-| `border` | `replicate` |OpenCV `replicate`, `reflect` 또는 `wrap` 이미지 테두리|
-| `color_coherence` | `none` |`RGB`는 첫 번째 출력 프레임의 채널당 히스토그램과 일치합니다.|
-| `video_crf`, `video_preset` | 18, `medium` |FFmpeg libx264 품질 `[0,51]` 및 인코딩 속도 사전 설정|
-| `ffmpeg`, `ffprobe` |PATH 의 실행 가능 이름|경로로 어느 실행 가능 항목을든 덮어쓰세요.|
-| `encoding_timeout` |300 초|인코딩 및 디코딩 확인 시간 초과|
+- 옵션: `max_frames` / `frames`; 2D 모드의 기본값: 120; 의미: 출력 프레임 수, 1 ~ 1,000,000
+- 옵션: `duration`; 2D 모드의 기본값: 없음; 의미: 프레임 수로 반올림된 초; 프레임 수와 배타적입니다.
+- 옵션: `fps`; 2D 모드의 기본값: 12; 의미: MP4: 양수 및 최대 12; GIF: `100/65535` ~ 100
+- 옵션: `init_image`; 2D 모드의 기본값: 없음; 의미: 정적 로컬 이미지, EXIF 수정 및 요청된 크기로 크기 조정
+- 옵션: `animation_prompts`; 2D 모드의 기본값: `{"0": prompt}`; 의미: 표준 0기반 프레임 번호로 키가 지정된 양수 텍스트
+- 옵션: `animation_negative_prompts`; 2D 모드의 기본값: `{"0": negative_prompt}`; 의미: 부정적인 텍스트 키프레임
+- 옵션: `animation_prompts_2`, `animation_negative_prompts_2`; 2D 모드의 기본값: 주 스케줄; 의미: SDXL / FLUX 의 2 차 인코더 스케줄; 명시적인 2 차 텍스트는 스케줄되지 않는 한 고정됩니다.
+- 옵션: `zoom`; 2D 모드의 기본값: `0:(1)`; 의미: 프레임당 배율; 위의 1 확대, `(0,100]`
+- 옵션: `angle`; 2D 모드의 기본값: `0:(0)`; 의미: 프레임당 시계 반대 방향 회전(도)
+- 옵션: `translation_x`, `translation_y`; 2D 모드의 기본값: `0:(0)`; 의미: 프레임당 픽셀 변환; 긍정적인 움직임 이미지 내용을 오른쪽/아래로 이동
+- 옵션: `strength_schedule`; 2D 모드의 기본값: `0:(0.35)`; 의미: `[0,1]` 의 Diffusers 디노이징 강도; 더 높은 값은 이전 이미지의 더 많은 부분을 변경합니다.
+- 옵션: `cfg_scale_schedule`; 2D 모드의 기본값: `0:(guidance_scale)`; 의미: 각 프레임의 가이드스케일; FLUX schnell 은 0를 필요로 합니다.
+- 옵션: `noise_schedule`; 2D 모드의 기본값: `0:(0)`; 의미: 255에 대한 독립적인 가우시안 픽셀 노이즈 표준편차, `[0,1]` 단위.
+- 옵션: `contrast_schedule`; 2D 모드의 기본값: `0:(1)`; 의미: 잡음 제거 전 음이 아닌 픽셀 승수
+- 옵션: `seed_behavior`; 2D 모드의 기본값: `fixed`; 의미: `fixed`, `iter`(`seed_stride` 사용) 또는 재현 가능한 해시 기반 `random`
+- 옵션: `border`; 2D 모드의 기본값: `replicate`; 의미: OpenCV `replicate`, `reflect` 또는 `wrap` 이미지 테두리
+- 옵션: `color_coherence`; 2D 모드의 기본값: `none`; 의미: `RGB`는 첫 번째 출력 프레임의 채널당 히스토그램과 일치합니다.
+- 옵션: `video_crf`, `video_preset`; 2D 모드의 기본값: 18, `medium`; 의미: FFmpeg libx264 품질 `[0,51]` 및 인코딩 속도 사전 설정
+- 옵션: `ffmpeg`, `ffprobe`; 2D 모드의 기본값: PATH 의 실행 가능 이름; 의미: 경로로 어느 실행 가능 항목을든 덮어쓰세요.
+- 옵션: `encoding_timeout`; 2D 모드의 기본값: 300 초; 의미: 인코딩 및 디코딩 확인 시간 초과
 
 수치 스케줄은 상수 ( `"1.02"` ) 또는  `"0:(1), 48:(1.02)"` 를 허용합니다. 수치 앵커는 선형적으로 보간되며, 유지된 엔드포인트 값을 사용합니다. 현재 프레임에서 다음  키프레임 까지 평가되는 `t` 를 사용하는 값 표현식입니다. `max_f` 는  **번째 마지막 프레임 인덱스**,  `max_frames - 1` ;  `fps` ,  `pi` 와  `e` 도 사용할 수 있습니다. 표현식은  `+ - * / % **` , 단항 기호, 괄호 및  `sin` ,  `cos` ,  `tan` ,  `sqrt` ,  `exp` ,  `log` ,  `floor` ,  `ceil` ,  `abs` ,  `min` ,  `max` 를 지원합니다. 그들은  한계가 설정된 산술 해석기를 사용하며, 절대  Python   `eval` 를 사용하지 않습니다. 표현식은  1024 문자/128 문법 노드로 제한되며, 지수는  `[-32,32]` , 스케줄은  64   KiB 와 중간 값은 유한한  `+/-1e12` 로 제한됩니다. 중복, 소수점, 음수 또는 범위 밖의 프레임 키는 거부됩니다.
 

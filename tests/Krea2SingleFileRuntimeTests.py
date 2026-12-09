@@ -509,7 +509,10 @@ class Krea2SingleFileRuntimeTests(unittest.TestCase):
                 config_args = (['--model-config', str(package)] if preset_resources is None else
                                ['--model-config-preset', 'krea2-turbo', '--generation-resources', str(preset_resources)])
                 with contextlib.redirect_stdout(io.StringIO()):
-                    self.assertEqual(generate_any.main(['--model', str(model_file or path), *config_args,
+                    # A preset-specific catalog, when present, overrides this
+                    # explicit caller-owned fallback for the other cases.
+                    self.assertEqual(generate_any.main(['--model', str(model_file or path),
+                        '--generation-resources', str(ROOT / 'resources'), *config_args,
                         '--controlnet', str(control_file or adapter), '--control-image', str(image), *extra,
                         '--seed', '7', '--device', device,
                         '--width', '64', '--height', '64', '--steps', '2', '--pipeline-inputs', json.dumps(inputs),

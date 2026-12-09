@@ -12,6 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from HiresRuntimeTests import Image, Pipeline, RuntimeFixture
+from local_model_fixture import create_sdxl_fixture
 import hires
 import presets
 
@@ -22,6 +23,7 @@ class HiresRepeatRuntimeTests(unittest.TestCase):
         temporary = resource_fixture.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.model = temporary.name
+        create_sdxl_fixture(self.model)
 
     def fixture(self, preset=presets.SD15_PRESET, *, controlnet=False, failure=None, passes=3):
         values = {"model": self.model} if preset.requires_model_override else {}

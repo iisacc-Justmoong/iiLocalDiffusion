@@ -24,7 +24,7 @@ def resolve(args, index, folder):
         if matches:
             break
     if len(matches) != 1 or matches[0].get('class_name') != 'Qwen2Tokenizer':
-        raise ValueError('Install the verified MOSS Qwen3.5 tokenizer resources.')
+        raise ValueError('Provide MOSS Qwen3.5 tokenizer files in the model or select a resource catalog containing them.')
     files = matches[0].get('files')
     if (not isinstance(files, list) or len(files) != len(NAMES)
             or any(not isinstance(item, dict) or not isinstance(item.get('file'), str) for item in files)

@@ -16,6 +16,19 @@ Python의 `--no-hires-fix`는 명시적인 단일 단계 실행이다. `--hires-
 보존하므로 재실행 때 다시 절반으로 축소되지 않는다. 애니메이션·원격 생성·직접 지정한
 범용 파이프라인 및 원시 ComfyUI 워크플로는 각 경로의 명시적 크기 계약을 따른다.
 
+정지 이미지 설정에서 `hires_fix`가 없거나 `null`이면 활성 기본값을 사용한다.
+저장된 JSON 불리언 `false`와 명시적인 `--no-hires-fix`만 비활성화를 선택한다.
+문자열 `"false"`와 숫자 `0` 등 다른 형식은 불리언으로 변환하지 않고 오류로
+거부한다. 네이티브 Python 어댑터도 같은 규칙을 적용한다. C V2/V3 ABI에서는
+호출자가 `hires` 필드에 0 또는 1을 명시해야 하며 0은 C의 false 표현이다.
+구형 V1 네이티브 경로에는 비활성화 필드가 없으므로, 이 경로에 직접 false를
+전달한 요청은 무시하지 않고 거부한다. 일반 워커는 이런 요청을 V2로 전달한다.
+
+애니메이션에서는 정지 이미지의 Hires 보정이 적용 대상이 아니다. 별도 설정이
+없으면 활성 기본값을 false로 바꾸거나 저장하지 않으며, 재생 가능한 설정에는
+미지정 `null`로 표시한다. 명시적으로 `false`를 저장한 경우에는 이를 보존하고,
+애니메이션에서 명시적으로 Hires를 요청하거나 보정 옵션을 지정하면 오류를 반환한다.
+
 독립적인 Python 프리셋 생성기는 SD1/SDXL/FLUX 계열과 그들의 이름이 붙은 파생본을 지원하며, 각각 호환되는 ControlNet 이 있거나 없어도 됩니다. 모델/체크포인트 선택, VAE, LoRA, 학습된 텍스트 인버전 토큰, 배치 생성, 사전 계산된 임베딩, CPU 프롬프트 인코딩, 그리고 장치/오프로드 정책은 베이스 패스와 리파인먼트 패스를 가로지르며 구성됩니다.
 
 <a id="explicit-resize-overrides"></a>
@@ -61,21 +74,19 @@ reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /ab
 
 비활성화된 JSON 스타터의 경우 `hires_passes` 및 `hires_save_base`를 포함한 모든 종속 값에 대해 `"hires_fix": false` 및 `null`를 사용합니다. 명시적인 `"hires_save_base": false` 또는 `--no-hires-save-base`는 선택된 종속 설정이므로 여전히 Hires Fix가 필요합니다.
 
-|인수|활성화 시 기본값/동작|
-|---|---|
-| `--hires-fix` / `--no-hires-fix` |정지 이미지에 대해 활성화됨; 절반 크기의 기본값으로 이어진 후 명시적으로 요청된 목표값; 명시적인 비활성화는 단일 패스를 선택합니다.|
-| `--hires-passes` |1; 양의 정수 개수의 개선이 기본 이미지 이후에 전달됩니다. 비활성화된 경우 null|
-| `--hires-scale` |Null: 요청된 목표 정책; 1 보다 큰 명시적인 계수는 레거시 패스별 스케일 체인을 선택합니다.|
-| `--hires-width`, `--hires-height` |1 차 미세 조정 차원; 기본 가로 세로 비율에서 생략된 축을 추론한 후 1 차 패스의 축별 계수를 반복합니다.|
-| `--hires-upscaler` |`lanczos`; 선택 `nearest`, `bilinear`, `bicubic`, `lanczos`|
-| `--hires-denoising-strength` / `--hires-strength` |0.35 ; `0 < strength <= 1` 와 함께 유한한 값입니다.|
-| `--hires-steps` |`--steps` 상속; 기본 대상 모드는 하나의 활성 단계에 대해 생략된 일정을 발생시킵니다. 명시적으로 빈 일정이 실패함|
-| `--hires-seed` |`--seed` 를 상속; 각 미세 조정은 동일한 시드와 기존 `--seed-stride` 를 가진 이미지별 생성기를 새로 시작합니다.|
-| `--hires-guidance-scale` |`--guidance-scale` 상속; 선택한 모델의 기존 제한 사항이 계속 적용됩니다.|
-| `--hires-true-cfg-scale` |`--true-cfg-scale` 를 상속; 최소 1의 유한한 값이며, 1 보다 큰 값은 FLUX 에만 사용할 수 있습니다.|
-| `--hires-scheduler` |`auto` : 1 단계의 실제 스케줄러 클래스와 구성을 상속하고, 새로 생성된 런타임 상태를 사용합니다.|
-| `--hires-scheduler-config` |`{}`; 모든 구체화 스케줄러가 공유하는 검증된 생성자 재정의|
-| `--hires-save-base` / `--no-hires-save-base` |거짓; 추가로 1 단계 PNG 와 그 사이카를 저장합니다.|
+- 인수: `--hires-fix` / `--no-hires-fix`; 활성화 시 기본값/동작: 정지 이미지에 대해 활성화됨; 절반 크기의 기본값으로 이어진 후 명시적으로 요청된 목표값; 명시적인 비활성화는 단일 패스를 선택합니다.
+- 인수: `--hires-passes`; 활성화 시 기본값/동작: 1; 양의 정수 개수의 개선이 기본 이미지 이후에 전달됩니다. 비활성화된 경우 null
+- 인수: `--hires-scale`; 활성화 시 기본값/동작: Null: 요청된 목표 정책; 1 보다 큰 명시적인 계수는 레거시 패스별 스케일 체인을 선택합니다.
+- 인수: `--hires-width`, `--hires-height`; 활성화 시 기본값/동작: 1 차 미세 조정 차원; 기본 가로 세로 비율에서 생략된 축을 추론한 후 1 차 패스의 축별 계수를 반복합니다.
+- 인수: `--hires-upscaler`; 활성화 시 기본값/동작: `lanczos`; 선택 `nearest`, `bilinear`, `bicubic`, `lanczos`
+- 인수: `--hires-denoising-strength` / `--hires-strength`; 활성화 시 기본값/동작: 0.35 ; `0 < strength <= 1` 와 함께 유한한 값입니다.
+- 인수: `--hires-steps`; 활성화 시 기본값/동작: `--steps` 상속; 기본 대상 모드는 하나의 활성 단계에 대해 생략된 일정을 발생시킵니다. 명시적으로 빈 일정이 실패함
+- 인수: `--hires-seed`; 활성화 시 기본값/동작: `--seed` 를 상속; 각 미세 조정은 동일한 시드와 기존 `--seed-stride` 를 가진 이미지별 생성기를 새로 시작합니다.
+- 인수: `--hires-guidance-scale`; 활성화 시 기본값/동작: `--guidance-scale` 상속; 선택한 모델의 기존 제한 사항이 계속 적용됩니다.
+- 인수: `--hires-true-cfg-scale`; 활성화 시 기본값/동작: `--true-cfg-scale` 를 상속; 최소 1의 유한한 값이며, 1 보다 큰 값은 FLUX 에만 사용할 수 있습니다.
+- 인수: `--hires-scheduler`; 활성화 시 기본값/동작: `auto` : 1 단계의 실제 스케줄러 클래스와 구성을 상속하고, 새로 생성된 런타임 상태를 사용합니다.
+- 인수: `--hires-scheduler-config`; 활성화 시 기본값/동작: `{}`; 모든 구체화 스케줄러가 공유하는 검증된 생성자 재정의
+- 인수: `--hires-save-base` / `--no-hires-save-base`; 활성화 시 기본값/동작: 거짓; 추가로 1 단계 PNG 와 그 사이카를 저장합니다.
 
 스케줄러 상속은 명시적 기본 재정의를 포함하여 실제로 실행된 클래스와 구성을 사용합니다. 미리 설정된 스케줄러 기본값과 원본 `--prediction-type`는 개선 시 다시 적용되지 않습니다. 명시적인 `--hires-scheduler-config`는 상속된 예측 구성을 재정의할 수 있습니다.
 

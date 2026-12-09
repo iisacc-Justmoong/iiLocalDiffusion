@@ -19,7 +19,7 @@ class LicenseTests(unittest.TestCase):
         text = " ".join((ROOT / "NOTICE").read_text(encoding="utf-8").split())
         self.assertIn("Copyright (c) 2026 iisacc", text)
         self.assertIn("Apache License, Version 2.0", text)
-        self.assertIn("GNU Affero General Public License (AGPL)", text)
+        self.assertNotIn("GNU Affero General Public License (AGPL)", text)
 
     def test_readme_and_korean_statement_use_apache_spdx(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

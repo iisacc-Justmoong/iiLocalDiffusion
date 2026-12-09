@@ -71,18 +71,16 @@ resolved_values = configuration_values(request)
 
 ## 모델별 기본값
 
-|값| SD 1.5 |SDXL 기본|FLUX.1-schnell|
-|---|---|---|---|
-| `--preset` |`sd15`(전역 기본값)| `sdxl-base` | `flux1-schnell` |
-| `--width`, `--height` | 512 × 512 | 1024 × 1024 | 1024 × 1024 |
-| `--steps` | 20 | 20 | 4 |
-| `--guidance-scale` | 7.5 | 5.0 |0.0 ; Schnell에는 개발 가이드 임베딩이 없습니다|
-|자동 GPU dtype|float16|float16|bfloat16|
-|자동 CPU/text dtype|float32|float32|bfloat16|
-| `--max-sequence-length` |해당 없음|해당 없음|256; 명시적 범위 1–512|
-|자동 중량 변형|fp16 GPU에서 사용 가능한 경우|GPU에서 사용 가능한 경우 fp16|없음|
-|자동 GPU 오프로드|상주 또는 CPU 인코딩을 사용한 모델 오프로드|동일|순차|
-|자동 GPU VAE 슬라이싱/타일링|꺼짐 / 꺼짐|꺼짐 / 켜짐|켜짐 / 켜짐|
+- 값: `--preset`; SD 1.5: `sd15`(전역 기본값); SDXL 기본: `sdxl-base`; FLUX.1-schnell: `flux1-schnell`
+- 값: `--width`, `--height`; SD 1.5: 512 × 512; SDXL 기본: 1024 × 1024; FLUX.1-schnell: 1024 × 1024
+- 값: `--steps`; SD 1.5: 20; SDXL 기본: 20; FLUX.1-schnell: 4
+- 값: `--guidance-scale`; SD 1.5: 7.5; SDXL 기본: 5.0; FLUX.1-schnell: 0.0 ; Schnell에는 개발 가이드 임베딩이 없습니다
+- 값: 자동 GPU dtype; SD 1.5: float16; SDXL 기본: float16; FLUX.1-schnell: bfloat16
+- 값: 자동 CPU/text dtype; SD 1.5: float32; SDXL 기본: float32; FLUX.1-schnell: bfloat16
+- 값: `--max-sequence-length`; SD 1.5: 해당 없음; SDXL 기본: 해당 없음; FLUX.1-schnell: 256; 명시적 범위 1–512
+- 값: 자동 중량 변형; SD 1.5: fp16 GPU에서 사용 가능한 경우; SDXL 기본: GPU에서 사용 가능한 경우 fp16; FLUX.1-schnell: 없음
+- 값: 자동 GPU 오프로드; SD 1.5: 상주 또는 CPU 인코딩을 사용한 모델 오프로드; SDXL 기본: 동일; FLUX.1-schnell: 순차
+- 값: 자동 GPU VAE 슬라이싱/타일링; SD 1.5: 꺼짐 / 꺼짐; SDXL 기본: 꺼짐 / 켜짐; FLUX.1-schnell: 켜짐 / 켜짐
 
 SDXL 는 Diffusers   VAE 타일링을 MPS / CUDA 에서 가능하게 합니다. 포함된 SDXL   VAE 는 한 번의 패스로 1024×1024 를 디코딩하며, 더 큰 공간 범위는 오버랩 타일을 포함하여 사용합니다. 이것은 요청된 출력 크기 조정 없이 디코더 활성화 메모리를 제한하고, 주석 처리된 모델을 오프로드하지 않습니다. 타일 블렌딩은 전체 디코딩과 비교하여 작은 픽셀 차이를 생성할 수 있습니다. `--no-vae-tiling` 는 명시적인 전체 디코딩 옵션을 유지하며, CPU 기본값은 변경되지 않습니다.
 
@@ -92,25 +90,23 @@ SDXL 는 Diffusers   VAE 타일링을 MPS / CUDA 에서 가능하게 합니다. 
 
 ## 프롬프트, 샘플링 및 배치 값
 
-|인수|기본/동작|
-|---|---|
-| `--prompt`, `--negative-prompt` |단순 큐브 프롬프트/빈 문자열|
-| `--prompt-2`, `--negative-prompt-2` |SDXL/FLUX는 각각의 기본 텍스트를 상속합니다. 명시적인 값이 전달됩니다.|
-| `--seed` |요청당 무작위; 명시적 값은 PyTorch의 범위를 지원합니다. [-2^63, 2^64−1]|
-| `--num-images` / `--num-images-per-prompt` |1; 이 프롬프트에 대한 긍정적 이미지, 모두 저장됨|
-| `--seed-stride` |1 ; 이미지 i 는 시드 + i × 스트라이드로 시드를 받으며, 0 는 의도적으로 반복합니다.|
-| `--generator-device` |`cpu` ; `execution` 는 CUDA /ROCm 을 필요로 합니다.|
-| `--guidance-rescale` |0 ; SD / SDXL 범위 [0,1]; 0 이 아닌 값은 ControlNet 와 함께 지원되지 않습니다.|
-| `--eta` |0 ; 0 이 아닌 값은 eta 매개변수를 가진 스케줄러, 예를 들어 DDIM 를 필요로 합니다.|
-| `--clip-skip` |없음; 로딩된 인코더 깊이에 대해 확인된 네이티브 CLIP 선택|
-| `--true-cfg-scale` |1 ; FLUX 값 > 1 는 명시적 2-패스 CFG 와 음수 프롬프트를 활성화합니다.|
-| `--scheduler` |`auto`; 그렇지 않으면 설치된 호환 가능한 Diffusers 스케줄러 클래스 이름|
-| `--scheduler-config` |`{}` ; 엄격한 JSON 생성자 오버라이드|
-| `--timesteps` |없음; 음수가 아닌 내림차순 SD/SDXL 정수 일정|
-| `--sigmas` |없음; 하향식 유한 노이즈 스케줄, 시간 단계와 상호 배타적입니다.|
-| `--denoising-end` |없음; SDXL 조기 정지 구간은 0와 1사이에 엄격히 포함됩니다.|
-| `--cross-attention-kwargs` |`{}`; SD/SDXL 휴대용 통화 시간 LoRA `scale`|
-| `--joint-attention-kwargs` |`{}`; FLUX 휴대용 통화 시간 LoRA `scale`|
+- 인수: `--prompt`, `--negative-prompt`; 기본/동작: 단순 큐브 프롬프트/빈 문자열
+- 인수: `--prompt-2`, `--negative-prompt-2`; 기본/동작: SDXL/FLUX는 각각의 기본 텍스트를 상속합니다. 명시적인 값이 전달됩니다.
+- 인수: `--seed`; 기본/동작: 요청당 무작위; 명시적 값은 PyTorch의 범위를 지원합니다. [-2^63, 2^64−1]
+- 인수: `--num-images` / `--num-images-per-prompt`; 기본/동작: 1; 이 프롬프트에 대한 긍정적 이미지, 모두 저장됨
+- 인수: `--seed-stride`; 기본/동작: 1 ; 이미지 i 는 시드 + i × 스트라이드로 시드를 받으며, 0 는 의도적으로 반복합니다.
+- 인수: `--generator-device`; 기본/동작: `cpu` ; `execution` 는 CUDA /ROCm 을 필요로 합니다.
+- 인수: `--guidance-rescale`; 기본/동작: 0 ; SD / SDXL 범위 [0,1]; 0 이 아닌 값은 ControlNet 와 함께 지원되지 않습니다.
+- 인수: `--eta`; 기본/동작: 0 ; 0 이 아닌 값은 eta 매개변수를 가진 스케줄러, 예를 들어 DDIM 를 필요로 합니다.
+- 인수: `--clip-skip`; 기본/동작: 없음; 로딩된 인코더 깊이에 대해 확인된 네이티브 CLIP 선택
+- 인수: `--true-cfg-scale`; 기본/동작: 1 ; FLUX 값 > 1 는 명시적 2-패스 CFG 와 음수 프롬프트를 활성화합니다.
+- 인수: `--scheduler`; 기본/동작: `auto`; 그렇지 않으면 설치된 호환 가능한 Diffusers 스케줄러 클래스 이름
+- 인수: `--scheduler-config`; 기본/동작: `{}` ; 엄격한 JSON 생성자 오버라이드
+- 인수: `--timesteps`; 기본/동작: 없음; 음수가 아닌 내림차순 SD/SDXL 정수 일정
+- 인수: `--sigmas`; 기본/동작: 없음; 하향식 유한 노이즈 스케줄, 시간 단계와 상호 배타적입니다.
+- 인수: `--denoising-end`; 기본/동작: 없음; SDXL 조기 정지 구간은 0와 1사이에 엄격히 포함됩니다.
+- 인수: `--cross-attention-kwargs`; 기본/동작: `{}`; SD/SDXL 휴대용 통화 시간 LoRA `scale`
+- 인수: `--joint-attention-kwargs`; 기본/동작: `{}`; FLUX 휴대용 통화 시간 LoRA `scale`
 
 스케줄러는 로드된 기본 계약이 통과된 후에만 교체됩니다. 교체는 해당 런타임 `compatibles` 클래스와 `from_config` 를 사용하며, 구성 키는 해당 생성자에 속해야 하며 임의의 Python 객체나 내부 메타데이터가 될 수 없습니다. 철자가 잘못된 키 또는 지원되지 않는 일정/ETA 는 아무런 알림 없이 무시되는 대신 거부됩니다. 예시:
 
@@ -138,29 +134,27 @@ SDXL 에 대한 다음 크기 값은 `HEIGHT WIDTH` 순서를 사용하며 `--or
 선택 가능한 `--controlnet` 와 `--control-image` 는 SD1/SDXL/FLUX 패밀리 프리셋에 호환되는 하나의 ControlNet 를 활성화합니다. 이미지는 해당 모델이 예상하는 조건을 이미 포함해야 하며 에지/깊이/포즈 감지기는 실행되지 않습니다. 선택될 경우 `--controlnet-scale` (별칭 `--controlnet-conditioning-scale`) 는 1.0로 기본값을 설정하며 `--control-guidance-start` / `--control-guidance-end` 는 0.0/1.0로, `--guess-mode` 는 false 로 기본값을 설정합니다. 이 옵션들은 `--controlnet` 를 필요로 하며 모두 누락되면 기능을 비활성화합니다. 영수가 아닌 `--guidance-rescale` 는 거부됩니다. SD / SDXL 는 추측 모드를 지원하며 FLUX 유니온 모델은 모델별 `--control-mode` 를 필요로 합니다. 가중치/구성 소스, 독립적인 변형 및 버전, 단일 파일, JSON 키, 그리고 출처는
 [ControlNet 계약](controlnet.md).
 
-|인수|기본/동작|
-|---|---|
-| `--device` |`auto`: 먼저 CUDA/ROCm과 호환되고 그 다음에는 Metal; 무음 없음 CPU 대체 경로|
-| `--device-index` |0 에서 설명되며 경계 검사된 CUDA /ROCm 인덱스, CPU / Metal 는 0를 필요로 합니다.|
-| `--dtype` |`auto` 또는 명시적인 부동소수점32/부동소수점16/bfloat16]|
-| `--weight-variant` |`auto`, `none` 또는 명시적인 파일명 변형; 변환 데이터형과 독립적|
-| `--low-cpu-mem-usage` |모델, VAE, LoRA 및 ControlNet 로더에 대해 참|
-| `--cpu-text-encoding` |거짓|
-| `--cpu-text-dtype` |`auto`; 명시적인 데이터형은 CPU 텍스트 인코딩이 필요함|
-| `--cpu-threads` |설치된 런타임 기본값을 유지; 명시적인 개수는 양수여야 함|
-| `--offload` |`auto`; 오버라이드는 없음/모델/순차적|
-| `--cuda-tf32` |자동으로 자격 있는 NVIDIA 정책; 명시적인 TF32 스위치는 AMD 에서 거부됨|
-| `--attention-slicing` |사전 설정/장치 정책; 호환되지 않는 FLUX 요청이 실패합니다.|
-| `--attention-slice-size` |`auto`; 또한 최대 또는 양의 정수를 허용함|
-| `--vae-slicing`, `--vae-tiling` |사전 설정/장치 정책, 명시적 활성화/비활성화|
-| `--watermark` |SDXL 거짓; 명시적인 참은 선택적 설치된 의존성이 필요함|
-| `--progress` |참; false는 생성 진행 상황을 숨깁니다.|
-| `--cache-dir`, `--xet-cache-dir` |resources/.state/reference-cache/huggingface 및 huggingface-xet|
-| `--local-files-only` |참; 비활성화가 거부되었습니다.|
-| `--output` |`resources/outputs/reference/` 하의 사전설정 파일명; 사용자 정의/vae/lora/embedding/controlnet/hires 접미사가 구성됨|
-| `--overwrite` |거짓|
-| `--png-compress-level` |6, 범위 0–9; 무손실|
-| `--png-optimize` |거짓; 무손실 스토리지 최적화|
+- 인수: `--device`; 기본/동작: `auto`: 먼저 CUDA/ROCm과 호환되고 그 다음에는 Metal; 무음 없음 CPU 대체 경로
+- 인수: `--device-index`; 기본/동작: 0 에서 설명되며 경계 검사된 CUDA /ROCm 인덱스, CPU / Metal 는 0를 필요로 합니다.
+- 인수: `--dtype`; 기본/동작: `auto` 또는 명시적인 부동소수점32/부동소수점16/bfloat16]
+- 인수: `--weight-variant`; 기본/동작: `auto`, `none` 또는 명시적인 파일명 변형; 변환 데이터형과 독립적
+- 인수: `--low-cpu-mem-usage`; 기본/동작: 모델, VAE, LoRA 및 ControlNet 로더에 대해 참
+- 인수: `--cpu-text-encoding`; 기본/동작: 거짓
+- 인수: `--cpu-text-dtype`; 기본/동작: `auto`; 명시적인 데이터형은 CPU 텍스트 인코딩이 필요함
+- 인수: `--cpu-threads`; 기본/동작: 설치된 런타임 기본값을 유지; 명시적인 개수는 양수여야 함
+- 인수: `--offload`; 기본/동작: `auto`; 오버라이드는 없음/모델/순차적
+- 인수: `--cuda-tf32`; 기본/동작: 자동으로 자격 있는 NVIDIA 정책; 명시적인 TF32 스위치는 AMD 에서 거부됨
+- 인수: `--attention-slicing`; 기본/동작: 사전 설정/장치 정책; 호환되지 않는 FLUX 요청이 실패합니다.
+- 인수: `--attention-slice-size`; 기본/동작: `auto`; 또한 최대 또는 양의 정수를 허용함
+- 인수: `--vae-slicing`, `--vae-tiling`; 기본/동작: 사전 설정/장치 정책, 명시적 활성화/비활성화
+- 인수: `--watermark`; 기본/동작: SDXL 거짓; 명시적인 참은 선택적 설치된 의존성이 필요함
+- 인수: `--progress`; 기본/동작: 참; false는 생성 진행 상황을 숨깁니다.
+- 인수: `--cache-dir`, `--xet-cache-dir`; 기본/동작: resources/.state/reference-cache/huggingface 및 huggingface-xet
+- 인수: `--local-files-only`; 기본/동작: 참; 비활성화가 거부되었습니다.
+- 인수: `--output`; 기본/동작: `resources/outputs/reference/` 하의 사전설정 파일명; 사용자 정의/vae/lora/embedding/controlnet/hires 접미사가 구성됨
+- 인수: `--overwrite`; 기본/동작: 거짓
+- 인수: `--png-compress-level`; 기본/동작: 6, 범위 0–9; 무손실
+- 인수: `--png-optimize`; 기본/동작: 거짓; 무손실 스토리지 최적화
 
 CPU 텍스트 인코딩은 LoRA 활성화 후 GPU /오프로드 배치 전에 유지됨 SD/SDXL 파이프라인 호출 동안 하나의 프롬프트의 임베딩을 확장; FLUX 는 CPU 임베딩을 먼저 확장하고 호출 시점의 곱셈 인자가 하나임 이것은 누락된 이미지나 우연한 제곱 배치 크기를 방지함 VAE 슬라이싱/타일링 메타데이터는 실행된 정책의 증거가 아닌 활성화된 정책을 기록합니다. 명시적인 메모리/데이터형 변경은 여전히 RAM / VRAM 를 소진할 수 있으며, 기본값은 큰 모델이 맞다는 보장이 아닙니다.
 
@@ -172,21 +166,19 @@ CPU 텍스트 인코딩은 LoRA 활성화 후 GPU /오프로드 배치 전에 �
 
 `--hires-fix` 은 기본 생성을 활성화한 후 반복적인 RGB 업스케일링 및 img2img 정제와 SD1/SDXL/FLUX 패밀리 프리셋을 포함하여 그 ControlNet 변형을 수행합니다. `--hires-passes N` 는 기본 이미지 이후 N 개의 추가 정제 단계를 선택하며, 그 활성화된 기본값 1 은 원래 2단계 동작을 보존합니다. 명시적인 리사이즈 오버라이드가 없으면 너비/높이는 최종 목표이며 기본은 각 축의 절반을 사용하여 모델 그리드로 반올림됩니다. 반복된 패스는 해당 목표를 유지하며, `--no-hires-fix` 는 단일 단계를 선택합니다. 비활성화되면 종속 값은 비활성/무효이며 명시적인 종속 설정은 Hires Fix 를 요구합니다.
 
-|인수|활성화 시 기본값/동작|
-|---|---|
-| `--hires-fix` |정지 이미지의 경우 True입니다. 절반 크기의 베이스에 이어 요청된 치수로 개선됩니다. 명시적 false는 단일 패스를 선택합니다.|
-| `--hires-passes` |1 활성화되면; 기본 생성 후 리파인먼트 개수인 양의 정수이며 비활성화되면 null 입니다.|
-| `--hires-scale` |기본값은 null 이며 1 보다 큰 명시적인 계수는 너비/높이를 기본 차원으로 하는 패스별 리사이즈 체인으로 전환합니다.|
-| `--hires-width`, `--hires-height` |1차 정제 대상; 기본 종횡비에서 누락된 축을 추론한 다음 첫 번째 패스의 축별 요인을 반복합니다. 패밀리 차원 배수 적용|
-| `--hires-upscaler` |`lanczos`; 가장 가까운/쌍선형/쌍입방/lanczos RGB 크기 조정|
-| `--hires-denoising-strength` / `--hires-strength` | 0.35; `0 < value <= 1` |
-| `--hires-steps` |`--steps` 를 상속하며 강도가 활성 부분을 선택하기 전까지 전체 일정 길이를 유지합니다; SD / SDXL 는 `int(steps * strength) >= 1` 를 필요로 하고, FLUX 는 자체 일정-꼬리 규칙을 사용합니다.|
-| `--hires-seed` |`--seed` 상속; 모든 개선에서 동일한 시드를 반복하는 새로운 이미지당 생성기 및 `--seed-stride`|
-| `--hires-guidance-scale` |기본 지침 상속, 패밀리 제한 유지|
-| `--hires-true-cfg-scale` |기본 true CFG 를 상속하며 중립 값 1 보다 큰 값은 FLUX 를 필요로 합니다.|
-| `--hires-scheduler` |`auto`, 첫 번째 단계의 실제 스케줄러 클래스/구성을 새로운 상태로 상속|
-| `--hires-scheduler-config` |`{}`; 모든 개선 시마다 새로운 스케줄러 상태로 재사용되는 검증된 생성자 재정의|
-| `--hires-save-base` |거짓이며 각 기본 PNG 와 그 JSON 사이카를 각각 저장합니다.|
+- 인수: `--hires-fix`; 활성화 시 기본값/동작: 정지 이미지의 경우 True입니다. 절반 크기의 베이스에 이어 요청된 치수로 개선됩니다. 명시적 false는 단일 패스를 선택합니다.
+- 인수: `--hires-passes`; 활성화 시 기본값/동작: 1 활성화되면; 기본 생성 후 리파인먼트 개수인 양의 정수이며 비활성화되면 null 입니다.
+- 인수: `--hires-scale`; 활성화 시 기본값/동작: 기본값은 null 이며 1 보다 큰 명시적인 계수는 너비/높이를 기본 차원으로 하는 패스별 리사이즈 체인으로 전환합니다.
+- 인수: `--hires-width`, `--hires-height`; 활성화 시 기본값/동작: 1차 정제 대상; 기본 종횡비에서 누락된 축을 추론한 다음 첫 번째 패스의 축별 요인을 반복합니다. 패밀리 차원 배수 적용
+- 인수: `--hires-upscaler`; 활성화 시 기본값/동작: `lanczos`; 가장 가까운/쌍선형/쌍입방/lanczos RGB 크기 조정
+- 인수: `--hires-denoising-strength` / `--hires-strength`; 활성화 시 기본값/동작: 0.35; `0 < value <= 1`
+- 인수: `--hires-steps`; 활성화 시 기본값/동작: `--steps` 를 상속하며 강도가 활성 부분을 선택하기 전까지 전체 일정 길이를 유지합니다; SD / SDXL 는 `int(steps * strength) >= 1` 를 필요로 하고, FLUX 는 자체 일정-꼬리 규칙을 사용합니다.
+- 인수: `--hires-seed`; 활성화 시 기본값/동작: `--seed` 상속; 모든 개선에서 동일한 시드를 반복하는 새로운 이미지당 생성기 및 `--seed-stride`
+- 인수: `--hires-guidance-scale`; 활성화 시 기본값/동작: 기본 지침 상속, 패밀리 제한 유지
+- 인수: `--hires-true-cfg-scale`; 활성화 시 기본값/동작: 기본 true CFG 를 상속하며 중립 값 1 보다 큰 값은 FLUX 를 필요로 합니다.
+- 인수: `--hires-scheduler`; 활성화 시 기본값/동작: `auto`, 첫 번째 단계의 실제 스케줄러 클래스/구성을 새로운 상태로 상속
+- 인수: `--hires-scheduler-config`; 활성화 시 기본값/동작: `{}`; 모든 개선 시마다 새로운 스케줄러 상태로 재사용되는 검증된 생성자 재정의
+- 인수: `--hires-save-base`; 활성화 시 기본값/동작: 거짓이며 각 기본 PNG 와 그 JSON 사이카를 각각 저장합니다.
 
 명시적인 리사이즈 오버라이드가 있으면 각 패스는 이전 출력 이미지를 가져와 두 축을 유지하거나 확대하며 적어도 한 축을 확대합니다. `--hires-passes 2 --hires-scale 2` 가 있으면 512 × 512 기본이 1024 × 1024가 되고, 2048 × 2048가 됩니다. 명시적인 너비/높이 이름은 첫 번째 리파인먼트 타겟을 지정하며, 축별 계수는 이후 패스에 대해 반복되어 설정 차원의 배수로 반올림됩니다. 모델, VAE , LoRA , ControlNet , 프롬프트 및 임베딩은 모든 단계를 거쳐 구성됩니다. 각 리파인먼트는 SDXL 크기 조건을 위해 자체 해상도를 사용하며 새 일정을 시작하며, 기본 `--latents` , `--timesteps` , `--sigmas` , `--denoising-end` , `--guidance-rescale` 는 단계를 하나에만 적용됩니다. 최종 이미지와 선택적 기본 이미지만 저장됩니다. `hires_fix.stages` 는 정렬된 입력/업스케일/정제/출력 기록을 포함하며, `requested_passes` 와 `completed_passes` 는 정제 횟수를 기록합니다. 기존 `upscale` 와 `refinement` 메타데이터 필드는 마지막 단계를 설명합니다.
 
@@ -218,11 +210,9 @@ python reference/diffusers/generate.py --embeddings /absolute/path/text.safetens
 
 `--text-embedding` 는 선택된 텍스트 인코더/토크나이저에 텍스트 인버전 벡터를 추가하고 정상 텍스트 프롬프트 인코딩을 유지합니다. SD 1.5 CLIP 에 모두 사용 가능하며, SDXL CLIP 인코더와 FLUX CLIP/T5 (그 중 ControlNet, CPU 텍스트 인코딩 및 Hires Fix 포함) 에 적용됩니다. 완전한 파일 레이아웃과 다중 벡터 계약은 [학습된 텍스트 임베딩](text-embeddings.md)에 있습니다.
 
-|인수|기본/동작|
-|---|---|
-| `--text-embedding FILE [FILE ...]` / `--textual-inversion` |없음; 하나 이상의 로컬 `.safetensors` / `.safetensor` 학습 토큰 파일|
-| `--text-embedding-token TOKEN [TOKEN ...]` |소스에서 추론합니다; 명시적 목록은 파일당 하나 이상의 비어있지하고 공백 없는 토큰을 포함합니다|
-| `--text-embedding-encoder auto\|text_encoder\|text_encoder_2 [...]` |파일당 `auto` 개; 지원된 키/차원 또는 일치하는 인코더를 명시적으로 선택하여 추론합니다|
+- 인수: `--text-embedding FILE [FILE ...]` / `--textual-inversion`; 기본/동작: 없음; 하나 이상의 로컬 `.safetensors` / `.safetensor` 학습 토큰 파일
+- 인수: `--text-embedding-token TOKEN [TOKEN ...]`; 기본/동작: 소스에서 추론합니다; 명시적 목록은 파일당 하나 이상의 비어있지하고 공백 없는 토큰을 포함합니다
+- 인수: `--text-embedding-encoder auto\|text_encoder\|text_encoder_2 [...]`; 기본/동작: 파일당 `auto` 개; 지원된 키/차원 또는 일치하는 인코더를 명시적으로 선택하여 추론합니다
 
 토큰과 인코더 제어는 파일이 필요하며, 제공된 목록은 파일 개수와 일치해야 합니다. 완료된 프롬프트 `--embeddings` 입력은 상호 배타적입니다. 로드된 벡터는 인코더 너비와 일치해야 하며, 유한한 부동소수점 값을 포함하고 토큰 충돌을 발생시키지 않아야 합니다. 토큰을 로드하는 것은 프롬프트에 삽입하지 않으며, 사용되지 않은 로드된 토큰은 유효합니다. 기본 출력 이름은 `-embedding` 를 추가하며, 메타데이터는 파일 해시, 토큰, 구성 요소, 토큰 ID 및 벡터 개수를 기록합니다.
 

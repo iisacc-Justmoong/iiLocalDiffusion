@@ -3,6 +3,10 @@
 See [Build and resource layout](docs/BuildLayout.md) for dependency sources,
 build outputs, and the scope of clean-layout checks.
 
+[Selection-based image generation](docs/image-filter-generation.md) provides
+typed C++ and Python filter requests, backend capability resolution, masked
+conditioning, native execution, and detached patch/full-image outputs.
+
 [Model inspection and user modality overrides](docs/ModelInspection.md) separate
 storage roles from image/video/audio/language outputs. LTX 2 single-file packages
 are recognized from bounded metadata and run through the [native video adapter](docs/NativeVideo.md),
@@ -29,16 +33,15 @@ source snapshot; build, test and installation evidence is recorded in the SDK
 patch-release report. Earlier versioned feature notes remain historical.
 
 
-Qwen Image RGB · SDXL · FLUX.1 · FLUX.2 model omits the VAE parameter and if the model also lacks a VAE, the native and Diffusers loaders automatically use the per-family [VAE](docs/generation-defaults.md#vae-자동-폴백). It includes original weights, settings, deployment licenses, and sources in the bundle. Built-in VAE and explicit selection take precedence, different latent space VAEs are not mixed, and RGBA Layered is excluded.
-
-Image generation uses [bundled negative embeddings](docs/generation-defaults.md).
-SDXL automatically loads all seven negative embeddings; no LoRA is selected automatically.
-Explicit LoRAs remain supported. Native and Python generators share the installed resource manifest.
+The installed and source-default generation catalogs contain no pretrained model
+weights, negative embeddings, LoRAs, text encoders, or VAE fallbacks. Callers
+supply a complete model or the required components explicitly. An independently
+managed catalog can still be selected explicitly; see [generation resources](docs/generation-defaults.md).
 
 LoRA loading also covers generic SD2/SD3/FLUX and other built-in Diffusers image
 pipelines with compatible adapter loaders, plus SD/SDXL/FLUX Deforum frames.
 Family-specific defaults, activation checks, and examples are described in
-[the LoRA contract](docs/lora.md). The supplied SDXL adapter still requires an
+[the LoRA contract](docs/lora.md). A selected SDXL adapter requires an
 SDXL base; other architectures use their own compatible adapters.
 
 App consumers can also use [in-process native image inference](docs/native-image-generation.md), including iOS builds with `IILD_ENABLE_NATIVE_DIFFUSION=ON`, and [pluggable image upscalers](docs/native-image-generation.md#업스케일러-호환성-계약) with Hires integration, tiled SRVGG/SwinIR CPU and optional Metal, DirectX 12, and Vulkan acceleration, resource limits and cancellation.
@@ -50,8 +53,8 @@ split checkpoint components, native APIs and unified output publication.
 The [iisacc Krea 2 ecosystem contract](docs/krea2.md) separates Raw/Turbo defaults,
 FP32/BF16 reference execution, compatible VAE/text conditioning, reproducible
 flow schedules, and the additive native V3 sampling API.
-The generic runner can also mount the SDK's existing Qwen3-VL text-encoder
-weights when a Krea 2 package has no encoder; it still needs the model's local tokenizer.
+Krea 2 packages require a caller-supplied compatible text encoder and tokenizer
+when those components are absent from the selected model.
 
 App consumers can use [resident inference sessions](docs/inference-worker.md)
 through `iild-generate --worker` to reuse Python initialization, unchanged model
@@ -107,7 +110,8 @@ setup, interpreter selection, and the source/runtime paths to retain.
 Requirements:
 
 - CMake 3.31 or newer
-- a C++20 compiler
+- a C++23 compiler
+- iiSDKCore 0.20 Contracts and iiFileProvider Native 0.8.2
 - pkg-config
 - json-c 0.18 or newer
 - for the default native runtime: Apple Silicon with the Xcode Metal compiler,
@@ -526,9 +530,6 @@ The copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this
 distribution is in [NOTICE](NOTICE). The Korean statement of the same policy
 is [docs/License.md](docs/License.md).
 
-iisacc products under Product are licensed under the GNU Affero General
-Public License (AGPL).
-
 Third-party and vendored code, libraries, tools, and model weights
 keep their original licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 for dependency notices. The SD 1.5 reference uses CreativeML OpenRAIL-M,
@@ -562,3 +563,10 @@ Model merging uses the reserved `.iild-merge-<tempfile token>` workspace beneath
 - Human documentation: [documentation index](docs/README.md).
 - Structured agent documentation: [agent index](docs/agent-index.json).
 <!-- workspace-docs:readme:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 02:09 KST · 모듈 라이선스와 제품 라이선스 범위 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T02:09:00+09:00 | 라이선스 고지와 문서 색인 동기화.

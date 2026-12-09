@@ -95,28 +95,26 @@ reference/diffusers/.venv/bin/python reference/generate.py --model /absolute/pat
 
 JSON 는 밑줄로 구분된 동일한 인수 이름을 사용합니다. 명시적인 CLI 값은 JSON 값을 덮어씁니다. `--config reference/diffusers/video.example.json` 는 `backend: "video"` 를 통해 비디오 백엔드를 선택합니다. `--print-config` 는 Torch 를 가져오거나 가중치를 다운로드하지 않고 구성을 해결하고 유효성을 검사합니다. 생략되거나 JSON -null 시드는 요청마다 무작위입니다. 해결된 구성과 샷 메타데이터는 실제 시드를 기록합니다. 명시적인 시드, 0포함은 유지됩니다.
 
-||설정 기본값 및 계약|
-| --- | --- |
-| `width`, `height` |704 × 480 ; 32의 배수, 32에서 4096까지|
-| `duration` / `frames` |5 초 또는 명시적인 프레임 수; 상호 배타적|
-| `fps` |24; 보간 후 최종 출력 속도|
-| `interpolation_factor` |2, 정수 2 – 8 ; 원본 프레임 최소 간격. 높은 FPS에서는 SDK가 자동 증가|
-| `steps`, `guidance_scale` | 30, 3 |
-| `seed` |비디오당 무작위 32-비트 기본 시드; 이후 샷은 별도 지정이 없는 한 이를 증가시킵니다.|
-| `max_sequence_length` |256 ; T5 프롬프트 제한, 최대 512까지 구성 가능|
-| `device` |GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm|
-| `dtype` |자동 사용은 CPU에 float32를 사용하고, 가속기에서는 bfloat16를 사용합니다.|
-| `offload` |자동 사용 모델 RAM는 GPU에서 하역하고, CPU에서는 제외합니다.|
-| `cpu_text_encoding` |False; CPU에 모든 캡션을 인코딩하고 샘플링 전에 T5를 해제하도록 선택하십시오.|
-| `vae_tiling` |참|
-| `decode_timestep`, `decode_noise_scale` | 0.05, 0.025 |
-| `image_cond_noise_scale` | 0 |
-| `video_crf`, `video_preset` |18, 중간|
-| `encoding_timeout` |300 초|
+- : `width`, `height`; 설정 기본값 및 계약: 704 × 480 ; 32의 배수, 32에서 4096까지
+- : `duration` / `frames`; 설정 기본값 및 계약: 5 초 또는 명시적인 프레임 수; 상호 배타적
+- : `fps`; 설정 기본값 및 계약: 24; 보간 후 최종 출력 속도
+- : `interpolation_factor`; 설정 기본값 및 계약: 2, 정수 2 – 8 ; 원본 프레임 최소 간격. 높은 FPS에서는 SDK가 자동 증가
+- : `steps`, `guidance_scale`; 설정 기본값 및 계약: 30, 3
+- : `seed`; 설정 기본값 및 계약: 비디오당 무작위 32-비트 기본 시드; 이후 샷은 별도 지정이 없는 한 이를 증가시킵니다.
+- : `max_sequence_length`; 설정 기본값 및 계약: 256 ; T5 프롬프트 제한, 최대 512까지 구성 가능
+- : `device`; 설정 기본값 및 계약: GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm
+- : `dtype`; 설정 기본값 및 계약: 자동 사용은 CPU에 float32를 사용하고, 가속기에서는 bfloat16를 사용합니다.
+- : `offload`; 설정 기본값 및 계약: 자동 사용 모델 RAM는 GPU에서 하역하고, CPU에서는 제외합니다.
+- : `cpu_text_encoding`; 설정 기본값 및 계약: False; CPU에 모든 캡션을 인코딩하고 샘플링 전에 T5를 해제하도록 선택하십시오.
+- : `vae_tiling`; 설정 기본값 및 계약: 참
+- : `decode_timestep`, `decode_noise_scale`; 설정 기본값 및 계약: 0.05, 0.025
+- : `image_cond_noise_scale`; 설정 기본값 및 계약: 0
+- : `video_crf`, `video_preset`; 설정 기본값 및 계약: 18, 중간
+- : `encoding_timeout`; 설정 기본값 및 계약: 300 초
 
 지속 시간은 가장 가까운 출력 프레임으로 반올림됩니다. 샘플러는 각 샷의 **LTX 소스 카운트** 를 `8k+1` 프레임으로 패드한 다음 초과된 꼬리 프레임만 잘라냅니다. 인터폴레이터는 남은 출력 위치를 채웁니다. 요청된 지속 시간, FPS 및 프레임 카운트는 명시적으로 유지됩니다. 각 샷은 2 – 4097 출력 프레임을 수락하며, 스토리보드는 최대 256 샷을 수락합니다. 큰 요청은 더 많은 메모리가 필요합니다. 추론 오류는 아무런 알림 없이 CPU 또는 이미지 애니메이션 대체 경로 없이 보고됩니다.
 
-로컬 실행을 위해 `--model-path` / `--model` 는 완전한 LTX Diffusers 디렉토리가 필요합니다. 비-null 수정어거먼트는 거부됩니다. 내장 컴포넌트와 safetensors 만 로드되며, 누락된 리소스는 다운로드 없이 실패합니다. `--cache-dir` 는 임시 작업 저장소를 제어하며, 모델 선택이 아닙니다. 모델 신원 기록에는 컴포넌트 파일 해시와 크기가 포함되며, 로드와 추론은 소스 파일 변경을 확인합니다.
+로컬 실행을 위해 `--model-path` / `--model` 는 완전한 LTX Diffusers 디렉토리 또는 네이티브 safetensors/GGUF 체크포인트를 사용한다. 파일 확장자가 달라도 내용으로 형식 후보를 판별하며 텍스트 인코더에도 같은 규칙을 적용한다. ONNX와 PyTorch는 이 비디오 파일 경로에서 허용하지 않는다. 비-null 수정어거먼트는 거부됩니다. 내장 컴포넌트와 safetensors 만 로드되며, 누락된 리소스는 다운로드 없이 실패합니다. `--cache-dir` 는 임시 작업 저장소를 제어하며, 모델 선택이 아닙니다. 모델 신원 기록에는 컴포넌트 파일 해시와 크기가 포함되며, 로드와 추론은 소스 파일 변경을 확인합니다.
 
 <a id="outputs-and-verification"></a>
 

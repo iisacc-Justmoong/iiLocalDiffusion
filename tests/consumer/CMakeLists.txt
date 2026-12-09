@@ -8,7 +8,10 @@ target_link_libraries(iiLocalDiffusionInstalledPose PRIVATE iiLocalDiffusion::ii
 target_compile_features(iiLocalDiffusionInstalledPose PRIVATE cxx_std_23)
 add_test(NAME iiLocalDiffusion.InstalledPose COMMAND iiLocalDiffusionInstalledPose
     "${CMAKE_CURRENT_BINARY_DIR}/pose-fixture")
+add_executable(iiLocalDiffusionInstalledImageFilter ImageFilterTests.cpp)
+target_link_libraries(iiLocalDiffusionInstalledImageFilter PRIVATE iiLocalDiffusion::iiLocalDiffusion)
+add_test(NAME iiLocalDiffusion.InstalledImageFilter COMMAND iiLocalDiffusionInstalledImageFilter)
 if(APPLE)
-    set_tests_properties(iiLocalDiffusion.InstalledPose PROPERTIES ENVIRONMENT_MODIFICATION
+    set_tests_properties(iiLocalDiffusion.InstalledPose iiLocalDiffusion.InstalledImageFilter PROPERTIES ENVIRONMENT_MODIFICATION
         "DYLD_LIBRARY_PATH=unset:;DYLD_FALLBACK_LIBRARY_PATH=unset:;DYLD_FRAMEWORK_PATH=unset:;DYLD_FALLBACK_FRAMEWORK_PATH=unset:")
 endif()

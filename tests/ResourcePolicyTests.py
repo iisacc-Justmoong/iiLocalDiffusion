@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 import unittest
-from local_model_fixture import local_parser
+from local_model_fixture import create_sdxl_fixture, local_parser
 from unittest.mock import Mock, patch
 
 
@@ -70,6 +70,7 @@ class ResourcePolicyTests(unittest.TestCase):
         temporary = resource_fixture.TemporaryDirectory(prefix="resource-policy-model-")
         self.addCleanup(temporary.cleanup)
         self.model_directory = Path(temporary.name)
+        create_sdxl_fixture(self.model_directory)
 
     def test_cli_exposes_cpu_and_ram_options(self):
         args = local_parser(generate.build_parser).parse_args([

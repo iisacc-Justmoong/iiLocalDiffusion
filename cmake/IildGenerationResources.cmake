@@ -1,5 +1,5 @@
-# Copy the installed runtime assets beside desktop executables or inside Apple
-# bundles. Android consumers copy these files from assets into private storage
+# Copy the empty installed catalog beside desktop executables or inside Apple
+# bundles. Android consumers copy this file from assets into private storage
 # and pass that directory in NativeGenerationOptions::resourceDirectory.
 function(iiLocalDiffusion_deploy_generation_resources target)
     if(NOT TARGET "${target}")
@@ -22,7 +22,9 @@ function(iiLocalDiffusion_deploy_generation_resources target)
         set(destination "$<TARGET_FILE_DIR:${target}>/iiLocalDiffusion/resources")
     endif()
     add_custom_command(TARGET "${target}" POST_BUILD
-        COMMAND "${CMAKE_COMMAND}" -E copy_directory
-            "${iiLocalDiffusion_GENERATION_RESOURCES}" "${destination}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${destination}"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${iiLocalDiffusion_GENERATION_RESOURCES}/generation-defaults.json"
+            "${destination}/generation-defaults.json"
         VERBATIM)
 endfunction()

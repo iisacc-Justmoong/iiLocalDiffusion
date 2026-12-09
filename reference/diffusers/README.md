@@ -52,11 +52,9 @@ python reference/diffusers/hardware.py --device rocm --dtype float16
 
 Both scripts use the shared immutable presets in `presets.py`:
 
-| Preset | Model revision | Resolution | Guidance |
-|---|---|---:|---:|
-| `sd15` (default) | `451f4fe16113bff5a5d2269ed5ad43b0592e9a14` | 512 x 512 | 7.5 |
-| `sdxl-base` | `462165984030d82259a11f4367a4eed129e94a7b` | 1024 x 1024 | 5.0 |
-| `flux1-schnell` | `741f7c3ce8b383c54771c7003378a50191e9efe9` | 1024 x 1024 | 0.0 |
+- Preset: `sd15` (default); Model revision: `451f4fe16113bff5a5d2269ed5ad43b0592e9a14`; Resolution: 512 x 512; Guidance: 7.5
+- Preset: `sdxl-base`; Model revision: `462165984030d82259a11f4367a4eed129e94a7b`; Resolution: 1024 x 1024; Guidance: 5.0
+- Preset: `flux1-schnell`; Model revision: `741f7c3ce8b383c54771c7003378a50191e9efe9`; Resolution: 1024 x 1024; Guidance: 0.0
 
 They use only safetensors and disable remote code. The default cache is
 `resources/.state/reference-cache/huggingface`, and the Xet chunk cache defaults to

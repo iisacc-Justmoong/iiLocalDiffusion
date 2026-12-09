@@ -4,17 +4,15 @@
 
 `reference/diffusers/generate.py` 는 모델의 이름과 추론 아키텍처를 분리합니다. Illustrious, NoobAI 및 Pony XL 은 SDXL 파이프라인을 사용하며, FLUX.1 dev 와 Krea 는 가이드선스-distilled FLUX 를 사용합니다. 원래 `sd15`, `sdxl-base` 및 `flux1-schnell` 프리셋은 엄격한 참조 스냅샷 계약을 유지합니다.
 
-|사전 설정|건축|기본 모델 또는 필수 입력|교육 설정|
-| --- | --- | --- | --- |
-| `sd15-compatible` | SD1.x |고정된 SD1.5 ; 선택된 SD1 .x 파생어를 수락합니다|로드된 호환 스케줄러를 유지합니다|
-| `flux1-schnell-compatible` |FLUX.1 빠르게|고정된 FLUX.1 schnell; 선택된 schnell 파생어를 수락합니다|로드된 흐름 스케줄러를 유지합니다; 텐서 삽입에 대한 안내가 없습니다.|
-| `sdxl` | SDXL |고정된 SDXL 베이스; 선택된 SDXL 파생어를 수락합니다|로드된 스케줄러를 유지합니다.|
-| `illustrious` | SDXL |고정된 OnomaAI Illustrious XL 초기 릴리스|로드된 스케줄러를 유지합니다.|
-| `noobai` | SDXL |고정된 Laxhar NoobAI XL 1.0 EPS|로드된 스케줄러를 유지합니다.|
-| `noobai-v-pred` | SDXL |고정된 Laxhar NoobAI XL V-Pred 1.0|Euler, `v_prediction` , 0-터미널- SNR 베타 리스케일링|
-| `pony` | SDXL |명시적 로컬 체크포인트 또는 선택된 Diffusers 디렉터리 필요|SDXL 구성은 변환일 뿐입니다. 대체 경로|
-| `flux1-dev` | FLUX.1|고정된 Black Forest Labs FLUX.1 dev|안내 임베딩, 기본 안내 3.5, 512 T5 토큰|
-| `flux1-krea-dev` | FLUX.1|고정된 Black Forest Labs FLUX.1 Krea dev|안내 임베딩, 기본 안내 4.5, 512 T5 토큰|
+- 사전 설정: `sd15-compatible`; 건축: SD1.x; 기본 모델 또는 필수 입력: 고정된 SD1.5 ; 선택된 SD1 .x 파생어를 수락합니다; 교육 설정: 로드된 호환 스케줄러를 유지합니다
+- 사전 설정: `flux1-schnell-compatible`; 건축: FLUX.1 빠르게; 기본 모델 또는 필수 입력: 고정된 FLUX.1 schnell; 선택된 schnell 파생어를 수락합니다; 교육 설정: 로드된 흐름 스케줄러를 유지합니다; 텐서 삽입에 대한 안내가 없습니다.
+- 사전 설정: `sdxl`; 건축: SDXL; 기본 모델 또는 필수 입력: 고정된 SDXL 베이스; 선택된 SDXL 파생어를 수락합니다; 교육 설정: 로드된 스케줄러를 유지합니다.
+- 사전 설정: `illustrious`; 건축: SDXL; 기본 모델 또는 필수 입력: 고정된 OnomaAI Illustrious XL 초기 릴리스; 교육 설정: 로드된 스케줄러를 유지합니다.
+- 사전 설정: `noobai`; 건축: SDXL; 기본 모델 또는 필수 입력: 고정된 Laxhar NoobAI XL 1.0 EPS; 교육 설정: 로드된 스케줄러를 유지합니다.
+- 사전 설정: `noobai-v-pred`; 건축: SDXL; 기본 모델 또는 필수 입력: 고정된 Laxhar NoobAI XL V-Pred 1.0; 교육 설정: Euler, `v_prediction` , 0-터미널- SNR 베타 리스케일링
+- 사전 설정: `pony`; 건축: SDXL; 기본 모델 또는 필수 입력: 명시적 로컬 체크포인트 또는 선택된 Diffusers 디렉터리 필요; 교육 설정: SDXL 구성은 변환일 뿐입니다. 대체 경로
+- 사전 설정: `flux1-dev`; 건축: FLUX.1; 기본 모델 또는 필수 입력: 고정된 Black Forest Labs FLUX.1 dev; 교육 설정: 안내 임베딩, 기본 안내 3.5, 512 T5 토큰
+- 사전 설정: `flux1-krea-dev`; 건축: FLUX.1; 기본 모델 또는 필수 입력: 고정된 Black Forest Labs FLUX.1 Krea dev; 교육 설정: 안내 임베딩, 기본 안내 4.5, 512 T5 토큰
 
 프리셋은 아키텍처와 기본값을 식별하며, 마케팅 이름을 가진 모든 체크포인트를 포함하지 않습니다. 예를 들어, SD1 .x 기반 Pony 버전은 SD1 .x 아키텍처를 필요로 하며, NoobAI 의 EPS 와 V-pred 가중치는 별도의 예측 설정이 필요합니다. 파일 이름을 단순히 변경하는 것만으로는 모델이 호환되지는 않습니다.
 

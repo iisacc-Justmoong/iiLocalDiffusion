@@ -4,11 +4,9 @@
 
 AMD GPU 실행은 PyTorch/LibTorch의 HIP 런타임를 통해 구현됩니다. 이는 NVIDIA CUDA 및 Apple Metal와 별도의 백엔드이며 모든 Radeon 카드 또는 운영 체제가 ROCm을 지원한다는 주장은 아닙니다.
 
-|진입점|AMD 경로|범위|
-|---|---|---|
-| Python `generate.py --device rocm` |공급업체 HIP PyTorch + Diffusers|기존 SD 1.5, SDXL 베이스, FLUX.1-schnell, 선택한 모델/VAE/LoRA, CPU 프롬프트 인코딩 및 RAM 오프로드|
-| C++ `LinearLayer`, `iild-run compute --device rocm` |선택적 LibTorch HIP 백엔드|명명된 선형 구성 요소, FP32/FP16/BF16, 옵트인 CPU 파티션 및 한계가 설정된 RAM 웨이트 스테이징|
-| `iild-run devices`, Python `hardware.py` |런타임 발견|HIP 빌드 및 가시 장치 수; Python는 추가로 GPU 이름, GFX 아키텍처, HIP 버전 및 메모리를 보고합니다.|
+- 진입점: Python `generate.py --device rocm`; AMD 경로: 공급업체 HIP PyTorch + Diffusers; 범위: 기존 SD 1.5, SDXL 베이스, FLUX.1-schnell, 선택한 모델/VAE/LoRA, CPU 프롬프트 인코딩 및 RAM 오프로드
+- 진입점: C++ `LinearLayer`, `iild-run compute --device rocm`; AMD 경로: 선택적 LibTorch HIP 백엔드; 범위: 명명된 선형 구성 요소, FP32/FP16/BF16, 옵트인 CPU 파티션 및 한계가 설정된 RAM 웨이트 스테이징
+- 진입점: `iild-run devices`, Python `hardware.py`; AMD 경로: 런타임 발견; 범위: HIP 빌드 및 가시 장치 수; Python는 추가로 GPU 이름, GFX 아키텍처, HIP 버전 및 메모리를 보고합니다.
 
 전체 확산 생성은 여전히 독립적인 Python 오라클에 속합니다. C++ 라이브러리는 Python 를 내장하거나 LoRAs 를 병합하거나 HIP 커널을 구현하거나 SDXL / FLUX 파이프라인을 조립하지 않습니다. 이는 Radeon GPU 지원이며, Ryzen AI NPU 지원 또는 NVIDIA 텐서 코어 에뮬레이션이 아닙니다. Intel-Mac Radeon/ eGPU, DirectML, Vulkan 및 목록에 없는 레거시 Radeon 지원은 추가되지 않습니다.
 

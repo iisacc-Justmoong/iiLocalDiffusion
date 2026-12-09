@@ -22,6 +22,20 @@ int main(int argc, char **argv) {
         if (argc != 3) return 1;
         const auto resources = std::filesystem::canonical(argv[1]);
         const auto directory = std::filesystem::absolute(argv[2]);
+        // The shipped native catalog has no implicit learned modifiers or VAE.
+        const auto emptyDefaults = iiLocalDiffusion::native_detail::loadGenerationDefaults(resources / "empty");
+        require(emptyDefaults.loras.empty() && emptyDefaults.embeddings.empty(),
+                "The default native catalog must not expose trained modifiers");
+        bool missingDefaultVae = false;
+        try { iiLocalDiffusion::native_detail::loadFallbackVae(resources / "empty", "qwen-image"); }
+        catch (const std::runtime_error &) { missingDefaultVae = true; }
+        require(missingDefaultVae, "The default native catalog must not provide a VAE");
+        for (const auto *family : {"anima", "krea2"}) {
+            bool missingDefaultEncoder = false;
+            try { iiLocalDiffusion::native_detail::loadFallbackLlm(resources / "empty", family); }
+            catch (const std::runtime_error &) { missingDefaultEncoder = true; }
+            require(missingDefaultEncoder, "The default native catalog must not provide a text encoder");
+        }
         // A newly synced mobile container can have no resource manifest yet.
         // This must identify the required resource, never expose file_size().
         for (const auto *state : {"missing-directory", "empty-directory", "manifest-directory"}) {

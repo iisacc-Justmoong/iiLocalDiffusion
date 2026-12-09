@@ -14,18 +14,16 @@ API 는 모델, 토크나이저, 수치 샘플러, 디코더, 또는 백엔드 �
 
 포트는 `GenerationSemantic`를 사용하여 페이로드의 의미를 유지합니다.
 
-|의미 체계|페이로드 의미|
-| --- | --- |
-| `sample` |선언된 표현 공간의 연속 샘플/상태|
-| `epsilon` |소음 예측|
-| `vPrediction` |확산 v-매개변수화 예측|
-| `velocity` |흐름 벡터 필드 예측|
-| `logits` |백엔드의 선언된 어휘 공간에 대한 부동 점수|
-| `tokenIds` |선언된 토크나이저 공간의 음수가 아닌 정수 식별자|
-| `embeddings` |선언된 인코더 공간에 있는 부동 벡터|
-| `pixels` |선언된 레이아웃 및 값 공간 ID가 있는 픽셀 텐서|
-| `timestep` |백엔드별 시간 또는 시간 단계 값|
-| `attentionMask` |백엔드별 마스크 값|
+- 의미 체계: `sample`; 페이로드 의미: 선언된 표현 공간의 연속 샘플/상태
+- 의미 체계: `epsilon`; 페이로드 의미: 소음 예측
+- 의미 체계: `vPrediction`; 페이로드 의미: 확산 v-매개변수화 예측
+- 의미 체계: `velocity`; 페이로드 의미: 흐름 벡터 필드 예측
+- 의미 체계: `logits`; 페이로드 의미: 백엔드의 선언된 어휘 공간에 대한 부동 점수
+- 의미 체계: `tokenIds`; 페이로드 의미: 선언된 토크나이저 공간의 음수가 아닌 정수 식별자
+- 의미 체계: `embeddings`; 페이로드 의미: 선언된 인코더 공간에 있는 부동 벡터
+- 의미 체계: `pixels`; 페이로드 의미: 선언된 레이아웃 및 값 공간 ID가 있는 픽셀 텐서
+- 의미 체계: `timestep`; 페이로드 의미: 백엔드별 시간 또는 시간 단계 값
+- 의미 체계: `attentionMask`; 페이로드 의미: 백엔드별 마스크 값
 
 `vPrediction`와 `velocity`는 별개로 유지됩니다. 예측은 결코 아무런 알림 없이를 샘플로 취급하지 않으며 로짓은 아무런 알림 없이를 토큰으로 변환하지 않습니다. 백엔드는 정규화, 토큰 어휘 범위, 마스크 및 예약을 소유합니다.
 
@@ -41,14 +39,12 @@ API 는 모델, 토크나이저, 수치 샘플러, 디코더, 또는 백엔드 �
 
 지원되는 dtype 및 저장소 대안은 다음과 같습니다.
 
-|D타입|`GenerationTensorData` 스토리지|
-| --- | --- |
-| `float16`, `bfloat16` |네이티브 16비트 비트 패턴을 포함하는 `std::vector<std::uint16_t>`|
-| `float32` | `std::vector<float>` |
-| `float64` | `std::vector<double>` |
-| `int32` | `std::vector<std::int32_t>` |
-| `int64` | `std::vector<std::int64_t>` |
-| `uint8` | `std::vector<std::uint8_t>` |
+- D타입: `float16`, `bfloat16`; `GenerationTensorData` 스토리지: 네이티브 16비트 비트 패턴을 포함하는 `std::vector<std::uint16_t>`
+- D타입: `float32`; `GenerationTensorData` 스토리지: `std::vector<float>`
+- D타입: `float64`; `GenerationTensorData` 스토리지: `std::vector<double>`
+- D타입: `int32`; `GenerationTensorData` 스토리지: `std::vector<std::int32_t>`
+- D타입: `int64`; `GenerationTensorData` 스토리지: `std::vector<std::int64_t>`
+- D타입: `uint8`; `GenerationTensorData` 스토리지: `std::vector<std::uint8_t>`
 
 유효성 검사기는 요소 개수, 요소 개수와 바이트 크기 오버플로우, 저장 유형, 구체적 형식, 및 유한 부동 값을 포함하여 half-precision NaN 와 무한 비트 패턴을 확인합니다. 토큰 식별자는 `int32` 또는 `int64` 저장 공간을 필요로 하며 음수가 될 수 없습니다. 연속 상태, 예측, 로짓, 임베딩은 부동소수점 데이터 타입을 필요로 합니다. 다른 데이터 타입은 이 호스트 경계로 들어오기 전에 명시적인 백엔드 변환이 필요합니다. 암시적 캐스팅, 리쉐이핑, 스케일링, 또는 정밀도 변환은 발생하지 않습니다.
 

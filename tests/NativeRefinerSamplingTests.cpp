@@ -610,6 +610,13 @@ int main() {
         StableDiffusionGGML krea;
         krea.version = VERSION_KREA2;
         sd_ctx_t krea_context{&krea};
+        require(!sd_ctx_is_inpaint_model(nullptr) && !sd_ctx_is_inpaint_model(&krea_context),
+            "Non-inpainting runtime incorrectly reports dedicated mask conditioning");
+        for (const auto version : {VERSION_SD1_INPAINT, VERSION_SD2_INPAINT, VERSION_SDXL_INPAINT, VERSION_FLUX_FILL}) {
+            krea.version=version;
+            require(sd_ctx_is_inpaint_model(&krea_context),"Dedicated inpainting runtime was not detected");
+        }
+        krea.version=VERSION_KREA2;
         require(std::string(sd_get_model_family(&krea_context)) == "krea2",
             "Krea2 runtime family was lost after metadata inspection");
         require(std::string(sd_vae_contract(VERSION_KREA2).model_family) == "krea2",

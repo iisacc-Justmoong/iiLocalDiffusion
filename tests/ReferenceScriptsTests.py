@@ -78,6 +78,7 @@ class ReferenceScriptsTests(unittest.TestCase):
         requirements = (REFERENCE / "requirements.txt").read_text(encoding="utf-8").splitlines()
         self.assertIn("-r requirements-common.txt", requirements)
         self.assertIn("torch==2.13.0", requirements)
+        self.assertIn("torchvision==0.28.0", requirements)
         requirements += (REFERENCE / "requirements-common.txt").read_text(encoding="utf-8").splitlines()
         self.assertIn("hf-xet==1.6.0", requirements)
         self.assertIn("peft==0.20.0", requirements)
@@ -107,6 +108,12 @@ class ReferenceScriptsTests(unittest.TestCase):
             self.assertTrue(module.DEFAULT_XET_CACHE_DIRECTORY.is_relative_to(resources / ".state"))
         self.assertEqual(comfyui_runtime.DEFAULT_OUTPUT_DIRECTORY, resources / "outputs" / "reference")
 
+        # The locally supplied SDXL fixture must contain its own VAE.
+        vae = self.model_directory / "vae" / "diffusion_pytorch_model.safetensors"
+        vae.parent.mkdir()
+        vae.write_bytes(b"test VAE fixture")
+        (self.model_directory / "model_index.json").write_text(
+            '{"_class_name":"StableDiffusionXLPipeline","vae":["diffusers","AutoencoderKL"]}')
         for preset in presets.PRESETS.values():
             arguments = ["--preset", preset.name]
             if preset.requires_model_override:

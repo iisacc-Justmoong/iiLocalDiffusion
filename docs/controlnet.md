@@ -18,11 +18,9 @@ reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /ab
 
 이미지는 해당 모델이 예상하는 입력을 이미 나타내야 하며, 예를 들어 Canny 에지, 깊이 맵, 또는 포즈 가이드와 같은 것들입니다. 생성기는 하나의 정적 이미지를 디코딩하여 EXIF 방향을 적용하고, RGB 로 변환한 후 Diffusers 가 `--width` 와 `--height` 로 리사이즈하도록 합니다. 사진에서 에지, 깊이, 또는 포즈를 계산하지 않습니다. 애니메이션 이미지와 디코딩 실패는 거부됩니다. `--num-images` 내의 모든 이미지에 동일한 조건부 이미지가 사용됩니다.
 
-|사전 설정|필수 ControlNet 구성 요소|파이프라인|내부적으로 사용되는 이미지 인수|
-|---|---|---|---|
-| `sd15` | `ControlNetModel` | `StableDiffusionControlNetPipeline` | `image` |
-| `sdxl-base` | `ControlNetModel` | `StableDiffusionXLControlNetPipeline` | `image` |
-| `flux1-schnell` | `FluxControlNetModel` | `FluxControlNetPipeline` | `control_image` |
+- 사전 설정: `sd15`; 필수 ControlNet 구성 요소: `ControlNetModel`; 파이프라인: `StableDiffusionControlNetPipeline`; 내부적으로 사용되는 이미지 인수: `image`
+- 사전 설정: `sdxl-base`; 필수 ControlNet 구성 요소: `ControlNetModel`; 파이프라인: `StableDiffusionXLControlNetPipeline`; 내부적으로 사용되는 이미지 인수: `image`
+- 사전 설정: `flux1-schnell`; 필수 ControlNet 구성 요소: `FluxControlNetModel`; 파이프라인: `FluxControlNetPipeline`; 내부적으로 사용되는 이미지 인수: `control_image`
 
 클래스 정체성과 텐서 인터페이스 구성은 첨부 전에 선택된 베이스와 비교됩니다. SDXL ControlNet 는 SD 1.5 와 함께 사용될 수 없으며, 둘 다 `ControlNetModel` 를 사용한다고 해서 그렇습니다. 구조적으로 호환되는 FLUX ControlNet 는 여전히 Schnell 에 적합한 가중치가 필요합니다. 아키텍처를 수용한다고 해서 훈련 호환성이나 이미지 품질을 확립하지 않습니다.
 
@@ -30,17 +28,15 @@ reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /ab
 
 ## 인수 및 기본값
 
-|인수|생략된 값 / 허용된 입력|
-|---|---|
-| `--controlnet` |비활성화됨; 그렇지 않으면 로컬 Diffusers 구성요소 디렉토리 또는 로컬 safetensors 파일|
-| `--control-image` |ControlNet를 선택한 경우 필수입니다. 비어 있지 않은 로컬 정적 이미지|
-| `--controlnet-config` |단일 파일 구성 요소 구성: 기본적으로 형제 `config.json`, 그렇지 않으면 명시적 로컬 디렉터리|
-| `--controlnet-variant` |패키지 파일명 변형이 없으며, `fp16`와 같은 명시적 값은 `--weight-variant`와 독립적입니다.|
-| `--controlnet-scale` / `--controlnet-conditioning-scale` |1.0를 선택하면; 유한하고 비음수인 0는 0의 컨디셔닝 강도를 제공합니다.|
-| `--control-guidance-start` |0.0 선택 시|
-| `--control-guidance-end` |선택 시1.0; `0 <= start < end <= 1`가 필요합니다|
-| `--guess-mode` / `--no-guess-mode` |선택된 경우 False; 활성화하려면 SD / SDXL가 필요합니다|
-| `--control-mode` |없음; FLUX Union 모델에 대해 해당 모델의 비음수 모드 인덱스를 사용하여 필요합니다|
+- 인수: `--controlnet`; 생략된 값 / 허용된 입력: 비활성화됨; 그렇지 않으면 로컬 Diffusers 구성요소 디렉토리 또는 로컬 safetensors 파일
+- 인수: `--control-image`; 생략된 값 / 허용된 입력: ControlNet를 선택한 경우 필수입니다. 비어 있지 않은 로컬 정적 이미지
+- 인수: `--controlnet-config`; 생략된 값 / 허용된 입력: 단일 파일 구성 요소 구성: 기본적으로 형제 `config.json`, 그렇지 않으면 명시적 로컬 디렉터리
+- 인수: `--controlnet-variant`; 생략된 값 / 허용된 입력: 패키지 파일명 변형이 없으며, `fp16`와 같은 명시적 값은 `--weight-variant`와 독립적입니다.
+- 인수: `--controlnet-scale` / `--controlnet-conditioning-scale`; 생략된 값 / 허용된 입력: 1.0를 선택하면; 유한하고 비음수인 0는 0의 컨디셔닝 강도를 제공합니다.
+- 인수: `--control-guidance-start`; 생략된 값 / 허용된 입력: 0.0 선택 시
+- 인수: `--control-guidance-end`; 생략된 값 / 허용된 입력: 선택 시1.0; `0 <= start < end <= 1`가 필요합니다
+- 인수: `--guess-mode` / `--no-guess-mode`; 생략된 값 / 허용된 입력: 선택된 경우 False; 활성화하려면 SD / SDXL가 필요합니다
+- 인수: `--control-mode`; 생략된 값 / 허용된 입력: 없음; FLUX Union 모델에 대해 해당 모델의 비음수 모드 인덱스를 사용하여 필요합니다
 
 가이드 시작/종료는 디노이징 단계의 분율을 지정합니다. 0 스케일은 선택된 ControlNet 를 계속 로드하고 실행하며, `--controlnet` 를 생략하여 기능을 비활성화합니다. 종속 제어는 명시적으로 기본값으로 설정되어 있더라도 `--controlnet` 를 필요로 합니다. FLUX 유니온 모드 ID 는 모델별로 특정되며 `num_mode` 와 비교됩니다. 유니온이 아닌 모델은 `--control-mode` 를 거부합니다.
 

@@ -4,6 +4,8 @@
 
 `reference/diffusers/downloaded_model.py` 는 생성 백엔드가 선택되기 전에 로컬 모델을 식별합니다. 검사기는 텐서 이름, 차원 및 모델 버전 메타데이터를 읽습니다. 파일명에서 모델 계열을 선택하지 않습니다.
 
+Safetensors의 FP8 FNUZ와 C64는 저장 크기와 범위를 검사하며 가중치를 변환하지 않는다. 이는 모델을 실제 실행할 엔진이 해당 자료형을 지원한다는 뜻은 아니다. 내장 이미지 패키지는 원본 체크포인트 및 사용 가능한 가중치 경로를 `embedded_package`에 보고한다. 구성 요소별 원래 텐서 이름으로 아키텍처를 식별하므로 별도 LoRA나 ControlNet이 체크포인트와 혼합되어 판정되지 않는다. 분할 그룹은 인덱스로만 구성되며, 페이로드와 선택한 인덱스의 체크섬은 복원 시 검사한다.
+
 ```python
 from downloaded_model import inspect_downloaded_model
 
@@ -16,19 +18,17 @@ identity = inspect_downloaded_model(
 
 결과는 JSON 호환 사전입니다.
 
-|필드|의미|
-| --- | --- |
-| `format` |`safetensors`, `gguf` 또는 `pytorch` 컨테이너|
-| `base_model` |메타데이터의 정확한 카탈로그 검증 Civita 카테고리 또는 null|
-| `architecture` |Tensor 파생 아키텍처 또는 명시적으로 선언된 카테고리 패밀리|
-| `preset`, `pipeline_class` |호환되는 초기 생성 경로 또는 경로가 설정되지 않은 경우 null|
-| `role` |`checkpoint`, `lora`, `vae`, `embedding`, `controlnet`, 다른 선언된 구성요소 유형, 또는 `unknown`|
-| `weights_role` |`denoiser` 생성 모델에 내장된 VAE 또는 텍스트 인코더 가중치에 대한 증거가 부족한 경우 그렇지 않으면 구성 요소 역할|
-| `available_components`, `missing_components` |이 컨테이너에서 디노이저, VAE 및 텍스트 인코더 가중치가 발생한다는 증거입니다. 이는 완전한 구성 요소 무결성 검사가 아닙니다.|
-| `prediction_type` |선언 시 명시적 엡실론, v-예측, 샘플 또는 흐름 매개변수화|
-| `task` |필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다.|
-| `confidence` |`exact` 는 제공된 SHA256 가 일치함을 의미하며, `metadata` 는 해시 없이 카테고리가 선언됨을 의미하고, `architecture` 는 구조가 인식됨을 의미하며, `unknown` 는 라우트가 설정되지 않음을 의미합니다.|
-| `evidence`, `role_guidance` |구성 요소에 대한 검사 기준 및 적절한 첨부 인수|
+- 필드: `format`; 의미: `safetensors`, `gguf` 또는 `pytorch` 컨테이너
+- 필드: `base_model`; 의미: 메타데이터의 정확한 카탈로그 검증 Civita 카테고리 또는 null
+- 필드: `architecture`; 의미: Tensor 파생 아키텍처 또는 명시적으로 선언된 카테고리 패밀리
+- 필드: `preset`, `pipeline_class`; 의미: 호환되는 초기 생성 경로 또는 경로가 설정되지 않은 경우 null
+- 필드: `role`; 의미: `checkpoint`, `lora`, `vae`, `embedding`, `controlnet`, 다른 선언된 구성요소 유형, 또는 `unknown`
+- 필드: `weights_role`; 의미: `denoiser` 생성 모델에 내장된 VAE 또는 텍스트 인코더 가중치에 대한 증거가 부족한 경우 그렇지 않으면 구성 요소 역할
+- 필드: `available_components`, `missing_components`; 의미: 이 컨테이너에서 디노이저, VAE 및 텍스트 인코더 가중치가 발생한다는 증거입니다. 이는 완전한 구성 요소 무결성 검사가 아닙니다.
+- 필드: `prediction_type`; 의미: 선언 시 명시적 엡실론, v-예측, 샘플 또는 흐름 매개변수화
+- 필드: `task`; 의미: 필수 작업으로, 감지된 입력 채널/리파이너에 대한 `inpainting` 및 `image-to-image` 를 포함합니다.
+- 필드: `confidence`; 의미: `exact` 는 제공된 SHA256 가 일치함을 의미하며, `metadata` 는 해시 없이 카테고리가 선언됨을 의미하고, `architecture` 는 구조가 인식됨을 의미하며, `unknown` 는 라우트가 설정되지 않음을 의미합니다.
+- 필드: `evidence`, `role_guidance`; 의미: 구성 요소에 대한 검사 기준 및 적절한 첨부 인수
 
 `exact` 는 제공된 메타데이터로 설명된 로컬 파일을 식별합니다. 메타데이터 발행자를 인증하거나 성공적인 생성을 증명하지 않습니다. VAE /text 인코더 텐서 이름의 존재가 모든 필수 가중치, 토크나이저 또는 스케줄러 구성이 포함되었음을 확립하기에 충분하지 않습니다.
 
@@ -78,7 +78,7 @@ Safetensors 검사에는 표준 라이브러리를 사용하여 최대 100 MB �
 
 GGUF v2/v3 검사는 게시된 형식을 사용하여 한계가 설정된 메타데이터 및 텐서 설명자를 읽습니다. 이는 `general.architecture` 를 읽으며 형상 비교를 위해 GGUF 차원 순서를 반전시키고 정렬/데이터 오프셋을 확인합니다. 그것은 양자화된 페이로드를 디코딩하거나 유효성을 증명하지 않습니다. 유지 관리 `gguf` Python 패키지는 이 경계를 위해 평가되었습니다: 전체 리더는 텐서 데이터를 매핑하고 의존성 없는 검사 경로에 NumPy 를 가져옵니다. 따라서 양자화 로딩은 여기에 재구현되는 대신 선택된 백엔드로 위임됩니다. 빅엔디안 GGUF 및 인식되지 않은 형식/타입 수정은 호환 가능한 백엔드 또는 업데이트된 검사기가 필요합니다.
 
-`.ckpt`, `.pt`, `.pth` 및 `.bin` 검사에는 안정적인 PyTorch 2.10.0 또는 그 이상의 런타임 가 필요하며, `torch.load(weights_only=True, map_location="meta")` 를 사용합니다. 지원되지 않는 객체는 오류를 발생시키며, 안전하지 않은 pickle 대체 경로 는 없습니다. PyTorch 가 누락되면 파일은 열리지 않으며 명시적으로 제공된 메타데이터만 경로를 설정할 수 있습니다. 생성 환경은 생성 전에 유지되는 PyTorch 로더와 모든 필요한 구성 요소를 제공해야 합니다.
+PyTorch ZIP 및 레거시 pickle 컨테이너 검사에는 안정적인 PyTorch 2.10.0 이상의 런타임이 필요하며, 파일명에 따른 로더 오인을 방지하도록 열린 파일에서 `torch.load(weights_only=True, map_location="meta")`를 사용합니다. 지원되지 않는 객체는 오류를 발생시키며, 안전하지 않은 pickle 대체 경로 는 없습니다. PyTorch 가 누락되면 파일은 열리지 않으며 명시적으로 제공된 메타데이터만 경로를 설정할 수 있습니다. 생성 환경은 생성 전에 유지되는 PyTorch 로더와 모든 필요한 구성 요소를 제공해야 합니다.
 
 공공 `reference/generate.py --inspect-model` 명령은 이러한 레거시 컨테이너에 대해 설치된 관리 런타임 를 자동으로 재사용하므로 호스트 Python 는 Torch 가 필요하지 않습니다. `--runtime-python /absolute/path/to/python` 는 다른 설치된 검사 환경을 선택합니다. 재실행은 해당 인터프리터가 이미 실행 중일 때 중지됩니다. Safetensors 와 GGUF 검사는 호스트의 표준 라이브러리 경로에 유지되며 관리 런타임 를 시작하지 않습니다.
 

@@ -103,52 +103,23 @@ endif()
 set(default_resources "${stage_directory}/share/iiLocalDiffusion/resources")
 file(READ "${default_resources}/generation-defaults.json" defaults_manifest)
 string(JSON default_embedding_count LENGTH "${defaults_manifest}" negative_embeddings)
-if(NOT default_embedding_count EQUAL 7)
-    message(FATAL_ERROR "Installed package must include seven default negative embeddings")
+if(NOT default_embedding_count EQUAL 0)
+    message(FATAL_ERROR "Installed package must not include default negative embeddings")
 endif()
 string(JSON fallback_count LENGTH "${defaults_manifest}" fallback_loras)
 if(NOT fallback_count EQUAL 0)
     message(FATAL_ERROR "Installed defaults must not automatically load a LoRA")
 endif()
-foreach(index RANGE 0 8)
-    if(index EQUAL 8)
-        string(JSON item GET "${defaults_manifest}" fallback_vae config)
-    elseif(index EQUAL 7)
-        string(JSON item GET "${defaults_manifest}" fallback_vae)
-    else()
-        string(JSON item GET "${defaults_manifest}" negative_embeddings ${index})
-    endif()
-    string(JSON filename GET "${item}" file)
-    string(JSON expected_hash GET "${item}" sha256)
-    file(SHA256 "${default_resources}/${filename}" actual_hash)
-    if(NOT actual_hash STREQUAL expected_hash)
-        message(FATAL_ERROR "Relocated default resource differs: ${filename}")
-    endif()
-endforeach()
-if(NOT EXISTS "${default_resources}/vae/qwen-image/LICENSE")
-    message(FATAL_ERROR "Relocated Qwen VAE is missing its Apache-2.0 license")
+string(JSON default_fields LENGTH "${defaults_manifest}")
+if(NOT default_fields EQUAL 3)
+    message(FATAL_ERROR "Installed catalog unexpectedly registers model components")
 endif()
-string(JSON vae_count LENGTH "${defaults_manifest}" fallback_vaes)
-if(NOT vae_count EQUAL 4)
-    message(FATAL_ERROR "Installed package requires SDXL, FLUX.1, FLUX.2 and Wan VAE defaults")
+file(GLOB_RECURSE installed_weights
+    "${default_resources}/*.safetensors" "${default_resources}/*.gguf"
+    "${default_resources}/*.pt" "${default_resources}/*.pth" "${default_resources}/*.ckpt")
+if(installed_weights)
+    message(FATAL_ERROR "Installed package contains pretrained weights: ${installed_weights}")
 endif()
-foreach(index RANGE 0 3)
-    string(JSON vae GET "${defaults_manifest}" fallback_vaes ${index})
-    string(JSON config GET "${vae}" config)
-    foreach(item IN ITEMS "${vae}" "${config}")
-        string(JSON filename GET "${item}" file)
-        string(JSON expected_hash GET "${item}" sha256)
-        file(SHA256 "${default_resources}/${filename}" actual_hash)
-        if(NOT actual_hash STREQUAL expected_hash)
-            message(FATAL_ERROR "Relocated VAE resource differs: ${filename}")
-        endif()
-    endforeach()
-endforeach()
-foreach(notice IN ITEMS vae/sdxl/README.md vae/flux1/LICENSE vae/flux1/NOTICE.md vae/flux2/LICENSE.md)
-    if(NOT EXISTS "${default_resources}/${notice}")
-        message(FATAL_ERROR "Relocated VAE is missing its license/provenance: ${notice}")
-    endif()
-endforeach()
 if(LIBTORCH_ENABLED AND
    (NOT EXISTS "${stage_directory}/share/licenses/iiLocalDiffusion/libtorch/LICENSE" OR
     NOT EXISTS "${stage_directory}/share/licenses/iiLocalDiffusion/safetensors-cpp/LICENSE"))
@@ -205,7 +176,9 @@ if(PYTHON_REFERENCE_ENABLED)
             diffusers/dit_conversion.py
             diffusers/model_merge.py diffusers/model_merge_options.py diffusers/model_merge_files.py
             diffusers/model_merge_lora.py diffusers/model_merge_lora_targets.py
-            diffusers/inference_session.py diffusers/inference_worker.py
+            diffusers/inference_session.py diffusers/inference_worker.py diffusers/image_package.py
+            diffusers/checkpoint_conversion.py diffusers/directory_checkpoint_conversion.py
+            diffusers/video_checkpoint_conversion.py
             diffusers/generation_defaults.py diffusers/long_clip_conditioning.py diffusers/lora.py
             diffusers/vae_defaults.py
             diffusers/standalone_image.py diffusers/checkpoint_config.py diffusers/generation_seed.py diffusers/configs/manifest.json
@@ -476,6 +449,8 @@ file(WRITE "${source_directory}/main.cpp" [=[
 #include <Flux/FluxModelManifest.hpp>
 #include <Generation/GenerationIO.hpp>
 #include <Generation/NativeDiffusion.hpp>
+#include <Generation/NativeVaeInspection.hpp>
+#include <Generation/NativeTextEncoderInspection.hpp>
 #include <Compute/LinearLayer.hpp>
 #include <Compute/CoreMLModel.hpp>
 #include <ModelManifest/DiffusionModelManifest.hpp>
@@ -490,6 +465,10 @@ file(WRITE "${source_directory}/main.cpp" [=[
 
 int main(const int argc, const char *const argv[])
 {
+    static_assert(std::is_same_v<decltype(&iiLocalDiffusion::validateNativeVae),
+        bool (*)(const std::filesystem::path &, const std::filesystem::path &)>);
+    static_assert(std::is_same_v<decltype(&iiLocalDiffusion::inspectNativeTextEncoder),
+        iiLocalDiffusion::NativeTextEncoderState (*)(const std::filesystem::path &, std::string_view)>);
     if (argc != 2 && argc != 3)
     {
         return 2;

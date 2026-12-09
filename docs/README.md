@@ -5,79 +5,85 @@
 
 Markdown is the maintained human source. Agent JSON is a structured, source-traceable projection.
 
-| Document | Agent JSON |
-| --- | --- |
-| [`AGENT.md`](../AGENT.md) | [JSON](entrypoints/AGENT.agent.json) |
-| [`README.md`](../README.md) | [JSON](entrypoints/README.agent.json) |
-| [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) | [JSON](entrypoints/THIRD_PARTY_NOTICES.agent.json) |
-| [`docs/BuildLayout.md`](BuildLayout.md) | [JSON](BuildLayout.agent.json) |
-| [`docs/DynamicLinking.md`](DynamicLinking.md) | [JSON](DynamicLinking.agent.json) |
-| [`docs/FILE_PROVIDER.md`](FILE_PROVIDER.md) | [JSON](FILE_PROVIDER.agent.json) |
-| [`docs/License.md`](License.md) | [JSON](License.agent.json) |
-| [`docs/ModelInspection.md`](ModelInspection.md) | [JSON](ModelInspection.agent.json) |
-| [`docs/NativeVideo.md`](NativeVideo.md) | [JSON](NativeVideo.agent.json) |
-| [`docs/RuntimeRetirement.md`](RuntimeRetirement.md) | [JSON](RuntimeRetirement.agent.json) |
-| [`docs/Windows.md`](Windows.md) | [JSON](Windows.agent.json) |
-| [`docs/WindowsBuildAndRun.md`](WindowsBuildAndRun.md) | [JSON](WindowsBuildAndRun.agent.json) |
-| [`docs/WindowsPackaging.md`](WindowsPackaging.md) | [JSON](WindowsPackaging.agent.json) |
-| [`docs/WindowsValidation.md`](WindowsValidation.md) | [JSON](WindowsValidation.agent.json) |
-| [`docs/architecture.md`](architecture.md) | [JSON](architecture.agent.json) |
-| [`docs/backend-routing.md`](backend-routing.md) | [JSON](backend-routing.agent.json) |
-| [`docs/checkpoint-formats.md`](checkpoint-formats.md) | [JSON](checkpoint-formats.agent.json) |
-| [`docs/civitai-models.md`](civitai-models.md) | [JSON](civitai-models.agent.json) |
-| [`docs/civitai-validation.md`](civitai-validation.md) | [JSON](civitai-validation.agent.json) |
-| [`docs/comfyui-generation.md`](comfyui-generation.md) | [JSON](comfyui-generation.agent.json) |
-| [`docs/comfyui-image-workflows.md`](comfyui-image-workflows.md) | [JSON](comfyui-image-workflows.agent.json) |
-| [`docs/controlnet-resource-recipes.md`](controlnet-resource-recipes.md) | [JSON](controlnet-resource-recipes.agent.json) |
-| [`docs/controlnet.md`](controlnet.md) | [JSON](controlnet.agent.json) |
-| [`docs/deforum-video.md`](deforum-video.md) | [JSON](deforum-video.agent.json) |
-| [`docs/dependencies.md`](dependencies.md) | [JSON](dependencies.agent.json) |
-| [`docs/documentation-structure.md`](documentation-structure.md) | [JSON](documentation-structure.agent.json) |
-| [`docs/downloaded-models.md`](downloaded-models.md) | [JSON](downloaded-models.agent.json) |
-| [`docs/flux1-schnell.md`](flux1-schnell.md) | [JSON](flux1-schnell.agent.json) |
-| [`docs/generation-composition.md`](generation-composition.md) | [JSON](generation-composition.agent.json) |
-| [`docs/generation-defaults.md`](generation-defaults.md) | [JSON](generation-defaults.agent.json) |
-| [`docs/generation-io-native.md`](generation-io-native.md) | [JSON](generation-io-native.agent.json) |
-| [`docs/generation-parameters.md`](generation-parameters.md) | [JSON](generation-parameters.agent.json) |
-| [`docs/generic-diffusers.md`](generic-diffusers.md) | [JSON](generic-diffusers.agent.json) |
-| [`docs/hardware-compute.md`](hardware-compute.md) | [JSON](hardware-compute.agent.json) |
-| [`docs/hires-fix.md`](hires-fix.md) | [JSON](hires-fix.agent.json) |
-| [`docs/image-parameters.md`](image-parameters.md) | [JSON](image-parameters.agent.json) |
-| [`docs/inference-worker.md`](inference-worker.md) | [JSON](inference-worker.agent.json) |
-| [`docs/installation.md`](installation.md) | [JSON](installation.agent.json) |
-| [`docs/interpolator-video.md`](interpolator-video.md) | [JSON](interpolator-video.agent.json) |
-| [`docs/krea2.md`](krea2.md) | [JSON](krea2.agent.json) |
-| [`docs/live-previews.md`](live-previews.md) | [JSON](live-previews.agent.json) |
-| [`docs/local-image-generation.md`](local-image-generation.md) | [JSON](local-image-generation.agent.json) |
-| [`docs/local-model-generation.md`](local-model-generation.md) | [JSON](local-model-generation.agent.json) |
-| [`docs/lora.md`](lora.md) | [JSON](lora.agent.json) |
-| [`docs/managed-comfyui-image.md`](managed-comfyui-image.md) | [JSON](managed-comfyui-image.agent.json) |
-| [`docs/model-calibration.md`](model-calibration.md) | [JSON](model-calibration.agent.json) |
-| [`docs/model-conversion.md`](model-conversion.md) | [JSON](model-conversion.agent.json) |
-| [`docs/model-families.md`](model-families.md) | [JSON](model-families.agent.json) |
-| [`docs/model-hash-cache.md`](model-hash-cache.md) | [JSON](model-hash-cache.agent.json) |
-| [`docs/model-inputs.md`](model-inputs.md) | [JSON](model-inputs.agent.json) |
-| [`docs/model-merging.md`](model-merging.md) | [JSON](model-merging.agent.json) |
-| [`docs/model-packaging.md`](model-packaging.md) | [JSON](model-packaging.agent.json) |
-| [`docs/model-sources.md`](model-sources.md) | [JSON](model-sources.agent.json) |
-| [`docs/native-image-generation.md`](native-image-generation.md) | [JSON](native-image-generation.agent.json) |
-| [`docs/neural-accelerators.md`](neural-accelerators.md) | [JSON](neural-accelerators.agent.json) |
-| [`docs/pose-preprocessing.md`](pose-preprocessing.md) | [JSON](pose-preprocessing.agent.json) |
-| [`docs/radeon-rocm.md`](radeon-rocm.md) | [JSON](radeon-rocm.agent.json) |
-| [`docs/resident-worker-performance.md`](resident-worker-performance.md) | [JSON](resident-worker-performance.agent.json) |
-| [`docs/stable-diffusion-v1.md`](stable-diffusion-v1.md) | [JSON](stable-diffusion-v1.agent.json) |
-| [`docs/stable-diffusion-xl.md`](stable-diffusion-xl.md) | [JSON](stable-diffusion-xl.agent.json) |
-| [`docs/standalone-validation.md`](standalone-validation.md) | [JSON](standalone-validation.agent.json) |
-| [`docs/temporal-video.md`](temporal-video.md) | [JSON](temporal-video.agent.json) |
-| [`docs/text-embeddings.md`](text-embeddings.md) | [JSON](text-embeddings.agent.json) |
-| [`reference/coreml/README.md`](../reference/coreml/README.md) | [JSON](mirrors/reference/coreml/README.agent.json) |
-| [`reference/diffusers/README.md`](../reference/diffusers/README.md) | [JSON](mirrors/reference/diffusers/README.agent.json) |
-| [`reference/diffusers/configs/sdxl/LICENSE.md`](../reference/diffusers/configs/sdxl/LICENSE.md) | [JSON](mirrors/reference/diffusers/configs/sdxl/LICENSE.agent.json) |
-| [`resources/README.md`](../resources/README.md) | [JSON](mirrors/resources/README.agent.json) |
-| [`resources/text_encoders/NOTICE.md`](../resources/text_encoders/NOTICE.md) | [JSON](mirrors/resources/text_encoders/NOTICE.agent.json) |
-| [`resources/vae/flux1/NOTICE.md`](../resources/vae/flux1/NOTICE.md) | [JSON](mirrors/resources/vae/flux1/NOTICE.agent.json) |
-| [`resources/vae/flux2/LICENSE.md`](../resources/vae/flux2/LICENSE.md) | [JSON](mirrors/resources/vae/flux2/LICENSE.agent.json) |
-| [`resources/vae/flux2/README.md`](../resources/vae/flux2/README.md) | [JSON](mirrors/resources/vae/flux2/README.agent.json) |
-| [`resources/vae/sdxl/README.md`](../resources/vae/sdxl/README.md) | [JSON](mirrors/resources/vae/sdxl/README.agent.json) |
-| [`resources/vae/wan/NOTICE.md`](../resources/vae/wan/NOTICE.md) | [JSON](mirrors/resources/vae/wan/NOTICE.agent.json) |
+- Document: [`AGENT.md`](../AGENT.md); Agent JSON: [JSON](entrypoints/AGENT.agent.json)
+- Document: [`README.md`](../README.md); Agent JSON: [JSON](entrypoints/README.agent.json)
+- Document: [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md); Agent JSON: [JSON](entrypoints/THIRD_PARTY_NOTICES.agent.json)
+- Document: [`docs/BuildLayout.md`](BuildLayout.md); Agent JSON: [JSON](BuildLayout.agent.json)
+- Document: [`docs/DynamicLinking.md`](DynamicLinking.md); Agent JSON: [JSON](DynamicLinking.agent.json)
+- Document: [`docs/FILE_PROVIDER.md`](FILE_PROVIDER.md); Agent JSON: [JSON](FILE_PROVIDER.agent.json)
+- Document: [`docs/License.md`](License.md); Agent JSON: [JSON](License.agent.json)
+- Document: [`docs/ModelInspection.md`](ModelInspection.md); Agent JSON: [JSON](ModelInspection.agent.json)
+- Document: [`docs/NativeVideo.md`](NativeVideo.md); Agent JSON: [JSON](NativeVideo.agent.json)
+- Document: [`docs/RuntimeRetirement.md`](RuntimeRetirement.md); Agent JSON: [JSON](RuntimeRetirement.agent.json)
+- Document: [`docs/Windows.md`](Windows.md); Agent JSON: [JSON](Windows.agent.json)
+- Document: [`docs/WindowsBuildAndRun.md`](WindowsBuildAndRun.md); Agent JSON: [JSON](WindowsBuildAndRun.agent.json)
+- Document: [`docs/WindowsPackaging.md`](WindowsPackaging.md); Agent JSON: [JSON](WindowsPackaging.agent.json)
+- Document: [`docs/WindowsValidation.md`](WindowsValidation.md); Agent JSON: [JSON](WindowsValidation.agent.json)
+- Document: [`docs/architecture.md`](architecture.md); Agent JSON: [JSON](architecture.agent.json)
+- Document: [`docs/backend-routing.md`](backend-routing.md); Agent JSON: [JSON](backend-routing.agent.json)
+- Document: [`docs/checkpoint-formats.md`](checkpoint-formats.md); Agent JSON: [JSON](checkpoint-formats.agent.json)
+- Document: [`docs/civitai-models.md`](civitai-models.md); Agent JSON: [JSON](civitai-models.agent.json)
+- Document: [`docs/civitai-validation.md`](civitai-validation.md); Agent JSON: [JSON](civitai-validation.agent.json)
+- Document: [`docs/comfyui-generation.md`](comfyui-generation.md); Agent JSON: [JSON](comfyui-generation.agent.json)
+- Document: [`docs/comfyui-image-workflows.md`](comfyui-image-workflows.md); Agent JSON: [JSON](comfyui-image-workflows.agent.json)
+- Document: [`docs/controlnet-resource-recipes.md`](controlnet-resource-recipes.md); Agent JSON: [JSON](controlnet-resource-recipes.agent.json)
+- Document: [`docs/controlnet.md`](controlnet.md); Agent JSON: [JSON](controlnet.agent.json)
+- Document: [`docs/deforum-video.md`](deforum-video.md); Agent JSON: [JSON](deforum-video.agent.json)
+- Document: [`docs/dependencies.md`](dependencies.md); Agent JSON: [JSON](dependencies.agent.json)
+- Document: [`docs/documentation-structure.md`](documentation-structure.md); Agent JSON: [JSON](documentation-structure.agent.json)
+- Document: [`docs/downloaded-models.md`](downloaded-models.md); Agent JSON: [JSON](downloaded-models.agent.json)
+- Document: [`docs/empty-pretrained-parameters.md`](empty-pretrained-parameters.md); Agent JSON: [JSON](empty-pretrained-parameters.agent.json)
+- Document: [`docs/flux1-schnell.md`](flux1-schnell.md); Agent JSON: [JSON](flux1-schnell.agent.json)
+- Document: [`docs/generation-composition.md`](generation-composition.md); Agent JSON: [JSON](generation-composition.agent.json)
+- Document: [`docs/generation-defaults.md`](generation-defaults.md); Agent JSON: [JSON](generation-defaults.agent.json)
+- Document: [`docs/generation-io-native.md`](generation-io-native.md); Agent JSON: [JSON](generation-io-native.agent.json)
+- Document: [`docs/generation-parameters.md`](generation-parameters.md); Agent JSON: [JSON](generation-parameters.agent.json)
+- Document: [`docs/generic-diffusers.md`](generic-diffusers.md); Agent JSON: [JSON](generic-diffusers.agent.json)
+- Document: [`docs/hardware-compute.md`](hardware-compute.md); Agent JSON: [JSON](hardware-compute.agent.json)
+- Document: [`docs/hires-fix.md`](hires-fix.md); Agent JSON: [JSON](hires-fix.agent.json)
+- Document: [`docs/image-parameters.md`](image-parameters.md); Agent JSON: [JSON](image-parameters.agent.json)
+- Document: [`docs/inference-worker.md`](inference-worker.md); Agent JSON: [JSON](inference-worker.agent.json)
+- Document: [`docs/installation.md`](installation.md); Agent JSON: [JSON](installation.agent.json)
+- Document: [`docs/interpolator-video.md`](interpolator-video.md); Agent JSON: [JSON](interpolator-video.agent.json)
+- Document: [`docs/krea2.md`](krea2.md); Agent JSON: [JSON](krea2.agent.json)
+- Document: [`docs/live-previews.md`](live-previews.md); Agent JSON: [JSON](live-previews.agent.json)
+- Document: [`docs/local-image-generation.md`](local-image-generation.md); Agent JSON: [JSON](local-image-generation.agent.json)
+- Document: [`docs/local-model-generation.md`](local-model-generation.md); Agent JSON: [JSON](local-model-generation.agent.json)
+- Document: [`docs/lora.md`](lora.md); Agent JSON: [JSON](lora.agent.json)
+- Document: [`docs/managed-comfyui-image.md`](managed-comfyui-image.md); Agent JSON: [JSON](managed-comfyui-image.agent.json)
+- Document: [`docs/model-calibration.md`](model-calibration.md); Agent JSON: [JSON](model-calibration.agent.json)
+- Document: [`docs/model-conversion.md`](model-conversion.md); Agent JSON: [JSON](model-conversion.agent.json)
+- Document: [`docs/model-families.md`](model-families.md); Agent JSON: [JSON](model-families.agent.json)
+- Document: [`docs/model-hash-cache.md`](model-hash-cache.md); Agent JSON: [JSON](model-hash-cache.agent.json)
+- Document: [`docs/model-inputs.md`](model-inputs.md); Agent JSON: [JSON](model-inputs.agent.json)
+- Document: [`docs/model-merging.md`](model-merging.md); Agent JSON: [JSON](model-merging.agent.json)
+- Document: [`docs/model-packaging.md`](model-packaging.md); Agent JSON: [JSON](model-packaging.agent.json)
+- Document: [`docs/model-sources.md`](model-sources.md); Agent JSON: [JSON](model-sources.agent.json)
+- Document: [`docs/native-image-generation.md`](native-image-generation.md); Agent JSON: [JSON](native-image-generation.agent.json)
+- Document: [`docs/neural-accelerators.md`](neural-accelerators.md); Agent JSON: [JSON](neural-accelerators.agent.json)
+- Document: [`docs/pose-preprocessing.md`](pose-preprocessing.md); Agent JSON: [JSON](pose-preprocessing.agent.json)
+- Document: [`docs/radeon-rocm.md`](radeon-rocm.md); Agent JSON: [JSON](radeon-rocm.agent.json)
+- Document: [`docs/resident-worker-performance.md`](resident-worker-performance.md); Agent JSON: [JSON](resident-worker-performance.agent.json)
+- Document: [`docs/stable-diffusion-v1.md`](stable-diffusion-v1.md); Agent JSON: [JSON](stable-diffusion-v1.agent.json)
+- Document: [`docs/stable-diffusion-xl.md`](stable-diffusion-xl.md); Agent JSON: [JSON](stable-diffusion-xl.agent.json)
+- Document: [`docs/standalone-validation.md`](standalone-validation.md); Agent JSON: [JSON](standalone-validation.agent.json)
+- Document: [`docs/temporal-video.md`](temporal-video.md); Agent JSON: [JSON](temporal-video.agent.json)
+- Document: [`docs/text-embeddings.md`](text-embeddings.md); Agent JSON: [JSON](text-embeddings.agent.json)
+- Document: [`reference/coreml/README.md`](../reference/coreml/README.md); Agent JSON: [JSON](mirrors/Reference/Coreml/README.agent.json)
+- Document: [`reference/diffusers/README.md`](../reference/diffusers/README.md); Agent JSON: [JSON](mirrors/Reference/Diffusers/README.agent.json)
+- Document: [`reference/diffusers/configs/sdxl/LICENSE.md`](../reference/diffusers/configs/sdxl/LICENSE.md); Agent JSON: [JSON](mirrors/Reference/Diffusers/Configs/Sdxl/LICENSE.agent.json)
+- Document: [`resources/README.md`](../resources/README.md); Agent JSON: [JSON](mirrors/Resources/README.agent.json)
+- Document: [`resources/text_encoders/NOTICE.md`](../resources/text_encoders/NOTICE.md); Agent JSON: [JSON](mirrors/Resources/Text_encoders/NOTICE.agent.json)
+- Document: [`resources/vae/flux1/NOTICE.md`](../resources/vae/flux1/NOTICE.md); Agent JSON: [JSON](mirrors/Resources/Vae/Flux1/NOTICE.agent.json)
+- Document: [`resources/vae/flux2/LICENSE.md`](../resources/vae/flux2/LICENSE.md); Agent JSON: [JSON](mirrors/Resources/Vae/Flux2/LICENSE.agent.json)
+- Document: [`resources/vae/flux2/README.md`](../resources/vae/flux2/README.md); Agent JSON: [JSON](mirrors/Resources/Vae/Flux2/README.agent.json)
+- Document: [`resources/vae/sdxl/README.md`](../resources/vae/sdxl/README.md); Agent JSON: [JSON](mirrors/Resources/Vae/Sdxl/README.agent.json)
+- Document: [`resources/vae/wan/NOTICE.md`](../resources/vae/wan/NOTICE.md); Agent JSON: [JSON](mirrors/Resources/Vae/Wan/NOTICE.agent.json)
 <!-- workspace-docs:document-map:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-10 02:09 KST · 모듈 라이선스와 제품 라이선스 범위 정리
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-10T02:09:00+09:00 | 라이선스 고지와 문서 색인 동기화.

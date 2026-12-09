@@ -15,7 +15,8 @@ class FluxTokenizerTests(unittest.TestCase):
         import resource_fixture
         with resource_fixture.TemporaryDirectory(prefix='flux-tokenizers-') as temporary:
             root = Path(temporary)
-            args = SimpleNamespace(pipeline_class=None, inputs={}, generation_resources=None)
+            # Opt in to the caller-owned catalog when exercising fallback.
+            args = SimpleNamespace(pipeline_class=None, inputs={}, generation_resources=ROOT / 'resources')
             index = {'_class_name': 'FluxPipeline', 'tokenizer': ['transformers', 'CLIPTokenizer'],
                      'tokenizer_2': ['transformers', 'T5TokenizerFast']}
             selected, status = flux_tokenizer.resolve(args, index, root)

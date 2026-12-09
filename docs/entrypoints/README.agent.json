@@ -10,11 +10,11 @@
   },
   "source": {
     "path": "README.md",
-    "sha256": "cb66af878d390b061649db55941747ae2b76ebce67f1b5bd1c8f21e996f49c89",
-    "bytes": 31076,
-    "line_count": 564,
+    "sha256": "1980a9736b0bf582626206c0898073e48db8073c56b86fc01de40522230f201b",
+    "bytes": 31090,
+    "line_count": 572,
     "encoding": "utf-8",
-    "language": "ko"
+    "language": "en"
   },
   "document": {
     "title": "iiLocalDiffusion",
@@ -56,217 +56,217 @@
       "id": "b000005",
       "kind": "paragraph",
       "start_line": 6,
-      "end_line": 9,
-      "raw": "[Model inspection and user modality overrides](docs/ModelInspection.md) separate\nstorage roles from image/video/audio/language outputs. LTX 2 single-file packages\nare recognized from bounded metadata and run through the [native video adapter](docs/NativeVideo.md),\nwithout introducing Qt dependencies or changing the image ABI.\n"
+      "end_line": 8,
+      "raw": "[Selection-based image generation](docs/image-filter-generation.md) provides\ntyped C++ and Python filter requests, backend capability resolution, masked\nconditioning, native execution, and detached patch/full-image outputs.\n"
     },
     {
       "id": "b000006",
       "kind": "blank",
-      "start_line": 10,
-      "end_line": 10,
+      "start_line": 9,
+      "end_line": 9,
       "raw": "\n"
     },
     {
       "id": "b000007",
       "kind": "paragraph",
-      "start_line": 11,
-      "end_line": 11,
-      "raw": "[Windows build and execution](docs/WindowsBuildAndRun.md)\n"
+      "start_line": 10,
+      "end_line": 13,
+      "raw": "[Model inspection and user modality overrides](docs/ModelInspection.md) separate\nstorage roles from image/video/audio/language outputs. LTX 2 single-file packages\nare recognized from bounded metadata and run through the [native video adapter](docs/NativeVideo.md),\nwithout introducing Qt dependencies or changing the image ABI.\n"
     },
     {
       "id": "b000008",
       "kind": "blank",
-      "start_line": 12,
-      "end_line": 12,
+      "start_line": 14,
+      "end_line": 14,
       "raw": "\n"
     },
     {
       "id": "b000009",
       "kind": "paragraph",
-      "start_line": 13,
-      "end_line": 25,
-      "raw": "Windows model signatures snapshot their change token through iiFileProviderNative\n0.8.2 under its metadata publication lock. Provider preview metadata therefore does\nnot invalidate an unchanged model, while content edits with restored timestamps\nstill invalidate the cache. `InferenceCacheTests` covers both operations.\nWindows signatures use the serialized native change clock instead of a separate\nmtime sample, because NTFS alternate-stream publication restores mtime after its\nwrite. The normalized clock still detects restored-mtime content edits.\nThe installed-consumer test inherits the SDK build configuration and on Windows\nloads DLLs from its relocated installation before other SDK installations.\nWorker test fixtures use provider temporary directories so cleanup cancels queued\npreview work before removing their outputs, including Windows NTFS companions.\nHash-only resource audits load tensor libraries only when an embedding source\nrequires tensor verification. Text encoder identity checks work without PyTorch.\n"
+      "start_line": 15,
+      "end_line": 15,
+      "raw": "[Windows build and execution](docs/WindowsBuildAndRun.md)\n"
     },
     {
       "id": "b000010",
       "kind": "blank",
-      "start_line": 26,
-      "end_line": 26,
+      "start_line": 16,
+      "end_line": 16,
       "raw": "\n"
     },
     {
       "id": "b000011",
       "kind": "paragraph",
-      "start_line": 27,
+      "start_line": 17,
       "end_line": 29,
-      "raw": "Package release: **0.6.2** (2026-10-19). This patch packages the current\nsource snapshot; build, test and installation evidence is recorded in the SDK\npatch-release report. Earlier versioned feature notes remain historical.\n"
+      "raw": "Windows model signatures snapshot their change token through iiFileProviderNative\n0.8.2 under its metadata publication lock. Provider preview metadata therefore does\nnot invalidate an unchanged model, while content edits with restored timestamps\nstill invalidate the cache. `InferenceCacheTests` covers both operations.\nWindows signatures use the serialized native change clock instead of a separate\nmtime sample, because NTFS alternate-stream publication restores mtime after its\nwrite. The normalized clock still detects restored-mtime content edits.\nThe installed-consumer test inherits the SDK build configuration and on Windows\nloads DLLs from its relocated installation before other SDK installations.\nWorker test fixtures use provider temporary directories so cleanup cancels queued\npreview work before removing their outputs, including Windows NTFS companions.\nHash-only resource audits load tensor libraries only when an embedding source\nrequires tensor verification. Text encoder identity checks work without PyTorch.\n"
     },
     {
       "id": "b000012",
       "kind": "blank",
       "start_line": 30,
-      "end_line": 31,
-      "raw": "\n\n"
+      "end_line": 30,
+      "raw": "\n"
     },
     {
       "id": "b000013",
       "kind": "paragraph",
-      "start_line": 32,
-      "end_line": 32,
-      "raw": "Qwen Image RGB · SDXL · FLUX.1 · FLUX.2 model omits the VAE parameter and if the model also lacks a VAE, the native and Diffusers loaders automatically use the per-family [VAE](docs/generation-defaults.md#vae-자동-폴백). It includes original weights, settings, deployment licenses, and sources in the bundle. Built-in VAE and explicit selection take precedence, different latent space VAEs are not mixed, and RGBA Layered is excluded.\n"
+      "start_line": 31,
+      "end_line": 33,
+      "raw": "Package release: **0.6.2** (2026-10-19). This patch packages the current\nsource snapshot; build, test and installation evidence is recorded in the SDK\npatch-release report. Earlier versioned feature notes remain historical.\n"
     },
     {
       "id": "b000014",
       "kind": "blank",
-      "start_line": 33,
-      "end_line": 33,
-      "raw": "\n"
+      "start_line": 34,
+      "end_line": 35,
+      "raw": "\n\n"
     },
     {
       "id": "b000015",
       "kind": "paragraph",
-      "start_line": 34,
-      "end_line": 36,
-      "raw": "Image generation uses [bundled negative embeddings](docs/generation-defaults.md).\nSDXL automatically loads all seven negative embeddings; no LoRA is selected automatically.\nExplicit LoRAs remain supported. Native and Python generators share the installed resource manifest.\n"
+      "start_line": 36,
+      "end_line": 39,
+      "raw": "The installed and source-default generation catalogs contain no pretrained model\nweights, negative embeddings, LoRAs, text encoders, or VAE fallbacks. Callers\nsupply a complete model or the required components explicitly. An independently\nmanaged catalog can still be selected explicitly; see [generation resources](docs/generation-defaults.md).\n"
     },
     {
       "id": "b000016",
       "kind": "blank",
-      "start_line": 37,
-      "end_line": 37,
+      "start_line": 40,
+      "end_line": 40,
       "raw": "\n"
     },
     {
       "id": "b000017",
       "kind": "paragraph",
-      "start_line": 38,
-      "end_line": 42,
-      "raw": "LoRA loading also covers generic SD2/SD3/FLUX and other built-in Diffusers image\npipelines with compatible adapter loaders, plus SD/SDXL/FLUX Deforum frames.\nFamily-specific defaults, activation checks, and examples are described in\n[the LoRA contract](docs/lora.md). The supplied SDXL adapter still requires an\nSDXL base; other architectures use their own compatible adapters.\n"
+      "start_line": 41,
+      "end_line": 45,
+      "raw": "LoRA loading also covers generic SD2/SD3/FLUX and other built-in Diffusers image\npipelines with compatible adapter loaders, plus SD/SDXL/FLUX Deforum frames.\nFamily-specific defaults, activation checks, and examples are described in\n[the LoRA contract](docs/lora.md). A selected SDXL adapter requires an\nSDXL base; other architectures use their own compatible adapters.\n"
     },
     {
       "id": "b000018",
       "kind": "blank",
-      "start_line": 43,
-      "end_line": 43,
+      "start_line": 46,
+      "end_line": 46,
       "raw": "\n"
     },
     {
       "id": "b000019",
       "kind": "paragraph",
-      "start_line": 44,
-      "end_line": 44,
+      "start_line": 47,
+      "end_line": 47,
       "raw": "App consumers can also use [in-process native image inference](docs/native-image-generation.md), including iOS builds with `IILD_ENABLE_NATIVE_DIFFUSION=ON`, and [pluggable image upscalers](docs/native-image-generation.md#업스케일러-호환성-계약) with Hires integration, tiled SRVGG/SwinIR CPU and optional Metal, DirectX 12, and Vulkan acceleration, resource limits and cancellation.\n"
     },
     {
       "id": "b000020",
       "kind": "blank",
-      "start_line": 45,
-      "end_line": 45,
+      "start_line": 48,
+      "end_line": 48,
       "raw": "\n"
     },
     {
       "id": "b000021",
       "kind": "paragraph",
-      "start_line": 46,
-      "end_line": 48,
+      "start_line": 49,
+      "end_line": 51,
       "raw": "See [architecture-aware backend routing](docs/backend-routing.md) for SD1/2/XL/3,\nFLUX.1/Krea, FLUX.2/Klein, Z-Image, Qwen Image, Chroma, Krea 2 and Anima,\nsplit checkpoint components, native APIs and unified output publication.\n"
     },
     {
       "id": "b000022",
       "kind": "blank",
-      "start_line": 49,
-      "end_line": 49,
+      "start_line": 52,
+      "end_line": 52,
       "raw": "\n"
     },
     {
       "id": "b000023",
       "kind": "paragraph",
-      "start_line": 50,
-      "end_line": 54,
-      "raw": "The [iisacc Krea 2 ecosystem contract](docs/krea2.md) separates Raw/Turbo defaults,\nFP32/BF16 reference execution, compatible VAE/text conditioning, reproducible\nflow schedules, and the additive native V3 sampling API.\nThe generic runner can also mount the SDK's existing Qwen3-VL text-encoder\nweights when a Krea 2 package has no encoder; it still needs the model's local tokenizer.\n"
+      "start_line": 53,
+      "end_line": 57,
+      "raw": "The [iisacc Krea 2 ecosystem contract](docs/krea2.md) separates Raw/Turbo defaults,\nFP32/BF16 reference execution, compatible VAE/text conditioning, reproducible\nflow schedules, and the additive native V3 sampling API.\nKrea 2 packages require a caller-supplied compatible text encoder and tokenizer\nwhen those components are absent from the selected model.\n"
     },
     {
       "id": "b000024",
       "kind": "blank",
-      "start_line": 55,
-      "end_line": 55,
+      "start_line": 58,
+      "end_line": 58,
       "raw": "\n"
     },
     {
       "id": "b000025",
       "kind": "paragraph",
-      "start_line": 56,
-      "end_line": 58,
+      "start_line": 59,
+      "end_line": 61,
       "raw": "App consumers can use [resident inference sessions](docs/inference-worker.md)\nthrough `iild-generate --worker` to reuse Python initialization, unchanged model\nhashes and compatible prepared image pipelines across sequential requests.\n"
     },
     {
       "id": "b000026",
       "kind": "blank",
-      "start_line": 59,
-      "end_line": 59,
+      "start_line": 62,
+      "end_line": 62,
       "raw": "\n"
     },
     {
       "id": "b000027",
       "kind": "paragraph",
-      "start_line": 60,
-      "end_line": 65,
+      "start_line": 63,
+      "end_line": 68,
       "raw": "[Local model merging](docs/model-merging.md) is available through `iild-merge`\nand Python `merge_models(base_model, additional_model, ...)`. Both model inputs\nare required; weights and further models are optional. It supports weighted sums\nand direct weighted subtraction of matching checkpoints or Diffusers packages,\nwith one or more LoRAs as additional materials, including checkpoint/LoRA mixtures.\nLoRA deltas are fused into the output; originals and source/output provenance are preserved.\n"
     },
     {
       "id": "b000028",
       "kind": "blank",
-      "start_line": 66,
-      "end_line": 66,
+      "start_line": 69,
+      "end_line": 69,
       "raw": "\n"
     },
     {
       "id": "b000029",
       "kind": "paragraph",
-      "start_line": 67,
-      "end_line": 71,
+      "start_line": 70,
+      "end_line": 74,
       "raw": "[DiT-standard conversion](docs/model-conversion.md) is available through\n`iild-convert`. A user-selected Tsubaki checkpoint defines the executable output\ncontract; SD 1.5, SDXL/Haruka/Hoshino/Illustrious, DiT/Tsubaki and Reference Pro\nsources are normalized to that contract so the resulting DiT checkpoints can be\nfed directly to `iild-merge`.\n"
     },
     {
       "id": "b000030",
       "kind": "blank",
-      "start_line": 72,
-      "end_line": 72,
+      "start_line": 75,
+      "end_line": 75,
       "raw": "\n"
     },
     {
       "id": "b000031",
       "kind": "paragraph",
-      "start_line": 73,
-      "end_line": 76,
+      "start_line": 76,
+      "end_line": 79,
       "raw": "iiLocalDiffusion is a C++ runtime for assembling local generative-model\ncomponents and orchestrating inference. It does not implement tensor storage,\nmatrix multiplication, convolution, attention kernels, or device command\nexecution.\n"
     },
     {
       "id": "b000032",
       "kind": "blank",
-      "start_line": 77,
-      "end_line": 77,
+      "start_line": 80,
+      "end_line": 80,
       "raw": "\n"
     },
     {
       "id": "b000033",
       "kind": "paragraph",
-      "start_line": 78,
-      "end_line": 87,
+      "start_line": 81,
+      "end_line": 90,
       "raw": "The current `0.3.0` milestone recognizes three pinned Diffusers reference\ncontracts: Stable Diffusion v1, Stable Diffusion XL Base 1.0, and\nFLUX.1-schnell. Its inspector validates metadata and artifact paths without\nloading tensors. Native component computation uses MLX 0.32.2 with Metal\nor CUDA, or optional LibTorch with AMD ROCm: `LinearLayer` executes batched neural operations from caller-provided\nor named safetensors weights. `CoreMLModel` executes explicitly supplied\ncompiled Core ML components with Neural Engine plan checks. CUDA Tensor Core\neligibility and FP16/BF16/TF32 policies are exposed separately from measured\nhardware utilization. Complete image generation remains in the\nindependent Python oracle, not the C++ library.\n"
     },
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 88,
-      "end_line": 88,
+      "start_line": 91,
+      "end_line": 91,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "heading",
-      "start_line": 89,
-      "end_line": 89,
+      "start_line": 92,
+      "end_line": 92,
       "raw": "## Install for local use\n",
       "level": 2,
       "title": "Install for local use"
@@ -274,29 +274,29 @@
     {
       "id": "b000036",
       "kind": "blank",
-      "start_line": 90,
-      "end_line": 90,
+      "start_line": 93,
+      "end_line": 93,
       "raw": "\n"
     },
     {
       "id": "b000037",
       "kind": "paragraph",
-      "start_line": 91,
-      "end_line": 91,
+      "start_line": 94,
+      "end_line": 94,
       "raw": "From this repository, install into `~/.local/SDK/iiLocalDiffusion`:\n"
     },
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 92,
-      "end_line": 92,
+      "start_line": 95,
+      "end_line": 95,
       "raw": "\n"
     },
     {
       "id": "b000039",
       "kind": "fenced_code",
-      "start_line": 93,
-      "end_line": 97,
+      "start_line": 96,
+      "end_line": 100,
       "raw": "```bash\n./install.sh\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-run\" devices\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-generate\" --list-base-models\n```\n",
       "language": "bash",
       "code": "./install.sh\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-run\" devices\n\"$HOME/.local/SDK/iiLocalDiffusion/bin/iild-generate\" --list-base-models\n",
@@ -305,29 +305,29 @@
     {
       "id": "b000040",
       "kind": "blank",
-      "start_line": 98,
-      "end_line": 98,
+      "start_line": 101,
+      "end_line": 101,
       "raw": "\n"
     },
     {
       "id": "b000041",
       "kind": "paragraph",
-      "start_line": 99,
-      "end_line": 103,
+      "start_line": 102,
+      "end_line": 106,
       "raw": "The installer builds Release, runs CTest, installs the C++ package and Python\nentry point, and reuses the existing local Python environment and model/runtime\ncache. It preserves configured native backend options. See\n[local installation](docs/installation.md) for the prefix layout, CMake consumer\nsetup, interpreter selection, and the source/runtime paths to retain.\n"
     },
     {
       "id": "b000042",
       "kind": "blank",
-      "start_line": 104,
-      "end_line": 104,
+      "start_line": 107,
+      "end_line": 107,
       "raw": "\n"
     },
     {
       "id": "b000043",
       "kind": "heading",
-      "start_line": 105,
-      "end_line": 105,
+      "start_line": 108,
+      "end_line": 108,
       "raw": "## Build and test\n",
       "level": 2,
       "title": "Build and test"
@@ -335,30 +335,30 @@
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 106,
-      "end_line": 106,
+      "start_line": 109,
+      "end_line": 109,
       "raw": "\n"
     },
     {
       "id": "b000045",
       "kind": "paragraph",
-      "start_line": 107,
-      "end_line": 107,
+      "start_line": 110,
+      "end_line": 110,
       "raw": "Requirements:\n"
     },
     {
       "id": "b000046",
       "kind": "blank",
-      "start_line": 108,
-      "end_line": 108,
+      "start_line": 111,
+      "end_line": 111,
       "raw": "\n"
     },
     {
       "id": "b000047",
       "kind": "list",
-      "start_line": 109,
-      "end_line": 116,
-      "raw": "- CMake 3.31 or newer\n- a C++20 compiler\n- pkg-config\n- json-c 0.18 or newer\n- for the default native runtime: Apple Silicon with the Xcode Metal compiler,\n  or Linux with a CUDA toolkit, cuDNN, and BLAS/LAPACK development libraries\n- for Apple Core ML support: a macOS SDK exposing Core ML's macOS 14.4 APIs\n- for optional Radeon execution: a compatible HIP-enabled LibTorch SDK (2.x, >=2.9), AMD driver and supported GPU/OS\n",
+      "start_line": 112,
+      "end_line": 120,
+      "raw": "- CMake 3.31 or newer\n- a C++23 compiler\n- iiSDKCore 0.20 Contracts and iiFileProvider Native 0.8.2\n- pkg-config\n- json-c 0.18 or newer\n- for the default native runtime: Apple Silicon with the Xcode Metal compiler,\n  or Linux with a CUDA toolkit, cuDNN, and BLAS/LAPACK development libraries\n- for Apple Core ML support: a macOS SDK exposing Core ML's macOS 14.4 APIs\n- for optional Radeon execution: a compatible HIP-enabled LibTorch SDK (2.x, >=2.9), AMD driver and supported GPU/OS\n",
       "items": [
         {
           "marker": "-",
@@ -367,7 +367,12 @@
         },
         {
           "marker": "-",
-          "text": "a C++20 compiler",
+          "text": "a C++23 compiler",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "iiSDKCore 0.20 Contracts and iiFileProvider Native 0.8.2",
           "checked": null
         },
         {
@@ -382,7 +387,7 @@
         },
         {
           "marker": "-",
-          "text": "for the default native runtime: Apple Silicon with the Xcode Metal compiler,",
+          "text": "for the default native runtime: Apple Silicon with the Xcode Metal compiler, or Linux with a CUDA toolkit, cuDNN, and BLAS/LAPACK development libraries",
           "checked": null
         },
         {
@@ -400,43 +405,43 @@
     {
       "id": "b000048",
       "kind": "blank",
-      "start_line": 117,
-      "end_line": 117,
+      "start_line": 121,
+      "end_line": 121,
       "raw": "\n"
     },
     {
       "id": "b000049",
       "kind": "paragraph",
-      "start_line": 118,
-      "end_line": 121,
+      "start_line": 122,
+      "end_line": 125,
       "raw": "The build prefers json-c's CMake package and falls back to pkg-config. MLX and\nits source dependencies are fetched at pinned versions and archive hashes.\nOn Apple Silicon, `xcrun metal --version` must succeed; merely installing the\ncommand-line shim is insufficient. See [hardware setup](docs/hardware-compute.md).\n"
     },
     {
       "id": "b000050",
       "kind": "blank",
-      "start_line": 122,
-      "end_line": 122,
+      "start_line": 126,
+      "end_line": 126,
       "raw": "\n"
     },
     {
       "id": "b000051",
       "kind": "paragraph",
-      "start_line": 123,
-      "end_line": 123,
+      "start_line": 127,
+      "end_line": 127,
       "raw": "Use only the repository's `build/` directory:\n"
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 124,
-      "end_line": 124,
+      "start_line": 128,
+      "end_line": 128,
       "raw": "\n"
     },
     {
       "id": "b000053",
       "kind": "fenced_code",
-      "start_line": 125,
-      "end_line": 129,
+      "start_line": 129,
+      "end_line": 133,
       "raw": "```bash\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n```\n",
       "language": "bash",
       "code": "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n",
@@ -445,43 +450,43 @@
     {
       "id": "b000054",
       "kind": "blank",
-      "start_line": 130,
-      "end_line": 130,
+      "start_line": 134,
+      "end_line": 134,
       "raw": "\n"
     },
     {
       "id": "b000055",
       "kind": "paragraph",
-      "start_line": 131,
-      "end_line": 137,
+      "start_line": 135,
+      "end_line": 141,
       "raw": "The test suite also installs the library under `build/`, relocates the prefix,\nconfigures a clean consumer with `find_package(iiLocalDiffusion)`, and runs\nboth metadata inspection and native computation. For a metadata-only build,\nconfigure with `-DIILD_ENABLE_MLX=OFF -DIILD_ENABLE_COREML=OFF -DIILD_ENABLE_LIBTORCH=OFF`.\nOn macOS, CTest removes inherited `DYLD_*` library/framework overrides within\ntest processes so an older installed SDK cannot replace the newly built or\nrelocated library. The user's shell configuration is not modified.\n"
     },
     {
       "id": "b000056",
       "kind": "blank",
-      "start_line": 138,
-      "end_line": 138,
+      "start_line": 142,
+      "end_line": 142,
       "raw": "\n"
     },
     {
       "id": "b000057",
       "kind": "paragraph",
-      "start_line": 139,
-      "end_line": 139,
+      "start_line": 143,
+      "end_line": 143,
       "raw": "Discover hardware and execute a verified native batched linear operation:\n"
     },
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 140,
-      "end_line": 140,
+      "start_line": 144,
+      "end_line": 144,
       "raw": "\n"
     },
     {
       "id": "b000059",
       "kind": "fenced_code",
-      "start_line": 141,
-      "end_line": 144,
+      "start_line": 145,
+      "end_line": 148,
       "raw": "```bash\n./build/iild-run devices\n./build/iild-run compute\n```\n",
       "language": "bash",
       "code": "./build/iild-run devices\n./build/iild-run compute\n",
@@ -490,57 +495,57 @@
     {
       "id": "b000060",
       "kind": "blank",
-      "start_line": 145,
-      "end_line": 145,
+      "start_line": 149,
+      "end_line": 149,
       "raw": "\n"
     },
     {
       "id": "b000061",
       "kind": "paragraph",
-      "start_line": 146,
-      "end_line": 152,
+      "start_line": 150,
+      "end_line": 156,
       "raw": "Native computation and Python generation default to GPU-required automatic\nselection: an available CUDA/ROCm GPU, otherwise Metal. CPU is used only when\nexplicitly selected, either alone or as an opt-in cooperating device. An\nunavailable accelerator or failed operation is not\nsilently retried on CPU. Metal/CUDA/ROCm are backends; MLX and LibTorch are runtimes,\nnot device-name aliases. See [hardware compute](docs/hardware-compute.md)\nfor the C++ API, platform options, verification, and remaining limitations.\n"
     },
     {
       "id": "b000062",
       "kind": "blank",
-      "start_line": 153,
-      "end_line": 153,
+      "start_line": 157,
+      "end_line": 157,
       "raw": "\n"
     },
     {
       "id": "b000063",
       "kind": "paragraph",
-      "start_line": 154,
-      "end_line": 157,
+      "start_line": 158,
+      "end_line": 161,
       "raw": "Radeon uses `--device rocm`. The Python path requires an AMD HIP PyTorch\ndistribution; native C++ additionally enables `IILD_ENABLE_LIBTORCH=ON` with\nthat SDK's CMake package. Model/VAE/LoRA/ControlNet arguments, CPU prompt encoding, and\nRAM offload remain available. See [Radeon setup and hardware checks](docs/radeon-rocm.md).\n"
     },
     {
       "id": "b000064",
       "kind": "blank",
-      "start_line": 158,
-      "end_line": 158,
+      "start_line": 162,
+      "end_line": 162,
       "raw": "\n"
     },
     {
       "id": "b000065",
       "kind": "paragraph",
-      "start_line": 159,
-      "end_line": 159,
+      "start_line": 163,
+      "end_line": 163,
       "raw": "Use CPU and GPU together, with weights retained in RAM and bounded GPU staging:\n"
     },
     {
       "id": "b000066",
       "kind": "blank",
-      "start_line": 160,
-      "end_line": 160,
+      "start_line": 164,
+      "end_line": 164,
       "raw": "\n"
     },
     {
       "id": "b000067",
       "kind": "fenced_code",
-      "start_line": 161,
-      "end_line": 163,
+      "start_line": 165,
+      "end_line": 167,
       "raw": "```bash\n./build/iild-run compute --cpu-share 0.25 --weight-storage ram --gpu-weight-mib 64\n```\n",
       "language": "bash",
       "code": "./build/iild-run compute --cpu-share 0.25 --weight-storage ram --gpu-weight-mib 64\n",
@@ -549,43 +554,43 @@
     {
       "id": "b000068",
       "kind": "blank",
-      "start_line": 164,
-      "end_line": 164,
-      "raw": "\n"
-    },
-    {
-      "id": "b000069",
-      "kind": "paragraph",
-      "start_line": 165,
-      "end_line": 167,
-      "raw": "The CPU computes a share of the linear layer's output features, concurrently\nwith the GPU's remaining share. RAM stores weights; it is not an arithmetic\ndevice. The budget limits a staged weight/bias block, not total process memory.\n"
-    },
-    {
-      "id": "b000070",
-      "kind": "blank",
       "start_line": 168,
       "end_line": 168,
       "raw": "\n"
     },
     {
-      "id": "b000071",
+      "id": "b000069",
       "kind": "paragraph",
       "start_line": 169,
-      "end_line": 169,
+      "end_line": 171,
+      "raw": "The CPU computes a share of the linear layer's output features, concurrently\nwith the GPU's remaining share. RAM stores weights; it is not an arithmetic\ndevice. The budget limits a staged weight/bias block, not total process memory.\n"
+    },
+    {
+      "id": "b000070",
+      "kind": "blank",
+      "start_line": 172,
+      "end_line": 172,
+      "raw": "\n"
+    },
+    {
+      "id": "b000071",
+      "kind": "paragraph",
+      "start_line": 173,
+      "end_line": 173,
       "raw": "Use eligible matrix precision or an explicitly compiled Neural Engine component:\n"
     },
     {
       "id": "b000072",
       "kind": "blank",
-      "start_line": 170,
-      "end_line": 170,
+      "start_line": 174,
+      "end_line": 174,
       "raw": "\n"
     },
     {
       "id": "b000073",
       "kind": "fenced_code",
-      "start_line": 171,
-      "end_line": 174,
+      "start_line": 175,
+      "end_line": 178,
       "raw": "```bash\n./build/iild-run compute --precision fp16\n./build/iild-run neural-compute --model /absolute/path/component.mlmodelc\n```\n",
       "language": "bash",
       "code": "./build/iild-run compute --precision fp16\n./build/iild-run neural-compute --model /absolute/path/component.mlmodelc\n",
@@ -594,43 +599,43 @@
     {
       "id": "b000074",
       "kind": "blank",
-      "start_line": 175,
-      "end_line": 175,
+      "start_line": 179,
+      "end_line": 179,
       "raw": "\n"
     },
     {
       "id": "b000075",
       "kind": "paragraph",
-      "start_line": 176,
-      "end_line": 180,
+      "start_line": 180,
+      "end_line": 184,
       "raw": "Core ML defaults to CPU + Neural Engine, with at least one ANE-preferred\noperation required in its anticipated plan. This is independent of MLX and\ndoes not move the Python diffusion pipeline onto ANE. See\n[Neural Engine / Tensor Cores](docs/neural-accelerators.md) and\n[named-weight conversion](reference/coreml/README.md).\n"
     },
     {
       "id": "b000076",
       "kind": "blank",
-      "start_line": 181,
-      "end_line": 181,
+      "start_line": 185,
+      "end_line": 185,
       "raw": "\n"
     },
     {
       "id": "b000077",
       "kind": "paragraph",
-      "start_line": 182,
-      "end_line": 182,
+      "start_line": 186,
+      "end_line": 186,
       "raw": "Inspect a local Diffusers model package:\n"
     },
     {
       "id": "b000078",
       "kind": "blank",
-      "start_line": 183,
-      "end_line": 183,
+      "start_line": 187,
+      "end_line": 187,
       "raw": "\n"
     },
     {
       "id": "b000079",
       "kind": "fenced_code",
-      "start_line": 184,
-      "end_line": 186,
+      "start_line": 188,
+      "end_line": 190,
       "raw": "```bash\n./build/iild-run inspect /path/to/diffusers-model-package\n```\n",
       "language": "bash",
       "code": "./build/iild-run inspect /path/to/diffusers-model-package\n",
@@ -639,29 +644,29 @@
     {
       "id": "b000080",
       "kind": "blank",
-      "start_line": 187,
-      "end_line": 187,
+      "start_line": 191,
+      "end_line": 191,
       "raw": "\n"
     },
     {
       "id": "b000081",
       "kind": "paragraph",
-      "start_line": 188,
-      "end_line": 188,
+      "start_line": 192,
+      "end_line": 192,
       "raw": "The repository includes a metadata-only fixture for a quick CLI smoke test:\n"
     },
     {
       "id": "b000082",
       "kind": "blank",
-      "start_line": 189,
-      "end_line": 189,
+      "start_line": 193,
+      "end_line": 193,
       "raw": "\n"
     },
     {
       "id": "b000083",
       "kind": "fenced_code",
-      "start_line": 190,
-      "end_line": 194,
+      "start_line": 194,
+      "end_line": 198,
       "raw": "```bash\n./build/iild-run inspect tests/fixtures/sd-v1-manifest\n./build/iild-run inspect tests/fixtures/sdxl-base-manifest\n./build/iild-run inspect tests/fixtures/flux1-schnell-manifest\n```\n",
       "language": "bash",
       "code": "./build/iild-run inspect tests/fixtures/sd-v1-manifest\n./build/iild-run inspect tests/fixtures/sdxl-base-manifest\n./build/iild-run inspect tests/fixtures/flux1-schnell-manifest\n",
@@ -670,29 +675,29 @@
     {
       "id": "b000084",
       "kind": "blank",
-      "start_line": 195,
-      "end_line": 195,
-      "raw": "\n"
-    },
-    {
-      "id": "b000085",
-      "kind": "paragraph",
-      "start_line": 196,
-      "end_line": 198,
-      "raw": "Those fixtures contain placeholder files, not model tensors. Likewise, a\nsuccessful `inspect` result means that metadata and required artifact paths are\nconsistent; it does not mean the weights were parsed or inference succeeded.\n"
-    },
-    {
-      "id": "b000086",
-      "kind": "blank",
       "start_line": 199,
       "end_line": 199,
       "raw": "\n"
     },
     {
+      "id": "b000085",
+      "kind": "paragraph",
+      "start_line": 200,
+      "end_line": 202,
+      "raw": "Those fixtures contain placeholder files, not model tensors. Likewise, a\nsuccessful `inspect` result means that metadata and required artifact paths are\nconsistent; it does not mean the weights were parsed or inference succeeded.\n"
+    },
+    {
+      "id": "b000086",
+      "kind": "blank",
+      "start_line": 203,
+      "end_line": 203,
+      "raw": "\n"
+    },
+    {
       "id": "b000087",
       "kind": "heading",
-      "start_line": 200,
-      "end_line": 200,
+      "start_line": 204,
+      "end_line": 204,
       "raw": "## Python reference oracle\n",
       "level": 2,
       "title": "Python reference oracle"
@@ -700,155 +705,155 @@
     {
       "id": "b000088",
       "kind": "blank",
-      "start_line": 201,
-      "end_line": 201,
+      "start_line": 205,
+      "end_line": 205,
       "raw": "\n"
     },
     {
       "id": "b000089",
       "kind": "paragraph",
-      "start_line": 202,
-      "end_line": 205,
+      "start_line": 206,
+      "end_line": 209,
       "raw": "Model inputs have three explicit locations: `--model-path PATH` (legacy `--model`),\n`--model-api URL`, or `--model-cloud OWNER/MODEL --model-provider PROVIDER`.\nAPI/cloud sources evaluate the model remotely without downloading weights.\nSee [model sources](docs/model-sources.md) for supported protocols and Python/JSON inputs.\n"
     },
     {
       "id": "b000090",
       "kind": "blank",
-      "start_line": 206,
-      "end_line": 206,
+      "start_line": 210,
+      "end_line": 210,
       "raw": "\n"
     },
     {
       "id": "b000091",
       "kind": "paragraph",
-      "start_line": 207,
-      "end_line": 211,
+      "start_line": 211,
+      "end_line": 215,
       "raw": "Image and video generation use a fresh random base seed when `--seed` is omitted.\nPreset/checkpoint and LTX requests retain the seed in their resolved configuration\nand output metadata for replay. An explicit\nseed (including zero) is preserved; batches and animations retain their configured\nseed-stride and frame/shot policies. See [generation parameters](docs/generation-parameters.md).\n"
     },
     {
       "id": "b000092",
       "kind": "blank",
-      "start_line": 212,
-      "end_line": 212,
+      "start_line": 216,
+      "end_line": 216,
       "raw": "\n"
     },
     {
       "id": "b000093",
       "kind": "paragraph",
-      "start_line": 213,
-      "end_line": 222,
+      "start_line": 217,
+      "end_line": 226,
       "raw": "Video requests default to a caller-supplied **LTX** model followed by a\n**frame Interpolator**, with a final rate of 24 FPS and source spacing of 2.\nSet `--interpolation-factor 2..8` to change the spacing. The second stage uses\nexisting FFmpeg motion compensation and needs no additional model. It preserves\nthe output duration, LTX source anchors and storyboard cuts.\n**FPS <= 12 or GIF output** allows image-model animation: auto selection uses\nDeforum, or Interpolator when end prompt/seed inputs are present. Both image\nanimation modes default to 12 FPS and reject higher-FPS MP4 requests, including\nexplicit backend/Python calls. See [local model and video selection](docs/local-model-generation.md)\nfor the routing table, GIF timing and matching model arguments.\n"
     },
     {
       "id": "b000094",
       "kind": "blank",
-      "start_line": 223,
-      "end_line": 223,
+      "start_line": 227,
+      "end_line": 227,
       "raw": "\n"
     },
     {
       "id": "b000095",
       "kind": "paragraph",
-      "start_line": 224,
-      "end_line": 230,
+      "start_line": 228,
+      "end_line": 234,
       "raw": "[Interpolator video generation](docs/interpolator-video.md) is available through\n`iild-generate --backend interpolator`. It blends start/end prompt embeddings\nand seeded initial noise, then diffuses every frame with the existing\nSD/SDXL/FLUX.1 model runtime. Set `--end-prompt` and/or `--end-seed`; omission\nholds the corresponding starting value. Verified MP4/GIF, PNG frames and tensor/\nsampling provenance share the video output layer with Deforum. This mode needs\nthe existing Diffusers environment and FFmpeg/FFprobe, with no OpenCV dependency.\n"
     },
     {
       "id": "b000096",
       "kind": "blank",
-      "start_line": 231,
-      "end_line": 231,
+      "start_line": 235,
+      "end_line": 235,
       "raw": "\n"
     },
     {
       "id": "b000097",
       "kind": "paragraph",
-      "start_line": 232,
-      "end_line": 239,
+      "start_line": 236,
+      "end_line": 243,
       "raw": "[Deforum 2D video generation](docs/deforum-video.md) is available through\n`iild-generate --backend deforum` (or the preset runner's `--animation-mode 2D`).\nIt applies scheduled camera transforms and img2img diffusion to each preceding\nframe, reusing SD/SDXL/FLUX.1 model components, LoRA and static ControlNet.\nThe output includes a verified H.264 MP4 or GIF, lossless PNG frames and per-frame\nsampling/provenance records. Install the optional\n`reference/diffusers/requirements-deforum.txt` and provide FFmpeg/FFprobe.\nSee the linked guide for keyframes, supported combinations and 2D scope.\n"
     },
     {
       "id": "b000098",
       "kind": "blank",
-      "start_line": 240,
-      "end_line": 240,
+      "start_line": 244,
+      "end_line": 244,
       "raw": "\n"
     },
     {
       "id": "b000099",
       "kind": "paragraph",
-      "start_line": 241,
-      "end_line": 247,
+      "start_line": 245,
+      "end_line": 251,
       "raw": "[Generation I/O and composition](docs/generation-composition.md) supports explicit\ndiffusion, rectified flow, flow matching, autoregressive and mixed stage contracts.\nThe native `Generation/GenerationIO.hpp` API validates/routes owned host tensors;\nPython adapters connect loaded Diffusers and Transformers runtimes, including\nexplicit tokenizer/latent bridges. Generic generation can preserve latent,\ntoken and text outputs with reusable safetensors descriptors. Existing full\nneural generation remains in the selected Python/backend runtime.\n"
     },
     {
       "id": "b000100",
       "kind": "blank",
-      "start_line": 248,
-      "end_line": 248,
+      "start_line": 252,
+      "end_line": 252,
       "raw": "\n"
     },
     {
       "id": "b000101",
       "kind": "paragraph",
-      "start_line": 249,
-      "end_line": 255,
+      "start_line": 253,
+      "end_line": 259,
       "raw": "The unified `reference/generate.py` entry point routes Civitai base-model names\nto local generation backends. Its pinned catalog describes 104 selected base\ntypes: 79 local, 23 hosted and 2 unknown. Catalog coverage is distinct from\nsuccessful inference. Illustrious, NoobAI (including a v-prediction preset),\nPony, FLUX.1 dev and FLUX.1 Krea use the extended image oracle. Other built-in\nDiffusers pipelines and explicit local ComfyUI API workflows provide additional\nimage, video, audio and 3D execution paths.\n"
     },
     {
       "id": "b000102",
       "kind": "blank",
-      "start_line": 256,
-      "end_line": 256,
+      "start_line": 260,
+      "end_line": 260,
       "raw": "\n"
     },
     {
       "id": "b000103",
       "kind": "paragraph",
-      "start_line": 257,
-      "end_line": 260,
+      "start_line": 261,
+      "end_line": 264,
       "raw": "Unified model merges publish one portable `.iildmodel` ZIP64 stored file rather\nthan a directory. The same file is a Society catalog item, a native generation\ninput, and—when it contains exactly one checkpoint stage without pending\nLoRAs—a weighted-merge input. Legacy directory packages remain read-compatible.\n"
     },
     {
       "id": "b000104",
       "kind": "blank",
-      "start_line": 261,
-      "end_line": 261,
+      "start_line": 265,
+      "end_line": 265,
       "raw": "\n"
     },
     {
       "id": "b000105",
       "kind": "paragraph",
-      "start_line": 262,
-      "end_line": 266,
+      "start_line": 266,
+      "end_line": 270,
       "raw": "Weighted merging also provides the explicit `--checkpoint-policy common-layer`\nescape hatch for experiments such as Flux/Krea with incompatible namespaces,\nshapes or INT8 storage. It projects foreign tensors onto the base layout and is\nguaranteed only to preserve the base file contract, not image quality or semantic\nequivalence. Strict compatibility remains available with `strict`.\n"
     },
     {
       "id": "b000106",
       "kind": "blank",
-      "start_line": 267,
-      "end_line": 267,
+      "start_line": 271,
+      "end_line": 271,
       "raw": "\n"
     },
     {
       "id": "b000107",
       "kind": "paragraph",
-      "start_line": 268,
-      "end_line": 275,
+      "start_line": 272,
+      "end_line": 279,
       "raw": "Downloaded SD 1.x and SDXL checkpoints automatically run in the SDK's\nDiffusers/PyTorch process with bundled offline configuration and tokenizers.\nImage, Deforum/Interpolator and LTX video generation do not require ComfyUI.\nExisting graph/GGUF recipes remain available through the explicit optional\n`--backend comfyui-local` backend. No model weights are bundled or downloaded\nat inference time. See [standalone usage](docs/local-image-generation.md),\n[optional managed workflows](docs/managed-comfyui-image.md), and\n[file inspection](docs/downloaded-models.md).\n"
     },
     {
       "id": "b000108",
       "kind": "blank",
-      "start_line": 276,
-      "end_line": 276,
+      "start_line": 280,
+      "end_line": 280,
       "raw": "\n"
     },
     {
       "id": "b000109",
       "kind": "fenced_code",
-      "start_line": 277,
-      "end_line": 288,
+      "start_line": 281,
+      "end_line": 292,
       "raw": "```bash\npython3 reference/generate.py --list-base-models\npython3 reference/generate.py --base-model Illustrious --print-config --model /absolute/path/image-diffusers\nreference/diffusers/.venv/bin/python reference/generate.py \\\n  --model /path/illustrious.safetensors --prompt \"a red cube\" --device mps\nreference/diffusers/.venv/bin/python reference/generate.py --model-config /absolute/path/model-config \\\n  --base-model NoobAI --preset noobai-v-pred --model /path/noobai.safetensors\nreference/diffusers/.venv/bin/python reference/generate.py \\\n  --backend diffusers --model /path/local-diffusers-package --prompt \"a red cube\"\npython3 reference/generate.py --backend comfyui \\\n  --workflow /path/workflow-api.json --validate-only\n```\n",
       "language": "bash",
       "code": "python3 reference/generate.py --list-base-models\npython3 reference/generate.py --base-model Illustrious --print-config --model /absolute/path/image-diffusers\nreference/diffusers/.venv/bin/python reference/generate.py \\\n  --model /path/illustrious.safetensors --prompt \"a red cube\" --device mps\nreference/diffusers/.venv/bin/python reference/generate.py --model-config /absolute/path/model-config \\\n  --base-model NoobAI --preset noobai-v-pred --model /path/noobai.safetensors\nreference/diffusers/.venv/bin/python reference/generate.py \\\n  --backend diffusers --model /path/local-diffusers-package --prompt \"a red cube\"\npython3 reference/generate.py --backend comfyui \\\n  --workflow /path/workflow-api.json --validate-only\n",
@@ -857,57 +862,57 @@
     {
       "id": "b000110",
       "kind": "blank",
-      "start_line": 289,
-      "end_line": 289,
+      "start_line": 293,
+      "end_line": 293,
       "raw": "\n"
     },
     {
       "id": "b000111",
       "kind": "paragraph",
-      "start_line": 290,
-      "end_line": 295,
+      "start_line": 294,
+      "end_line": 299,
       "raw": "See the [Civitai catalog](docs/civitai-models.md),\n[derived model contracts](docs/model-families.md),\n[generic Diffusers runner](docs/generic-diffusers.md), and\n[local workflow runner](docs/comfyui-generation.md). A workflow needs installed\nnodes and matching weights; a catalog entry alone is not a compatibility\nguarantee. C++ metadata inspection retains its original three contracts.\n"
     },
     {
       "id": "b000112",
-      "kind": "blank",
-      "start_line": 296,
-      "end_line": 296,
-      "raw": "\n"
-    },
-    {
-      "id": "b000113",
-      "kind": "paragraph",
-      "start_line": 297,
-      "end_line": 299,
-      "raw": "The Python tools under `reference/diffusers/` are a validation oracle, not a\nruntime dependency of the C++ library. They pin both the package versions and\nthe Hugging Face model revision used by the project's fixed red-cube fixture.\n"
-    },
-    {
-      "id": "b000114",
       "kind": "blank",
       "start_line": 300,
       "end_line": 300,
       "raw": "\n"
     },
     {
-      "id": "b000115",
+      "id": "b000113",
       "kind": "paragraph",
       "start_line": 301,
-      "end_line": 307,
+      "end_line": 303,
+      "raw": "The Python tools under `reference/diffusers/` are a validation oracle, not a\nruntime dependency of the C++ library. They pin both the package versions and\nthe Hugging Face model revision used by the project's fixed red-cube fixture.\n"
+    },
+    {
+      "id": "b000114",
+      "kind": "blank",
+      "start_line": 304,
+      "end_line": 304,
+      "raw": "\n"
+    },
+    {
+      "id": "b000115",
+      "kind": "paragraph",
+      "start_line": 305,
+      "end_line": 311,
       "raw": "All supported generation values are exposed as CLI options, a typed JSON\n`--config`, and Python `resolve_request()`, with shared/preset defaults for\noptional values. An explicit model source is required. `generate.py --print-config` shows\nthe complete resolved values\nwithout model downloads or a Torch installation. Sampling, scheduler settings,\nsecondary prompts, batching/seeds, dtypes, memory policies and optional\nlatent/embedding files are covered in [generation parameters](docs/generation-parameters.md).\n"
     },
     {
       "id": "b000116",
       "kind": "blank",
-      "start_line": 308,
-      "end_line": 308,
+      "start_line": 312,
+      "end_line": 312,
       "raw": "\n"
     },
     {
       "id": "b000117",
       "kind": "fenced_code",
-      "start_line": 309,
-      "end_line": 332,
+      "start_line": 313,
+      "end_line": 336,
       "raw": "```bash\nuv venv reference/diffusers/.venv --python 3.14\nuv pip install \\\n  --python reference/diffusers/.venv/bin/python \\\n  -r reference/diffusers/requirements.txt\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/inspect_pipeline.py\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/generate.py --model /absolute/path/image-diffusers\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/inspect_pipeline.py --preset sdxl-base\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/generate.py --preset sdxl-base --model /absolute/path/image-diffusers\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/inspect_pipeline.py --preset flux1-schnell\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/generate.py --preset flux1-schnell --model /absolute/path/image-diffusers\n```\n",
       "language": "bash",
       "code": "uv venv reference/diffusers/.venv --python 3.14\nuv pip install \\\n  --python reference/diffusers/.venv/bin/python \\\n  -r reference/diffusers/requirements.txt\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/inspect_pipeline.py\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/generate.py --model /absolute/path/image-diffusers\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/inspect_pipeline.py --preset sdxl-base\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/generate.py --preset sdxl-base --model /absolute/path/image-diffusers\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/inspect_pipeline.py --preset flux1-schnell\n\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/generate.py --preset flux1-schnell --model /absolute/path/image-diffusers\n",
@@ -916,43 +921,43 @@
     {
       "id": "b000118",
       "kind": "blank",
-      "start_line": 333,
-      "end_line": 333,
+      "start_line": 337,
+      "end_line": 337,
       "raw": "\n"
     },
     {
       "id": "b000119",
       "kind": "paragraph",
-      "start_line": 334,
-      "end_line": 344,
+      "start_line": 338,
+      "end_line": 348,
       "raw": "The generation default is `--device auto`; explicit choices include\n`--device metal` (alias `mps`), `--device cuda`, `--device rocm`, and diagnostic `--device cpu`.\nGPU preflight and the actual pipeline execution device are recorded in the\nimage sidecar. The Python oracle still uses PyTorch, independently of MLX.\nCUDA defaults also permit TF32 on eligible Ampere-or-newer NVIDIA GPUs;\n`--no-cuda-tf32` selects IEEE FP32 math without disabling FP16/BF16 Tensor\nCore kernels. Eligibility and applied policy are recorded, not inferred\ninstruction utilization.\nHIP uses Torch's `cuda` namespace internally but records the actual backend\nas `rocm`, never NVIDIA. TF32 switches are rejected on AMD; use\n`requirements-rocm.txt` after installing the correct vendor Torch wheel.\n"
     },
     {
       "id": "b000120",
       "kind": "blank",
-      "start_line": 345,
-      "end_line": 345,
+      "start_line": 349,
+      "end_line": 349,
       "raw": "\n"
     },
     {
       "id": "b000121",
       "kind": "paragraph",
-      "start_line": 346,
-      "end_line": 347,
+      "start_line": 350,
+      "end_line": 351,
       "raw": "To compute text embeddings on CPU and store inactive weights in RAM while\nkeeping image denoising/decoding on the selected GPU:\n"
     },
     {
       "id": "b000122",
       "kind": "blank",
-      "start_line": 348,
-      "end_line": 348,
+      "start_line": 352,
+      "end_line": 352,
       "raw": "\n"
     },
     {
       "id": "b000123",
       "kind": "fenced_code",
-      "start_line": 349,
-      "end_line": 353,
+      "start_line": 353,
+      "end_line": 357,
       "raw": "```bash\nreference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sdxl-base --cpu-text-encoding --cpu-threads 4 --offload model \\\n  --output resources/outputs/reference/sdxl-cpu-ram.png\n```\n",
       "language": "bash",
       "code": "reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sdxl-base --cpu-text-encoding --cpu-threads 4 --offload model \\\n  --output resources/outputs/reference/sdxl-cpu-ram.png\n",
@@ -961,43 +966,43 @@
     {
       "id": "b000124",
       "kind": "blank",
-      "start_line": 354,
-      "end_line": 354,
-      "raw": "\n"
-    },
-    {
-      "id": "b000125",
-      "kind": "paragraph",
-      "start_line": 355,
-      "end_line": 357,
-      "raw": "`--offload auto|none|model|sequential` controls weight residency separately from\nCPU arithmetic. Existing model/VAE/LoRA/ControlNet inputs compose with these options.\nFull CPU-only generation remains available through `--device cpu`.\n"
-    },
-    {
-      "id": "b000126",
-      "kind": "blank",
       "start_line": 358,
       "end_line": 358,
       "raw": "\n"
     },
     {
-      "id": "b000127",
+      "id": "b000125",
       "kind": "paragraph",
       "start_line": 359,
-      "end_line": 359,
+      "end_line": 361,
+      "raw": "`--offload auto|none|model|sequential` controls weight residency separately from\nCPU arithmetic. Existing model/VAE/LoRA/ControlNet inputs compose with these options.\nFull CPU-only generation remains available through `--device cpu`.\n"
+    },
+    {
+      "id": "b000126",
+      "kind": "blank",
+      "start_line": 362,
+      "end_line": 362,
+      "raw": "\n"
+    },
+    {
+      "id": "b000127",
+      "kind": "paragraph",
+      "start_line": 363,
+      "end_line": 363,
       "raw": "Replace model, VAE, and LoRA weights independently during generation:\n"
     },
     {
       "id": "b000128",
       "kind": "blank",
-      "start_line": 360,
-      "end_line": 360,
+      "start_line": 364,
+      "end_line": 364,
       "raw": "\n"
     },
     {
       "id": "b000129",
       "kind": "fenced_code",
-      "start_line": 361,
-      "end_line": 369,
+      "start_line": 365,
+      "end_line": 373,
       "raw": "```bash\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/generate.py --model-config /absolute/path/model-config \\\n  --preset sdxl-base \\\n  --model /absolute/path/to/sdxl-checkpoint.safetensors \\\n  --vae /absolute/path/to/sdxl-vae.safetensors \\\n  --lora /absolute/path/to/sdxl-style.safetensors \\\n  --lora-scale 0.75\n```\n",
       "language": "bash",
       "code": "reference/diffusers/.venv/bin/python \\\n  reference/diffusers/generate.py --model-config /absolute/path/model-config \\\n  --preset sdxl-base \\\n  --model /absolute/path/to/sdxl-checkpoint.safetensors \\\n  --vae /absolute/path/to/sdxl-vae.safetensors \\\n  --lora /absolute/path/to/sdxl-style.safetensors \\\n  --lora-scale 0.75\n",
@@ -1006,43 +1011,43 @@
     {
       "id": "b000130",
       "kind": "blank",
-      "start_line": 370,
-      "end_line": 370,
+      "start_line": 374,
+      "end_line": 374,
       "raw": "\n"
     },
     {
       "id": "b000131",
       "kind": "paragraph",
-      "start_line": 371,
-      "end_line": 379,
+      "start_line": 375,
+      "end_line": 383,
       "raw": "The generation oracle accepts local single-file weights as well as the\nexisting local Diffusers-directory inputs. `--model-config` is required for a\nsingle-file model and selects its local configuration and auxiliary components. SD 1.5 and\nSDXL accept original-format checkpoints or denoiser-only files, while FLUX\naccepts a transformer-only file. Each file must match the selected model\nfamily. Both `.safetensors` and the local `.safetensor` spelling are accepted;\npickle checkpoints are not. This does not add single-file loading or image\ngeneration to the C++ inspector. See\n[`docs/model-inputs.md`](docs/model-inputs.md) for the full contract.\n"
     },
     {
       "id": "b000132",
       "kind": "blank",
-      "start_line": 380,
-      "end_line": 380,
+      "start_line": 384,
+      "end_line": 384,
       "raw": "\n"
     },
     {
       "id": "b000133",
       "kind": "paragraph",
-      "start_line": 381,
-      "end_line": 381,
+      "start_line": 385,
+      "end_line": 385,
       "raw": "Apply a local LoRA to an explicitly supplied local base model:\n"
     },
     {
       "id": "b000134",
       "kind": "blank",
-      "start_line": 382,
-      "end_line": 382,
+      "start_line": 386,
+      "end_line": 386,
       "raw": "\n"
     },
     {
       "id": "b000135",
       "kind": "fenced_code",
-      "start_line": 383,
-      "end_line": 390,
+      "start_line": 387,
+      "end_line": 394,
       "raw": "```bash\nreference/diffusers/.venv/bin/python \\\n  reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset flux1-schnell \\\n  --lora /absolute/path/to/adapter.safetensors \\\n  --lora-scale 0.75 \\\n  --output resources/outputs/reference/flux-lora.png\n```\n",
       "language": "bash",
       "code": "reference/diffusers/.venv/bin/python \\\n  reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset flux1-schnell \\\n  --lora /absolute/path/to/adapter.safetensors \\\n  --lora-scale 0.75 \\\n  --output resources/outputs/reference/flux-lora.png\n",
@@ -1051,43 +1056,43 @@
     {
       "id": "b000136",
       "kind": "blank",
-      "start_line": 391,
-      "end_line": 391,
-      "raw": "\n"
-    },
-    {
-      "id": "b000137",
-      "kind": "paragraph",
-      "start_line": 392,
-      "end_line": 394,
-      "raw": "No adapter is bundled or selected automatically. Supply a local adapter file\nor a local directory with an exact safetensors filename. See\n[`docs/lora.md`](docs/lora.md) for the complete input and provenance contract.\n"
-    },
-    {
-      "id": "b000138",
-      "kind": "blank",
       "start_line": 395,
       "end_line": 395,
       "raw": "\n"
     },
     {
-      "id": "b000139",
+      "id": "b000137",
       "kind": "paragraph",
       "start_line": 396,
-      "end_line": 396,
+      "end_line": 398,
+      "raw": "No adapter is bundled or selected automatically. Supply a local adapter file\nor a local directory with an exact safetensors filename. See\n[`docs/lora.md`](docs/lora.md) for the complete input and provenance contract.\n"
+    },
+    {
+      "id": "b000138",
+      "kind": "blank",
+      "start_line": 399,
+      "end_line": 399,
+      "raw": "\n"
+    },
+    {
+      "id": "b000139",
+      "kind": "paragraph",
+      "start_line": 400,
+      "end_line": 400,
       "raw": "Load learned Textual Inversion tokens and reference them in prompt text:\n"
     },
     {
       "id": "b000140",
       "kind": "blank",
-      "start_line": 397,
-      "end_line": 397,
+      "start_line": 401,
+      "end_line": 401,
       "raw": "\n"
     },
     {
       "id": "b000141",
       "kind": "fenced_code",
-      "start_line": 398,
-      "end_line": 404,
+      "start_line": 402,
+      "end_line": 408,
       "raw": "```bash\nreference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sd15 \\\n  --text-embedding /absolute/path/to/style.safetensors \\\n  --text-embedding-token '<style>' \\\n  --prompt 'a ceramic cup in <style> style'\n```\n",
       "language": "bash",
       "code": "reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sd15 \\\n  --text-embedding /absolute/path/to/style.safetensors \\\n  --text-embedding-token '<style>' \\\n  --prompt 'a ceramic cup in <style> style'\n",
@@ -1096,43 +1101,43 @@
     {
       "id": "b000142",
       "kind": "blank",
-      "start_line": 405,
-      "end_line": 405,
+      "start_line": 409,
+      "end_line": 409,
       "raw": "\n"
     },
     {
       "id": "b000143",
       "kind": "paragraph",
-      "start_line": 406,
-      "end_line": 412,
+      "start_line": 410,
+      "end_line": 416,
       "raw": "`--text-embedding` accepts one or more local learned-token files and works\nwith SD 1.5, SDXL and FLUX, including ControlNet, CPU prompt encoding and\nHires Fix. Token names and target encoders can be selected explicitly.\nThe existing `--embeddings` option instead supplies completed prompt\ntensors; the two input modes cannot be combined. See\n[learned text embeddings](docs/text-embeddings.md) for file formats,\nmulti-vector tokens and encoder selection.\n"
     },
     {
       "id": "b000144",
       "kind": "blank",
-      "start_line": 413,
-      "end_line": 413,
+      "start_line": 417,
+      "end_line": 417,
       "raw": "\n"
     },
     {
       "id": "b000145",
       "kind": "paragraph",
-      "start_line": 414,
-      "end_line": 414,
+      "start_line": 418,
+      "end_line": 418,
       "raw": "Add one ControlNet with a prepared conditioning image:\n"
     },
     {
       "id": "b000146",
       "kind": "blank",
-      "start_line": 415,
-      "end_line": 415,
+      "start_line": 419,
+      "end_line": 419,
       "raw": "\n"
     },
     {
       "id": "b000147",
       "kind": "fenced_code",
-      "start_line": 416,
-      "end_line": 422,
+      "start_line": 420,
+      "end_line": 426,
       "raw": "```bash\nreference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sd15 \\\n  --controlnet /absolute/path/to/sd15-controlnet-package \\\n  --control-image /absolute/path/to/prepared-canny.png \\\n  --controlnet-scale 0.8\n```\n",
       "language": "bash",
       "code": "reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sd15 \\\n  --controlnet /absolute/path/to/sd15-controlnet-package \\\n  --control-image /absolute/path/to/prepared-canny.png \\\n  --controlnet-scale 0.8\n",
@@ -1141,57 +1146,57 @@
     {
       "id": "b000148",
       "kind": "blank",
-      "start_line": 423,
-      "end_line": 423,
+      "start_line": 427,
+      "end_line": 427,
       "raw": "\n"
     },
     {
       "id": "b000149",
       "kind": "paragraph",
-      "start_line": 424,
-      "end_line": 432,
+      "start_line": 428,
+      "end_line": 436,
       "raw": "The SD1/SDXL/FLUX family presets support a compatible single ControlNet from a local\nDiffusers component package or local safetensors\nfile with its component configuration. Omitting `--controlnet` disables it;\nwhen selected, strength defaults to 1.0 for the full denoising interval.\nInputs must already be the model's expected edges, depth, pose, or other\ncondition; no detector runs automatically. The default filename adds\n`-controlnet`, and sidecars record weight/configuration/image hashes and\ncontrol settings. Model, VAE, LoRA, CPU prompt encoding, and RAM offload\nremain composable. See [ControlNet inputs and limits](docs/controlnet.md).\n"
     },
     {
       "id": "b000150",
       "kind": "blank",
-      "start_line": 433,
-      "end_line": 433,
+      "start_line": 437,
+      "end_line": 437,
       "raw": "\n"
     },
     {
       "id": "b000151",
       "kind": "paragraph",
-      "start_line": 434,
-      "end_line": 446,
+      "start_line": 438,
+      "end_line": 450,
       "raw": "The separate [generic Diffusers runner](docs/generic-diffusers.md) also composes\nFLUX.1, SD1, SDXL and Qwen Image ControlNet components from local directories or single\nsafetensors files, reuses native Canny preprocessing, offers offline relative depth\nestimation with a separately supplied local Depth Anything model,\nand supports FLUX.2 Fun ControlNet, Krea 2 expanded-input Control-LoRA and the\nMOSS-Image color/depth adapter with local weights and prepared hints. Those\nthree adapters require a seed and resident weights, and cannot be combined with\na second LoRA. Krea 2 control inputs use FP32 normalization before the chosen\nmodel precision. MOSS depth hints are converted to grayscale and replicated across\nRGB channels; the explicit depth preprocessor can estimate a map from a photograph.\nThe upstream Krea 2 depth model is not bundled and its weights are noncommercial.\nPublished adapter headers and tiny numerical models are checked;\nfull pretrained model generation remains separate validation work.\n"
     },
     {
       "id": "b000152",
       "kind": "blank",
-      "start_line": 447,
-      "end_line": 447,
+      "start_line": 451,
+      "end_line": 451,
       "raw": "\n"
     },
     {
       "id": "b000153",
       "kind": "paragraph",
-      "start_line": 448,
-      "end_line": 449,
+      "start_line": 452,
+      "end_line": 453,
       "raw": "Add Hires Fix for repeated refinement with every preset, including runs\nwith ControlNet, LoRA, or a replacement VAE:\n"
     },
     {
       "id": "b000154",
       "kind": "blank",
-      "start_line": 450,
-      "end_line": 450,
+      "start_line": 454,
+      "end_line": 454,
       "raw": "\n"
     },
     {
       "id": "b000155",
       "kind": "fenced_code",
-      "start_line": 451,
-      "end_line": 457,
+      "start_line": 455,
+      "end_line": 461,
       "raw": "```bash\nreference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sd15 --width 512 --height 512 \\\n  --hires-fix --hires-passes 2 --hires-scale 2 --hires-upscaler lanczos \\\n  --hires-denoising-strength 0.35 --hires-steps 30 \\\n  --hires-save-base\n```\n",
       "language": "bash",
       "code": "reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sd15 --width 512 --height 512 \\\n  --hires-fix --hires-passes 2 --hires-scale 2 --hires-upscaler lanczos \\\n  --hires-denoising-strength 0.35 --hires-steps 30 \\\n  --hires-save-base\n",
@@ -1200,57 +1205,57 @@
     {
       "id": "b000156",
       "kind": "blank",
-      "start_line": 458,
-      "end_line": 458,
+      "start_line": 462,
+      "end_line": 462,
       "raw": "\n"
     },
     {
       "id": "b000157",
       "kind": "paragraph",
-      "start_line": 459,
-      "end_line": 475,
+      "start_line": 463,
+      "end_line": 479,
       "raw": "This generates at 512 × 512, then resizes and refines at 1024 × 1024 and\n2048 × 2048. Each refinement uses the preceding output and repeats the same\nsettings with fresh scheduler and generator state. `--hires-passes` defaults\nto 1 when enabled; `--hires-scale` applies per pass. Explicit HiRes dimensions\ninstead select the first refinement size, whose per-axis factors repeat.\nHires Fix is enabled by default: without explicit resize overrides, dimensions\nare the final target and base generation uses half of each axis. An explicit\n`--hires-scale` or `--hires-width/height` selects the resize chain above;\n`--no-hires-fix` requests a single pass. Hires adds `-hires` to default\nfilenames. Only the final refinement is saved unless `--hires-save-base`\nalso preserves the original base image. Sidecars retain ordered stage\nrecords and requested/completed refinement counts. Strength selects the\nactive portion of each schedule, so `--hires-steps` is not the active step\ncount. The managed local checkpoint backend also supports repeated HiRes\nwith its documented resize/strength/steps options. See the\n[Hires Fix contract](docs/hires-fix.md) for defaults, composition, metadata,\nand quality-validation limits.\n"
     },
     {
       "id": "b000158",
       "kind": "blank",
-      "start_line": 476,
-      "end_line": 476,
+      "start_line": 480,
+      "end_line": 480,
       "raw": "\n"
     },
     {
       "id": "b000159",
       "kind": "paragraph",
-      "start_line": 477,
-      "end_line": 481,
+      "start_line": 481,
+      "end_line": 485,
       "raw": "Local generation requires an explicit `--model-path`/`--model`; model downloads are outside\nthe generation request. Generated outputs default to `resources/outputs/reference/`, keeping the\nsource tree and the system disk free of multi-gigabyte model caches. See\n[`reference/diffusers/README.md`](reference/diffusers/README.md) for the exact\ncommands and limitations.\n"
     },
     {
       "id": "b000160",
       "kind": "blank",
-      "start_line": 482,
-      "end_line": 482,
+      "start_line": 486,
+      "end_line": 486,
       "raw": "\n"
     },
     {
       "id": "b000161",
       "kind": "paragraph",
-      "start_line": 483,
-      "end_line": 484,
+      "start_line": 487,
+      "end_line": 488,
       "raw": "See [local model arguments](docs/local-model-generation.md) for the required\nmodel/component paths and offline generation contract.\n"
     },
     {
       "id": "b000162",
       "kind": "blank",
-      "start_line": 485,
-      "end_line": 485,
+      "start_line": 489,
+      "end_line": 489,
       "raw": "\n"
     },
     {
       "id": "b000163",
       "kind": "heading",
-      "start_line": 486,
-      "end_line": 486,
+      "start_line": 490,
+      "end_line": 490,
       "raw": "## Temporal video generation\n",
       "level": 2,
       "title": "Temporal video generation"
@@ -1258,29 +1263,29 @@
     {
       "id": "b000164",
       "kind": "blank",
-      "start_line": 487,
-      "end_line": 487,
+      "start_line": 491,
+      "end_line": 491,
       "raw": "\n"
     },
     {
       "id": "b000165",
       "kind": "paragraph",
-      "start_line": 488,
-      "end_line": 488,
+      "start_line": 492,
+      "end_line": 492,
       "raw": "Generate video from text or image keyframes with a temporal diffusion model:\n"
     },
     {
       "id": "b000166",
       "kind": "blank",
-      "start_line": 489,
-      "end_line": 489,
+      "start_line": 493,
+      "end_line": 493,
       "raw": "\n"
     },
     {
       "id": "b000167",
       "kind": "fenced_code",
-      "start_line": 490,
-      "end_line": 494,
+      "start_line": 494,
+      "end_line": 498,
       "raw": "```sh\nreference/diffusers/.venv/bin/python reference/generate.py --model /absolute/path/ltx-diffusers \\\n  --backend video --prompt 'A glass bottle glints in warm sunlight.' \\\n  --camera dolly-in --duration 5 --output resources/outputs/reference/bottle.mp4\n```\n",
       "language": "sh",
       "code": "reference/diffusers/.venv/bin/python reference/generate.py --model /absolute/path/ltx-diffusers \\\n  --backend video --prompt 'A glass bottle glints in warm sunlight.' \\\n  --camera dolly-in --duration 5 --output resources/outputs/reference/bottle.mp4\n",
@@ -1289,29 +1294,29 @@
     {
       "id": "b000168",
       "kind": "blank",
-      "start_line": 495,
-      "end_line": 495,
+      "start_line": 499,
+      "end_line": 499,
       "raw": "\n"
     },
     {
       "id": "b000169",
       "kind": "paragraph",
-      "start_line": 496,
-      "end_line": 499,
+      "start_line": 500,
+      "end_line": 503,
       "raw": "The LTX video backend supports first/last image conditions, camera-preset mixes\nand JSON shot plans with previous-shot continuity. It records model and input\nprovenance and verifies the encoded MP4. See [temporal video generation](docs/temporal-video.md)\nfor configuration, licensing, hardware requirements and validation scope.\n"
     },
     {
       "id": "b000170",
       "kind": "blank",
-      "start_line": 500,
-      "end_line": 500,
+      "start_line": 504,
+      "end_line": 504,
       "raw": "\n"
     },
     {
       "id": "b000171",
       "kind": "heading",
-      "start_line": 501,
-      "end_line": 501,
+      "start_line": 505,
+      "end_line": 505,
       "raw": "## Project boundaries\n",
       "level": 2,
       "title": "Project boundaries"
@@ -1319,29 +1324,29 @@
     {
       "id": "b000172",
       "kind": "blank",
-      "start_line": 502,
-      "end_line": 502,
+      "start_line": 506,
+      "end_line": 506,
       "raw": "\n"
     },
     {
       "id": "b000173",
       "kind": "paragraph",
-      "start_line": 503,
-      "end_line": 504,
+      "start_line": 507,
+      "end_line": 508,
       "raw": "The ownership boundary, dependency decisions, tensor contracts, and explicit\nnon-goals are recorded in:\n"
     },
     {
       "id": "b000174",
       "kind": "blank",
-      "start_line": 505,
-      "end_line": 505,
+      "start_line": 509,
+      "end_line": 509,
       "raw": "\n"
     },
     {
       "id": "b000175",
       "kind": "list",
-      "start_line": 506,
-      "end_line": 517,
+      "start_line": 510,
+      "end_line": 521,
       "raw": "- [`docs/architecture.md`](docs/architecture.md)\n- [`docs/stable-diffusion-v1.md`](docs/stable-diffusion-v1.md)\n- [`docs/stable-diffusion-xl.md`](docs/stable-diffusion-xl.md)\n- [`docs/flux1-schnell.md`](docs/flux1-schnell.md)\n- [`docs/model-inputs.md`](docs/model-inputs.md)\n- [`docs/lora.md`](docs/lora.md)\n- [`docs/text-embeddings.md`](docs/text-embeddings.md)\n- [`docs/controlnet.md`](docs/controlnet.md)\n- [`docs/hires-fix.md`](docs/hires-fix.md)\n- [`docs/hardware-compute.md`](docs/hardware-compute.md)\n- [`docs/neural-accelerators.md`](docs/neural-accelerators.md)\n- [`docs/dependencies.md`](docs/dependencies.md)\n",
       "items": [
         {
@@ -1409,136 +1414,122 @@
     {
       "id": "b000176",
       "kind": "blank",
-      "start_line": 518,
-      "end_line": 518,
-      "raw": "\n"
-    },
-    {
-      "id": "b000177",
-      "kind": "heading",
-      "start_line": 519,
-      "end_line": 519,
-      "raw": "## License\n",
-      "level": 2,
-      "title": "License"
-    },
-    {
-      "id": "b000203",
-      "kind": "blank",
-      "start_line": 520,
-      "end_line": 520,
-      "raw": "\n"
-    },
-    {
-      "id": "b000204",
-      "kind": "paragraph",
-      "start_line": 521,
-      "end_line": 521,
-      "raw": "SPDX-License-Identifier: Apache-2.0\n"
-    },
-    {
-      "id": "b000205",
-      "kind": "blank",
       "start_line": 522,
       "end_line": 522,
       "raw": "\n"
     },
     {
-      "id": "b000206",
-      "kind": "paragraph",
+      "id": "b000177",
+      "kind": "heading",
       "start_line": 523,
-      "end_line": 527,
+      "end_line": 523,
+      "raw": "## License\n",
+      "level": 2,
+      "title": "License"
+    },
+    {
+      "id": "b000178",
+      "kind": "blank",
+      "start_line": 524,
+      "end_line": 524,
+      "raw": "\n"
+    },
+    {
+      "id": "b000179",
+      "kind": "paragraph",
+      "start_line": 525,
+      "end_line": 525,
+      "raw": "SPDX-License-Identifier: Apache-2.0\n"
+    },
+    {
+      "id": "b000180",
+      "kind": "blank",
+      "start_line": 526,
+      "end_line": 526,
+      "raw": "\n"
+    },
+    {
+      "id": "b000181",
+      "kind": "paragraph",
+      "start_line": 527,
+      "end_line": 531,
       "raw": "The iiLocalDiffusion tree in this repository is licensed under the\n[Apache License, Version 2.0](LICENSE) (SPDX `Apache-2.0`).\nThe copyright notice is `Copyright (c) 2026 iisacc`. Attribution for this\ndistribution is in [NOTICE](NOTICE). The Korean statement of the same policy\nis [docs/License.md](docs/License.md).\n"
     },
     {
-      "id": "b000207",
+      "id": "b000182",
       "kind": "blank",
-      "start_line": 528,
-      "end_line": 528,
-      "raw": "\n"
-    },
-    {
-      "id": "b000208",
-      "kind": "paragraph",
-      "start_line": 529,
-      "end_line": 530,
-      "raw": "iisacc products under Product are licensed under the GNU Affero General\nPublic License (AGPL).\n"
-    },
-    {
-      "id": "b000209",
-      "kind": "blank",
-      "start_line": 531,
-      "end_line": 531,
-      "raw": "\n"
-    },
-    {
-      "id": "b000210",
-      "kind": "paragraph",
       "start_line": 532,
-      "end_line": 536,
+      "end_line": 532,
+      "raw": "\n"
+    },
+    {
+      "id": "b000183",
+      "kind": "paragraph",
+      "start_line": 533,
+      "end_line": 537,
       "raw": "Third-party and vendored code, libraries, tools, and model weights\nkeep their original licenses. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)\nfor dependency notices. The SD 1.5 reference uses CreativeML OpenRAIL-M,\nSDXL Base 1.0 uses CreativeML Open RAIL++-M, and FLUX.1-schnell uses\nApache-2.0; no model weights are stored in this repository.\n"
     },
     {
-      "id": "b000211",
+      "id": "b000184",
       "kind": "blank",
-      "start_line": 537,
-      "end_line": 537,
+      "start_line": 538,
+      "end_line": 538,
       "raw": "\n"
     },
     {
-      "id": "b000212",
+      "id": "b000185",
       "kind": "paragraph",
-      "start_line": 538,
-      "end_line": 538,
+      "start_line": 539,
+      "end_line": 539,
       "raw": "Native progress now distinguishes weight loading, denoising and image decoding. The pinned backend patch and cooperative cancellation/deadline contract are described in [native-image-generation.md](docs/native-image-generation.md).\n"
     },
     {
-      "id": "b000213",
+      "id": "b000186",
       "kind": "blank",
-      "start_line": 539,
-      "end_line": 539,
+      "start_line": 540,
+      "end_line": 540,
       "raw": "\n"
     },
     {
-      "id": "b000214",
+      "id": "b000187",
       "kind": "paragraph",
-      "start_line": 540,
-      "end_line": 540,
+      "start_line": 541,
+      "end_line": 541,
       "raw": "Native generation optionally caches a copy of the Q8/VAE F16 model on disk preserving the original, and keeps the engine and mmap of the most recent successful model in memory. Apple's per-device GPU budget, total CPU core, direct mmap upload, and cache invalidation contract are referenced in the [native documentation](docs/native-image-generation.md).\n"
     },
     {
-      "id": "b000215",
+      "id": "b000188",
       "kind": "blank",
-      "start_line": 541,
-      "end_line": 541,
+      "start_line": 542,
+      "end_line": 542,
       "raw": "\n"
     },
     {
-      "id": "b000216",
+      "id": "b000189",
       "kind": "paragraph",
-      "start_line": 542,
-      "end_line": 542,
+      "start_line": 543,
+      "end_line": 543,
       "raw": "`generateNativeImageWithBackend` adds explicit CPU-only image inference for consumers with a background CPU grant and no GPU access. Existing APIs keep automatic placement and ABI layouts. See [native execution](docs/native-image-generation.md#explicit-cpu-execution-for-background-tasks) for resource and cache behavior.\n"
     },
     {
-      "id": "b000217",
+      "id": "b000190",
       "kind": "blank",
-      "start_line": 543,
-      "end_line": 543,
+      "start_line": 544,
+      "end_line": 544,
       "raw": "\n"
     },
     {
-      "id": "b000218",
+      "id": "b000191",
       "kind": "paragraph",
-      "start_line": 544,
-      "end_line": 544,
+      "start_line": 545,
+      "end_line": 545,
       "raw": "Native VAE validates the full tensor structure before mounting, and automatically adjusts the SDXL tile size according to the memory budget. Abnormal latent values and decoding values are blocked as errors before saving to RGB. Policies and methods for comparing actual weight values are recorded for [VAE validation and automatic optimization](docs/native-image-generation.md#vae-마운트-검증과-자동-최적화).\n"
     },
     {
       "id": "b000192",
       "kind": "heading",
-      "start_line": 545,
-      "end_line": 545,
+      "start_line": 546,
+      "end_line": 546,
       "raw": "## Native model packaging\n",
       "level": 2,
       "title": "Native model packaging"
@@ -1546,50 +1537,50 @@
     {
       "id": "b000193",
       "kind": "blank",
-      "start_line": 546,
-      "end_line": 546,
+      "start_line": 547,
+      "end_line": 547,
       "raw": "\n"
     },
     {
       "id": "b000194",
       "kind": "paragraph",
-      "start_line": 547,
-      "end_line": 553,
+      "start_line": 548,
+      "end_line": 554,
       "raw": "The Qt-free `iiLocalDiffusion::ModelPackaging` module bundles a model folder,\nsafetensors shards, LoRA/VAE tensors and supporting tokenizer/configuration\nassets into one verified safetensors container. GGUF components are retained\nbyte for byte and can be materialized as GGUF; ONNX model files are rejected. It streams weights\nwithout casting them and provides\nbyte-identical original-file restoration. See [model packaging](docs/model-packaging.md)\nfor the format, C++ API, `iild-model-package` CLI and validation contract.\n"
     },
     {
       "id": "b000195",
       "kind": "blank",
-      "start_line": 554,
-      "end_line": 554,
+      "start_line": 555,
+      "end_line": 555,
       "raw": "\n"
     },
     {
       "id": "b000196",
       "kind": "paragraph",
-      "start_line": 555,
-      "end_line": 555,
+      "start_line": 556,
+      "end_line": 556,
       "raw": "Model merging uses the reserved `.iild-merge-<tempfile token>` workspace beneath the output directory and removes it on normal success or failure. Society holds a parent temporary lease while merging; its container maintenance can recognize an abandoned workspace without deriving temporary names from a user filename.\n"
     },
     {
       "id": "b000197",
       "kind": "blank",
-      "start_line": 556,
-      "end_line": 556,
+      "start_line": 557,
+      "end_line": 557,
       "raw": "\n"
     },
     {
       "id": "b000198",
       "kind": "html",
-      "start_line": 557,
-      "end_line": 557,
+      "start_line": 558,
+      "end_line": 558,
       "raw": "<!-- workspace-docs:readme:start -->\n"
     },
     {
       "id": "b000199",
       "kind": "heading",
-      "start_line": 558,
-      "end_line": 558,
+      "start_line": 559,
+      "end_line": 559,
       "raw": "## Documentation entry points\n",
       "level": 2,
       "title": "Documentation entry points"
@@ -1597,15 +1588,15 @@
     {
       "id": "b000200",
       "kind": "blank",
-      "start_line": 559,
-      "end_line": 559,
+      "start_line": 560,
+      "end_line": 560,
       "raw": "\n"
     },
     {
       "id": "b000201",
       "kind": "list",
-      "start_line": 560,
-      "end_line": 563,
+      "start_line": 561,
+      "end_line": 564,
       "raw": "- Human overview: this English `README.md`.\n- Agent instructions: [AGENT.md](AGENT.md).\n- Human documentation: [documentation index](docs/README.md).\n- Structured agent documentation: [agent index](docs/agent-index.json).\n",
       "items": [
         {
@@ -1633,9 +1624,60 @@
     {
       "id": "b000202",
       "kind": "html",
-      "start_line": 564,
-      "end_line": 564,
+      "start_line": 565,
+      "end_line": 565,
       "raw": "<!-- workspace-docs:readme:end -->\n"
+    },
+    {
+      "id": "b000203",
+      "kind": "blank",
+      "start_line": 566,
+      "end_line": 566,
+      "raw": "\n"
+    },
+    {
+      "id": "b000204",
+      "kind": "paragraph",
+      "start_line": 567,
+      "end_line": 568,
+      "raw": "---\n수정: Codex (GPT-6) · 2026-12-10 02:09 KST · 모듈 라이선스와 제품 라이선스 범위 정리\n"
+    },
+    {
+      "id": "b000205",
+      "kind": "blank",
+      "start_line": 569,
+      "end_line": 569,
+      "raw": "\n"
+    },
+    {
+      "id": "b000206",
+      "kind": "heading",
+      "start_line": 570,
+      "end_line": 570,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록"
+    },
+    {
+      "id": "b000207",
+      "kind": "blank",
+      "start_line": 571,
+      "end_line": 571,
+      "raw": "\n"
+    },
+    {
+      "id": "b000208",
+      "kind": "list",
+      "start_line": 572,
+      "end_line": 572,
+      "raw": "- 변경: Codex | 2026-12-10T02:09:00+09:00 | 라이선스 고지와 문서 색인 동기화.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-10T02:09:00+09:00 | 라이선스 고지와 문서 색인 동기화.",
+          "checked": null
+        }
+      ]
     }
   ],
   "outline": [
@@ -1653,7 +1695,7 @@
       "level": 2,
       "title": "Install for local use",
       "anchor": "install-for-local-use",
-      "start_line": 89
+      "start_line": 92
     },
     {
       "block_id": "b000043",
@@ -1661,7 +1703,7 @@
       "level": 2,
       "title": "Build and test",
       "anchor": "build-and-test",
-      "start_line": 105
+      "start_line": 108
     },
     {
       "block_id": "b000087",
@@ -1669,7 +1711,7 @@
       "level": 2,
       "title": "Python reference oracle",
       "anchor": "python-reference-oracle",
-      "start_line": 200
+      "start_line": 204
     },
     {
       "block_id": "b000163",
@@ -1677,7 +1719,7 @@
       "level": 2,
       "title": "Temporal video generation",
       "anchor": "temporal-video-generation",
-      "start_line": 486
+      "start_line": 490
     },
     {
       "block_id": "b000171",
@@ -1685,7 +1727,7 @@
       "level": 2,
       "title": "Project boundaries",
       "anchor": "project-boundaries",
-      "start_line": 501
+      "start_line": 505
     },
     {
       "block_id": "b000177",
@@ -1693,7 +1735,7 @@
       "level": 2,
       "title": "License",
       "anchor": "license",
-      "start_line": 519
+      "start_line": 523
     },
     {
       "block_id": "b000192",
@@ -1701,7 +1743,7 @@
       "level": 2,
       "title": "Native model packaging",
       "anchor": "native-model-packaging",
-      "start_line": 545
+      "start_line": 546
     },
     {
       "block_id": "b000199",
@@ -1709,91 +1751,92 @@
       "level": 2,
       "title": "Documentation entry points",
       "anchor": "documentation-entry-points",
-      "start_line": 558
+      "start_line": 559
+    },
+    {
+      "block_id": "b000206",
+      "parent_id": "b000001",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 570
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
+        "block_id": "b000015",
+        "line": 38,
+        "text": "supply a complete model or the required components explicitly. An independently",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000027",
-        "line": 62,
+        "line": 65,
         "text": "are required; weights and further models are optional. It supports weighted sums",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000049",
-        "line": 120,
+        "line": 124,
         "text": "On Apple Silicon, `xcrun metal --version` must succeed; merely installing the",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000061",
-        "line": 146,
+        "line": 150,
         "text": "Native computation and Python generation default to GPU-required automatic",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000075",
-        "line": 177,
+        "line": 181,
         "text": "operation required in its anticipated plan. This is independent of MLX and",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000085",
-        "line": 197,
+        "line": 201,
         "text": "successful `inspect` result means that metadata and required artifact paths are",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000107",
-        "line": 270,
-        "text": "Image, Deforum/Interpolator and LTX video generation do not require ComfyUI.",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
         "block_id": "b000115",
-        "line": 303,
+        "line": 307,
         "text": "optional values. An explicit model source is required. `generate.py --print-config` shows",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000119",
-        "line": 343,
-        "text": "as `rocm`, never NVIDIA. TF32 switches are rejected on AMD; use",
-        "basis": "lexical_match",
-        "context": "paragraph"
-      },
-      {
         "block_id": "b000131",
-        "line": 372,
+        "line": 376,
         "text": "existing local Diffusers-directory inputs. `--model-config` is required for a",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000131",
-        "line": 375,
+        "line": 379,
         "text": "accepts a transformer-only file. Each file must match the selected model",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000149",
-        "line": 428,
+        "line": 432,
         "text": "Inputs must already be the model's expected edges, depth, pose, or other",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
         "block_id": "b000161",
-        "line": 483,
+        "line": 487,
         "text": "See [local model arguments](docs/local-model-generation.md) for the required",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -1891,472 +1934,472 @@
       },
       {
         "block_id": "b000005",
-        "label": "Model inspection and user modality overrides",
-        "target": "docs/ModelInspection.md",
+        "label": "Selection-based image generation",
+        "target": "docs/image-filter-generation.md",
         "kind": "relative",
         "line": 6
       },
       {
-        "block_id": "b000005",
-        "label": "native video adapter",
-        "target": "docs/NativeVideo.md",
+        "block_id": "b000007",
+        "label": "Model inspection and user modality overrides",
+        "target": "docs/ModelInspection.md",
         "kind": "relative",
-        "line": 8
+        "line": 10
       },
       {
         "block_id": "b000007",
+        "label": "native video adapter",
+        "target": "docs/NativeVideo.md",
+        "kind": "relative",
+        "line": 12
+      },
+      {
+        "block_id": "b000009",
         "label": "Windows build and execution",
         "target": "docs/WindowsBuildAndRun.md",
         "kind": "relative",
-        "line": 11
-      },
-      {
-        "block_id": "b000013",
-        "label": "VAE",
-        "target": "docs/generation-defaults.md#vae-자동-폴백",
-        "kind": "relative",
-        "line": 32
+        "line": 15
       },
       {
         "block_id": "b000015",
-        "label": "bundled negative embeddings",
+        "label": "generation resources",
         "target": "docs/generation-defaults.md",
         "kind": "relative",
-        "line": 34
+        "line": 39
       },
       {
         "block_id": "b000017",
         "label": "the LoRA contract",
         "target": "docs/lora.md",
         "kind": "relative",
-        "line": 41
+        "line": 44
       },
       {
         "block_id": "b000019",
         "label": "in-process native image inference",
         "target": "docs/native-image-generation.md",
         "kind": "relative",
-        "line": 44
+        "line": 47
       },
       {
         "block_id": "b000019",
         "label": "pluggable image upscalers",
         "target": "docs/native-image-generation.md#업스케일러-호환성-계약",
         "kind": "relative",
-        "line": 44
+        "line": 47
       },
       {
         "block_id": "b000021",
         "label": "architecture-aware backend routing",
         "target": "docs/backend-routing.md",
         "kind": "relative",
-        "line": 46
+        "line": 49
       },
       {
         "block_id": "b000023",
         "label": "iisacc Krea 2 ecosystem contract",
         "target": "docs/krea2.md",
         "kind": "relative",
-        "line": 50
+        "line": 53
       },
       {
         "block_id": "b000025",
         "label": "resident inference sessions",
         "target": "docs/inference-worker.md",
         "kind": "relative",
-        "line": 56
+        "line": 59
       },
       {
         "block_id": "b000027",
         "label": "Local model merging",
         "target": "docs/model-merging.md",
         "kind": "relative",
-        "line": 60
+        "line": 63
       },
       {
         "block_id": "b000029",
         "label": "DiT-standard conversion",
         "target": "docs/model-conversion.md",
         "kind": "relative",
-        "line": 67
+        "line": 70
       },
       {
         "block_id": "b000041",
         "label": "local installation",
         "target": "docs/installation.md",
         "kind": "relative",
-        "line": 102
+        "line": 105
       },
       {
         "block_id": "b000049",
         "label": "hardware setup",
         "target": "docs/hardware-compute.md",
         "kind": "relative",
-        "line": 121
+        "line": 125
       },
       {
         "block_id": "b000061",
         "label": "hardware compute",
         "target": "docs/hardware-compute.md",
         "kind": "relative",
-        "line": 151
+        "line": 155
       },
       {
         "block_id": "b000063",
         "label": "Radeon setup and hardware checks",
         "target": "docs/radeon-rocm.md",
         "kind": "relative",
-        "line": 157
+        "line": 161
       },
       {
         "block_id": "b000075",
         "label": "Neural Engine / Tensor Cores",
         "target": "docs/neural-accelerators.md",
         "kind": "relative",
-        "line": 179
+        "line": 183
       },
       {
         "block_id": "b000075",
         "label": "named-weight conversion",
         "target": "reference/coreml/README.md",
         "kind": "relative",
-        "line": 180
+        "line": 184
       },
       {
         "block_id": "b000089",
         "label": "model sources",
         "target": "docs/model-sources.md",
         "kind": "relative",
-        "line": 205
+        "line": 209
       },
       {
         "block_id": "b000091",
         "label": "generation parameters",
         "target": "docs/generation-parameters.md",
         "kind": "relative",
-        "line": 211
+        "line": 215
       },
       {
         "block_id": "b000093",
         "label": "local model and video selection",
         "target": "docs/local-model-generation.md",
         "kind": "relative",
-        "line": 221
+        "line": 225
       },
       {
         "block_id": "b000095",
         "label": "Interpolator video generation",
         "target": "docs/interpolator-video.md",
         "kind": "relative",
-        "line": 224
+        "line": 228
       },
       {
         "block_id": "b000097",
         "label": "Deforum 2D video generation",
         "target": "docs/deforum-video.md",
         "kind": "relative",
-        "line": 232
+        "line": 236
       },
       {
         "block_id": "b000099",
         "label": "Generation I/O and composition",
         "target": "docs/generation-composition.md",
         "kind": "relative",
-        "line": 241
+        "line": 245
       },
       {
         "block_id": "b000107",
         "label": "standalone usage",
         "target": "docs/local-image-generation.md",
         "kind": "relative",
-        "line": 273
+        "line": 277
       },
       {
         "block_id": "b000107",
         "label": "optional managed workflows",
         "target": "docs/managed-comfyui-image.md",
         "kind": "relative",
-        "line": 274
+        "line": 278
       },
       {
         "block_id": "b000107",
         "label": "file inspection",
         "target": "docs/downloaded-models.md",
         "kind": "relative",
-        "line": 275
+        "line": 279
       },
       {
         "block_id": "b000111",
         "label": "Civitai catalog",
         "target": "docs/civitai-models.md",
         "kind": "relative",
-        "line": 290
+        "line": 294
       },
       {
         "block_id": "b000111",
         "label": "derived model contracts",
         "target": "docs/model-families.md",
         "kind": "relative",
-        "line": 291
+        "line": 295
       },
       {
         "block_id": "b000111",
         "label": "generic Diffusers runner",
         "target": "docs/generic-diffusers.md",
         "kind": "relative",
-        "line": 292
+        "line": 296
       },
       {
         "block_id": "b000111",
         "label": "local workflow runner",
         "target": "docs/comfyui-generation.md",
         "kind": "relative",
-        "line": 293
+        "line": 297
       },
       {
         "block_id": "b000115",
         "label": "generation parameters",
         "target": "docs/generation-parameters.md",
         "kind": "relative",
-        "line": 307
+        "line": 311
       },
       {
         "block_id": "b000131",
         "label": "`docs/model-inputs.md`",
         "target": "docs/model-inputs.md",
         "kind": "relative",
-        "line": 379
+        "line": 383
       },
       {
         "block_id": "b000137",
         "label": "`docs/lora.md`",
         "target": "docs/lora.md",
         "kind": "relative",
-        "line": 394
+        "line": 398
       },
       {
         "block_id": "b000143",
         "label": "learned text embeddings",
         "target": "docs/text-embeddings.md",
         "kind": "relative",
-        "line": 411
+        "line": 415
       },
       {
         "block_id": "b000149",
         "label": "ControlNet inputs and limits",
         "target": "docs/controlnet.md",
         "kind": "relative",
-        "line": 432
+        "line": 436
       },
       {
         "block_id": "b000151",
         "label": "generic Diffusers runner",
         "target": "docs/generic-diffusers.md",
         "kind": "relative",
-        "line": 434
+        "line": 438
       },
       {
         "block_id": "b000157",
         "label": "Hires Fix contract",
         "target": "docs/hires-fix.md",
         "kind": "relative",
-        "line": 474
+        "line": 478
       },
       {
         "block_id": "b000159",
         "label": "`reference/diffusers/README.md`",
         "target": "reference/diffusers/README.md",
         "kind": "relative",
-        "line": 480
+        "line": 484
       },
       {
         "block_id": "b000161",
         "label": "local model arguments",
         "target": "docs/local-model-generation.md",
         "kind": "relative",
-        "line": 483
+        "line": 487
       },
       {
         "block_id": "b000169",
         "label": "temporal video generation",
         "target": "docs/temporal-video.md",
         "kind": "relative",
-        "line": 498
+        "line": 502
       },
       {
         "block_id": "b000175",
         "label": "`docs/architecture.md`",
         "target": "docs/architecture.md",
         "kind": "relative",
-        "line": 506
+        "line": 510
       },
       {
         "block_id": "b000175",
         "label": "`docs/stable-diffusion-v1.md`",
         "target": "docs/stable-diffusion-v1.md",
         "kind": "relative",
-        "line": 507
+        "line": 511
       },
       {
         "block_id": "b000175",
         "label": "`docs/stable-diffusion-xl.md`",
         "target": "docs/stable-diffusion-xl.md",
         "kind": "relative",
-        "line": 508
+        "line": 512
       },
       {
         "block_id": "b000175",
         "label": "`docs/flux1-schnell.md`",
         "target": "docs/flux1-schnell.md",
         "kind": "relative",
-        "line": 509
+        "line": 513
       },
       {
         "block_id": "b000175",
         "label": "`docs/model-inputs.md`",
         "target": "docs/model-inputs.md",
         "kind": "relative",
-        "line": 510
+        "line": 514
       },
       {
         "block_id": "b000175",
         "label": "`docs/lora.md`",
         "target": "docs/lora.md",
         "kind": "relative",
-        "line": 511
+        "line": 515
       },
       {
         "block_id": "b000175",
         "label": "`docs/text-embeddings.md`",
         "target": "docs/text-embeddings.md",
         "kind": "relative",
-        "line": 512
+        "line": 516
       },
       {
         "block_id": "b000175",
         "label": "`docs/controlnet.md`",
         "target": "docs/controlnet.md",
         "kind": "relative",
-        "line": 513
+        "line": 517
       },
       {
         "block_id": "b000175",
         "label": "`docs/hires-fix.md`",
         "target": "docs/hires-fix.md",
         "kind": "relative",
-        "line": 514
+        "line": 518
       },
       {
         "block_id": "b000175",
         "label": "`docs/hardware-compute.md`",
         "target": "docs/hardware-compute.md",
         "kind": "relative",
-        "line": 515
+        "line": 519
       },
       {
         "block_id": "b000175",
         "label": "`docs/neural-accelerators.md`",
         "target": "docs/neural-accelerators.md",
         "kind": "relative",
-        "line": 516
+        "line": 520
       },
       {
         "block_id": "b000175",
         "label": "`docs/dependencies.md`",
         "target": "docs/dependencies.md",
         "kind": "relative",
-        "line": 517
+        "line": 521
       },
       {
-        "block_id": "b000206",
+        "block_id": "b000181",
         "label": "Apache License, Version 2.0",
         "target": "LICENSE",
         "kind": "relative",
-        "line": 524
+        "line": 528
       },
       {
-        "block_id": "b000206",
+        "block_id": "b000181",
         "label": "NOTICE",
         "target": "NOTICE",
         "kind": "relative",
-        "line": 526
+        "line": 530
       },
       {
-        "block_id": "b000206",
+        "block_id": "b000181",
         "label": "docs/License.md",
         "target": "docs/License.md",
         "kind": "relative",
-        "line": 527
+        "line": 531
       },
       {
-        "block_id": "b000210",
+        "block_id": "b000183",
         "label": "THIRD_PARTY_NOTICES.md",
         "target": "THIRD_PARTY_NOTICES.md",
         "kind": "relative",
-        "line": 533
+        "line": 534
       },
       {
-        "block_id": "b000212",
+        "block_id": "b000185",
         "label": "native-image-generation.md",
         "target": "docs/native-image-generation.md",
         "kind": "relative",
-        "line": 538
+        "line": 539
       },
       {
-        "block_id": "b000214",
+        "block_id": "b000187",
         "label": "native documentation",
         "target": "docs/native-image-generation.md",
         "kind": "relative",
-        "line": 540
+        "line": 541
       },
       {
-        "block_id": "b000216",
+        "block_id": "b000189",
         "label": "native execution",
         "target": "docs/native-image-generation.md#explicit-cpu-execution-for-background-tasks",
         "kind": "relative",
-        "line": 542
+        "line": 543
       },
       {
-        "block_id": "b000218",
+        "block_id": "b000191",
         "label": "VAE validation and automatic optimization",
         "target": "docs/native-image-generation.md#vae-마운트-검증과-자동-최적화",
         "kind": "relative",
-        "line": 544
+        "line": 545
       },
       {
         "block_id": "b000194",
         "label": "model packaging",
         "target": "docs/model-packaging.md",
         "kind": "relative",
-        "line": 552
+        "line": 553
       },
       {
         "block_id": "b000201",
         "label": "AGENT.md",
         "target": "AGENT.md",
         "kind": "relative",
-        "line": 561
+        "line": 562
       },
       {
         "block_id": "b000201",
         "label": "documentation index",
         "target": "docs/README.md",
         "kind": "relative",
-        "line": 562
+        "line": 563
       },
       {
         "block_id": "b000201",
         "label": "agent index",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 563
+        "line": 564
       }
     ],
     "tables": []
   },
   "provenance": {
     "generator": "workspace-docs",
-    "version": "1.0.0",
+    "version": "compat-fallback-1",
     "profile": "lossless-blocks-v1",
     "derived": true
   }

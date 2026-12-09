@@ -39,7 +39,7 @@ def resolve(args, index, folder, encoder_status):
         raise ValueError('Invalid fallback tokenizer catalog.')
     matches = [e for e in entries if isinstance(e.get('families'), list) and 'krea2' in e['families']]
     if len(matches) != 1 or matches[0].get('class_name') != 'Qwen2Tokenizer':
-        raise ValueError('Install the verified Krea 2 tokenizer resources.')
+        raise ValueError('Provide Krea 2 tokenizer files in the model or select a resource catalog containing them.')
     files = matches[0].get('files')
     if (not isinstance(files, list) or len(files) != len(NAMES)
             or any(not isinstance(item, dict) or not isinstance(item.get('file'), str) for item in files)

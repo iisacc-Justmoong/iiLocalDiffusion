@@ -2,6 +2,8 @@
 
 # iisacc Krea 2 모델 생태계
 
+기본 설치의 모델 가중치와 리소스 카탈로그는 비어 있다. 아래에서 설명하는 VAE·텍스트 인코더·임베딩·LoRA 폴백은 호출자가 해당 구성 요소 또는 별도의 카탈로그를 명시적으로 제공한 경우에만 사용할 수 있다. [빈 설치 계약](empty-pretrained-parameters.md)을 따른다.
+
 Krea   2 Raw 와 Turbo 는 새로운 iisacc 이미지 워크플로우의 표준 생태계입니다. 이는 아키텍처 및 실행 계약이며, 기존 SDXL /Illustrious 병합을 Krea   2 로 다시 표시하거나 호환되지 않는 텐서를 Krea 가중치로 투영하지 않습니다. 기존 모델 계열은 기존 호출자에게 여전히 사용 가능합니다.
 
 <a id="variant-and-precision-policy"></a>
@@ -11,15 +13,13 @@ Krea   2 Raw 와 Turbo 는 새로운 iisacc 이미지 워크플로우의 표준 
 출판된 Raw 품질 예시는 52 단계와 Krea 가이드 3.5를 사용하며, Turbo 는 8 단계와 Krea 가이드 0를 사용합니다. Raw 는 상위 공급 측 추천이며 LoRA 훈련에, Turbo 는 추론에 사용됩니다. 이들은 기본값이며 잠금된 매개변수가 아닙니다. [공식 구현](https://github.com/krea-ai/krea-2) 을 참조하십시오.
 [Diffusers 계약](https://huggingface.co/docs/diffusers/main/en/api/pipelines/krea2).
 
-|제어|Diffusers 패키지|네이티브 체크포인트|
-| --- | --- | --- |
-|변형|`model_index.json` boolean `is_distilled` 또는 부재 시 명시적인 `--krea2-variant`|명시적인 `--krea2-variant raw\|turbo`; 자동은 Raw 품질 샘플링 프리셋을 사용함|
-|원시 기본값|52 단계, 안내 3.5|52 단계, 표준 CFG 4.5|
-|터보 기본값|8 단계, 안내 0|8 단계, 표준 CFG 1|
-|정밀도|`--dtype float32` 기본값 또는 `bfloat16`; FP16 거부됨|소스 체크포인트 정밀도, 지원되는 양자화 포함|
-|해상도|16의 배수, 16 – 8192 계약 한계; 장치 용량도 여전히 적용됨|8px 출력 그리드, 64 – 2048; 내부 캔버스는 64px로 반올림됨|
-|샘플러| FlowMatchEulerDiscreteScheduler |`--native-sampler euler\|heun`; 자동은 Euler 로 해결됨|
-|추가 노이즈 제거 통과|암시적 없음 HiRes 통과|암시적 HiRes 통과 없음|
+- 제어: 변형; Diffusers 패키지: `model_index.json` boolean `is_distilled` 또는 부재 시 명시적인 `--krea2-variant`; 네이티브 체크포인트: 명시적인 `--krea2-variant raw\|turbo`; 자동은 Raw 품질 샘플링 프리셋을 사용함
+- 제어: 원시 기본값; Diffusers 패키지: 52 단계, 안내 3.5; 네이티브 체크포인트: 52 단계, 표준 CFG 4.5
+- 제어: 터보 기본값; Diffusers 패키지: 8 단계, 안내 0; 네이티브 체크포인트: 8 단계, 표준 CFG 1
+- 제어: 정밀도; Diffusers 패키지: `--dtype float32` 기본값 또는 `bfloat16`; FP16 거부됨; 네이티브 체크포인트: 소스 체크포인트 정밀도, 지원되는 양자화 포함
+- 제어: 해상도; Diffusers 패키지: 16의 배수, 16 – 8192 계약 한계; 장치 용량도 여전히 적용됨; 네이티브 체크포인트: 8px 출력 그리드, 64 – 2048; 내부 캔버스는 64px로 반올림됨
+- 제어: 샘플러; Diffusers 패키지: FlowMatchEulerDiscreteScheduler; 네이티브 체크포인트: `--native-sampler euler\|heun`; 자동은 Euler 로 해결됨
+- 제어: 추가 노이즈 제거 통과; Diffusers 패키지: 암시적 없음 HiRes 통과; 네이티브 체크포인트: 암시적 HiRes 통과 없음
 
 Krea 가이드는 `cond + g * (cond - uncond)`; 네이티브 표준 CFG 은 `g + 1` 입니다. 0 Krea 가이드는 부정 조건화를 사용하지 않음. 부정 프롬프트를 탐색할 때 명시적인 nonzero Krea 가이드를 설정해야 함; 이는 출판된 Turbo 기본값에서 벗어남. 파일명 하위 문자열은 증류의 증거가 아님. 충돌하는 명시적인 변형과 패키지 메타데이터는 추론 전에 실패함
 

@@ -168,7 +168,9 @@ class ModelPreparationCacheTests(unittest.TestCase):
         lora = self.directory / "override.safetensors"
         lora.write_bytes(b"local adapter fixture")
         embedding_activation = SimpleNamespace(registrations=[], metadata=[])
-        with (patch.object(generate, "apply_text_embeddings", return_value=embedding_activation) as embeddings,
+        # This historical cache case opts in to the caller-owned embedding catalog.
+        with (patch.dict(os.environ, {"IILD_GENERATION_RESOURCES": str(ROOT / "resources")}),
+              patch.object(generate, "apply_text_embeddings", return_value=embedding_activation) as embeddings,
               patch.object(generate, "validate_text_embeddings"),
               patch.object(generate, "apply_lora", return_value=SimpleNamespace()) as adapter):
             first, first_args, hit = self.prepare(default_modifiers=True, lora=str(lora))
