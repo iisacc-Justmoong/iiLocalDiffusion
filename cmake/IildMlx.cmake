@@ -121,7 +121,19 @@ block()
     elseif(iild_gpu_backend STREQUAL "cuda")
         set(MLX_BUILD_CUDA ON)
     endif()
-    FetchContent_MakeAvailable(mlx)
+    if(iild_gpu_backend STREQUAL "cuda")
+        # nvcc accepts at most C++20 (CUDA20), but the directory-level provider
+        # link propagates cxx_std_23 to every MLX target, including CUDA sources.
+        # MLX does not include provider headers: build it without the directory
+        # link and attach the provider afterwards without usage requirements.
+        get_directory_property(_iild_dir_links LINK_LIBRARIES)
+        set_property(DIRECTORY PROPERTY LINK_LIBRARIES "")
+        FetchContent_MakeAvailable(mlx)
+        set_property(DIRECTORY PROPERTY LINK_LIBRARIES "${_iild_dir_links}")
+        target_link_libraries(mlx PRIVATE "$<LINK_ONLY:iiFileProvider::Native>")
+    else()
+        FetchContent_MakeAvailable(mlx)
+    endif()
 endblock()
 
 if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)

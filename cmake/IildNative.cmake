@@ -62,18 +62,22 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
         # skipped for that override). Refuse drift instead of guessing a patch.
         find_package(Git REQUIRED)
         target_include_directories(stable-diffusion PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../src/Generation" "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../src")
+        # The pinned upstream stores some sources (e.g. src/convert.cpp) with CRLF
+        # endings while the owned patches use LF. core.autocrlf=input makes
+        # git apply normalize them on any host, not only hosts with that global
+        # setting (Linux/Windows build environments otherwise reject the patch).
         foreach(patch_name native-progress-cancellation native-mapped-upload native-tensor-wakeup native-metal-shared-upload native-conversion-cancellation native-thread-safe-logging native-model-family native-mapped-buffer-compatibility native-inplace-backend-compatibility native-metal-storage-ops native-vae-fallback native-cpu-flash-attention native-vae-decode-safety native-vae-encode-budget native-krea2-embedded-encoder native-metal-fp8-capability native-metal-int8-capability native-backend-telemetry native-bulk-weight-read native-resident-model-memory native-resident-progress native-runtime-residency native-reference-capacity native-pixel-upscalers native-text-conditioning native-controlnet-fail-closed native-controlnet-hires-hint native-canny-preprocessing native-resident-alignment native-freeu native-learned-upscaler native-resident-detailer native-sdxl-refiner native-refiner-sampling native-controlnet-region-mask native-multi-controlnet native-ip-adapter-execution native-multi-ip-attention native-ip-adapter-resources native-krea2-img2img native-krea2-component-mount native-anima-component-mount native-anima-llm-validation native-cpu-mixed-bf16 native-image-resolved-report native-cpu-segment-streaming native-hires-upscaler-bridge native-model-directx native-model-dawn-session native-model-dawn-callback native-model-directx-hardware native-model-content-format native-mixed-case-index native-wan-expert-namespace native-index-content-format native-filter-capability)
             set(native_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/${patch_name}.patch")
             if(patch_name STREQUAL "native-reference-capacity")
                 # The filter capability appends another API after the original
                 # end-of-file hunk. Require both exact changes before relaxing
                 # the old hunk's end-of-file context on reconfiguration.
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
                     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-filter-capability.patch"
                     WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_filter_applied
                     OUTPUT_QUIET ERROR_QUIET)
                 if(native_filter_applied EQUAL 0)
-                    execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check -C0 "${native_patch}"
+                    execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check -C0 "${native_patch}"
                         WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_reference_applied
                         OUTPUT_QUIET ERROR_QUIET)
                     if(native_reference_applied EQUAL 0)
@@ -84,7 +88,7 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
             set(native_source "${iild_sdcpp_SOURCE_DIR}")
             if(patch_name STREQUAL "native-model-content-format")
                 # The index-suffix follow-up supersedes this loader hunk.
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
                     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-mixed-case-index.patch"
                     WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_mixed_index_applied
                     OUTPUT_QUIET ERROR_QUIET)
@@ -96,12 +100,12 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
                 # The later content probe inserts code beside this patch's
                 # loader hunk. Verify the complete follow-up and the earlier
                 # patch's exact changes before accepting the shared context.
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
                     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-index-content-format.patch"
                     WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_index_content_applied
                     OUTPUT_QUIET ERROR_QUIET)
                 if(native_index_content_applied EQUAL 0)
-                    execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check -C0 "${native_patch}"
+                    execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check -C0 "${native_patch}"
                         WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_wan_changes_applied
                         OUTPUT_QUIET ERROR_QUIET)
                     if(native_wan_changes_applied EQUAL 0)
@@ -112,7 +116,7 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
             if(patch_name MATCHES "^(native-krea2-embedded-encoder|native-vae-fallback|native-krea2-img2img)$")
                 # Component mounting extends these existing hunks. Accept their
                 # superseded state only when the exact follow-up reverses cleanly.
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
                     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-krea2-component-mount.patch"
                     WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_component_mount_applied
                     OUTPUT_QUIET ERROR_QUIET)
@@ -123,7 +127,7 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
             if(patch_name MATCHES "^(native-progress-cancellation|native-learned-upscaler|native-ip-adapter-execution|native-controlnet-region-mask|native-multi-ip-attention|native-multi-controlnet|native-refiner-sampling|native-model-family|native-vae-fallback|native-controlnet-hires-hint)$")
                 # The resource follow-up refactors legacy IP preparation and overlaps
                 # older sampler/loader hunks. Require its exact applied state.
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
                     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-ip-adapter-resources.patch"
                     WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_ip_resources_applied
                     OUTPUT_QUIET ERROR_QUIET)
@@ -134,7 +138,7 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
             if(patch_name MATCHES "^(native-controlnet-region-mask|native-ip-adapter-execution)$")
                 # Multi-IP attention reuses mask coverage and extends IP binding validation.
                 # Accept superseded hunks only when the exact follow-up reverses cleanly.
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
                     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-multi-ip-attention.patch"
                     WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_multi_ip_applied
                     OUTPUT_QUIET ERROR_QUIET)
@@ -145,7 +149,7 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
             if(patch_name MATCHES "^(native-model-family|native-vae-fallback|native-refiner-sampling|native-controlnet-region-mask|native-controlnet-hires-hint)$")
                 # The exact multi-control follow-up supersedes context in these
                 # owned patches. Require that follow-up to reverse cleanly.
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
                     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-multi-controlnet.patch"
                     WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_multi_applied
                     OUTPUT_QUIET ERROR_QUIET)
@@ -157,7 +161,7 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
                 # Refiner adds a distinct family while sharing the SDXL VAE.
                 # Validate the exact later patch before accepting these older,
                 # overlapping reverse checks on an already patched build tree.
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
                     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-refiner-sampling.patch"
                     WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_refiner_applied
                     OUTPUT_QUIET ERROR_QUIET)
@@ -169,7 +173,7 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
                 # The alignment follow-up replaces two allocation hunks in this
                 # patch. Validate that exact follow-up before accepting the
                 # superseded reverse-check, including on repeat configuration.
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
                     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-resident-alignment.patch"
                     WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_alignment_applied
                     OUTPUT_QUIET ERROR_QUIET)
@@ -205,7 +209,7 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
                 if(NOT native_bulk_source_applied EQUAL -1)
                     continue()
                 endif()
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
                     "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-bulk-weight-read.patch"
                     WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_bulk_applied
                     OUTPUT_QUIET ERROR_QUIET)
@@ -222,13 +226,13 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
                     continue()
                 endif()
             endif()
-            execute_process(COMMAND "${GIT_EXECUTABLE}" apply --reverse --check "${native_patch}"
+            execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check "${native_patch}"
                 WORKING_DIRECTORY "${native_source}" RESULT_VARIABLE native_patched
                 OUTPUT_QUIET ERROR_QUIET)
             if(NOT native_patched EQUAL 0)
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply --check "${native_patch}"
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --check "${native_patch}"
                     WORKING_DIRECTORY "${native_source}" COMMAND_ERROR_IS_FATAL ANY)
-                execute_process(COMMAND "${GIT_EXECUTABLE}" apply "${native_patch}"
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply "${native_patch}"
                     WORKING_DIRECTORY "${native_source}" COMMAND_ERROR_IS_FATAL ANY)
             endif()
         endforeach()
