@@ -27,6 +27,7 @@ if(PROJECT_IS_TOP_LEVEL AND CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
 endif()
 
 include(GNUInstallDirs)
+install(FILES LICENSE DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/iiLocalDiffusion" COMPONENT Runtime)
 include(CMakePackageConfigHelpers)
 include(CheckCXXSourceCompiles)
 include(CMakePushCheckState)
@@ -112,6 +113,7 @@ add_library(iiLocalDiffusion SHARED
     src/Generation/NativeDiffusion.cpp
     src/Generation/NativeUpscaler.cpp
     src/Generation/NativeModelUpscaler.cpp
+    src/Generation/NativeDecimal.cpp
     src/Generation/NativeSwinIR.cpp
     src/Generation/NativeUpscalerBridge.cpp
     src/Generation/NativeImageEngineReport.cpp
@@ -155,8 +157,12 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
     endif()
 endif()
 if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
+    add_executable(NativeDecimalTests tests/NativeDecimalTests.cpp src/Generation/NativeDecimal.cpp)
+    target_include_directories(NativeDecimalTests PRIVATE src)
+    target_compile_features(NativeDecimalTests PRIVATE cxx_std_23)
+    add_test(NAME NativeDecimalTests COMMAND NativeDecimalTests)
     add_executable(NativeModelCancellationTests tests/NativeModelCancellationTests.cpp
-        src/Generation/NativeUpscaler.cpp src/Generation/NativeModelUpscaler.cpp src/Generation/NativeSwinIR.cpp)
+        src/Generation/NativeUpscaler.cpp src/Generation/NativeModelUpscaler.cpp src/Generation/NativeDecimal.cpp src/Generation/NativeSwinIR.cpp)
     target_include_directories(NativeModelCancellationTests PRIVATE src)
     target_compile_features(NativeModelCancellationTests PRIVATE cxx_std_23)
     target_compile_definitions(NativeModelCancellationTests PRIVATE IILD_HAS_NATIVE_DIFFUSION=0 iiLocalDiffusion_EXPORTS)
@@ -254,7 +260,7 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
         # Exercise the production adapter against controlled C API results.
         # No model download or GPU inference is needed to cover output handling.
         foreach(result_test IN ITEMS NativeResultTests NativeMobileResultTests)
-            add_executable(${result_test} tests/NativeResultTests.cpp src/Generation/ImageFilterGeneration.cpp src/Generation/NativeDiffusion.cpp src/Generation/NativeUpscaler.cpp src/Generation/NativeModelUpscaler.cpp src/Generation/NativeSwinIR.cpp src/Generation/NativeUpscalerBridge.cpp src/Generation/NativeImageEngineReport.cpp src/Generation/NativeImageBridge.cpp src/Generation/GenerationDefaults.cpp src/Generation/NativeModelInspection.cpp)
+            add_executable(${result_test} tests/NativeResultTests.cpp src/Generation/ImageFilterGeneration.cpp src/Generation/NativeDiffusion.cpp src/Generation/NativeUpscaler.cpp src/Generation/NativeModelUpscaler.cpp src/Generation/NativeDecimal.cpp src/Generation/NativeSwinIR.cpp src/Generation/NativeUpscalerBridge.cpp src/Generation/NativeImageEngineReport.cpp src/Generation/NativeImageBridge.cpp src/Generation/GenerationDefaults.cpp src/Generation/NativeModelInspection.cpp)
             target_include_directories(${result_test} PRIVATE src
                 $<TARGET_PROPERTY:stable-diffusion,INTERFACE_INCLUDE_DIRECTORIES>)
             target_compile_features(${result_test} PRIVATE cxx_std_23)

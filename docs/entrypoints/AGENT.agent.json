@@ -10,26 +10,26 @@
   },
   "source": {
     "path": "AGENT.md",
-    "sha256": "8f8cbcb7a72897ddf2490d22e3c03966cf8fc411a51118301e67bb1a1463d1ac",
-    "bytes": 1487,
-    "line_count": 19,
+    "sha256": "b65341b19a6d45fcd57e94927b9d19000e52601e3da33fcaaae3740e59265704",
+    "bytes": 784,
+    "line_count": 13,
     "encoding": "utf-8",
     "language": "ko"
   },
   "document": {
-    "title": "iiLocalDiffusion 에이전트 지침",
+    "title": "iiLocalDiffusion 에이전트 진입점",
     "role": "instructions",
     "authority": "markdown_source"
   },
   "blocks": [
     {
-      "id": "b000001",
       "kind": "heading",
       "start_line": 1,
       "end_line": 1,
-      "raw": "# iiLocalDiffusion 에이전트 지침\n",
+      "raw": "# iiLocalDiffusion 에이전트 진입점\n",
       "level": 1,
-      "title": "iiLocalDiffusion 에이전트 지침"
+      "title": "iiLocalDiffusion 에이전트 진입점",
+      "id": "b000001"
     },
     {
       "id": "b000002",
@@ -39,109 +39,90 @@
       "raw": "\n"
     },
     {
-      "id": "b000003",
-      "kind": "html",
+      "kind": "paragraph",
       "start_line": 3,
       "end_line": 3,
-      "raw": "<!-- workspace-docs:agent:start -->\n"
+      "raw": "현재 프로젝트의 작업 규칙은 [AGENTS.md](AGENTS.md)를 따른다. 라이브러리의 사용자 진입점은 [README.md](README.md)이며, 관련 사람용 문서와 구조화된 에이전트 문서는 [docs/agent-index.json](docs/agent-index.json)에서 찾는다.\n",
+      "id": "b000003"
     },
     {
       "id": "b000004",
-      "kind": "heading",
+      "kind": "blank",
       "start_line": 4,
       "end_line": 4,
-      "raw": "## 문서 구조와 에이전트 탐색\n",
-      "level": 2,
-      "title": "문서 구조와 에이전트 탐색"
+      "raw": "\n"
     },
     {
-      "id": "b000005",
-      "kind": "blank",
+      "kind": "paragraph",
       "start_line": 5,
       "end_line": 5,
-      "raw": "\n"
+      "raw": "문서의 과거 실행 결과는 현재 동작의 증거로 간주하지 않는다. 모델 실행과 파일 접근은 호출자가 명시한 입력과 권한에 따르며, 기존 사용자 모델과 다른 작업의 변경을 보존한다.\n",
+      "id": "b000005"
     },
     {
       "id": "b000006",
-      "kind": "list",
+      "kind": "blank",
       "start_line": 6,
-      "end_line": 12,
-      "raw": "- 프로젝트 루트의 `README.md`는 사람용 영문 진입 문서이며 `AGENT.md`는 에이전트 진입점이다.\n- 하위 인간용 Markdown과 구조화된 agent JSON을 함께 유지한다. Markdown이 원본이며 JSON은 원문 해시와 줄 범위를 가진 파생 문서이다.\n- 먼저 [docs/agent-index.json](docs/agent-index.json)에서 관련 문서와 JSON 투영을 찾는다. 원문 SHA-256이 다르면 현재 Markdown을 읽고 투영을 갱신한다.\n- JSON의 규칙 후보는 검색용 어휘 일치 결과이다. 과거 기록·예제·실패 상태를 현재 지시나 검증 완료로 자동 해석하지 않는다.\n- 기존 프로젝트별 규칙, 동결된 증거, 라이선스, 외부 원본, 사용자 데이터와 다른 작업의 변경을 보존한다.\n- 이 문서 재편 지침은 과거 작업의 기능 구현·배포를 자동 재개하라는 요청이 아니다. 현재 사용자의 작업 범위를 우선한다.\n- 문서를 수정하면 JSON 쌍·색인을 함께 갱신하고 검증한다. 기존 소스 변경에 대한 빌드·테스트 규칙은 계속 따른다.\n",
-      "items": [
-        {
-          "marker": "-",
-          "text": "프로젝트 루트의 `README.md`는 사람용 영문 진입 문서이며 `AGENT.md`는 에이전트 진입점이다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "하위 인간용 Markdown과 구조화된 agent JSON을 함께 유지한다. Markdown이 원본이며 JSON은 원문 해시와 줄 범위를 가진 파생 문서이다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "먼저 [docs/agent-index.json](docs/agent-index.json)에서 관련 문서와 JSON 투영을 찾는다. 원문 SHA-256이 다르면 현재 Markdown을 읽고 투영을 갱신한다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "JSON의 규칙 후보는 검색용 어휘 일치 결과이다. 과거 기록·예제·실패 상태를 현재 지시나 검증 완료로 자동 해석하지 않는다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "기존 프로젝트별 규칙, 동결된 증거, 라이선스, 외부 원본, 사용자 데이터와 다른 작업의 변경을 보존한다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "이 문서 재편 지침은 과거 작업의 기능 구현·배포를 자동 재개하라는 요청이 아니다. 현재 사용자의 작업 범위를 우선한다.",
-          "checked": null
-        },
-        {
-          "marker": "-",
-          "text": "문서를 수정하면 JSON 쌍·색인을 함께 갱신하고 검증한다. 기존 소스 변경에 대한 빌드·테스트 규칙은 계속 따른다.",
-          "checked": null
-        }
-      ]
+      "end_line": 6,
+      "raw": "\n"
     },
     {
-      "id": "b000007",
-      "kind": "blank",
-      "start_line": 13,
-      "end_line": 13,
-      "raw": "\n"
+      "kind": "thematic_break",
+      "start_line": 7,
+      "end_line": 7,
+      "raw": "---\n",
+      "id": "b000007"
     },
     {
       "id": "b000008",
-      "kind": "paragraph",
-      "start_line": 14,
-      "end_line": 14,
-      "raw": "Workspace에서 이 프로젝트의 문서를 갱신하는 명령은 다음과 같다.\n"
-    },
-    {
-      "id": "b000009",
       "kind": "blank",
-      "start_line": 15,
-      "end_line": 15,
+      "start_line": 8,
+      "end_line": 8,
       "raw": "\n"
     },
     {
-      "id": "b000010",
-      "kind": "fenced_code",
-      "start_line": 16,
-      "end_line": 18,
-      "raw": "```sh\npython3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiLocalDiffusion\n```\n",
-      "language": "sh",
-      "code": "python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiLocalDiffusion\n",
-      "closed": true
+      "kind": "paragraph",
+      "start_line": 9,
+      "end_line": 9,
+      "raw": "작성: Codex (OpenAI Codex) · 2026-12-11 15:05 KST\n",
+      "id": "b000009"
     },
     {
-      "id": "b000011",
-      "kind": "html",
-      "start_line": 19,
-      "end_line": 19,
-      "raw": "<!-- workspace-docs:agent:end -->\n"
+      "id": "b000010",
+      "kind": "blank",
+      "start_line": 10,
+      "end_line": 10,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 11,
+      "end_line": 11,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000011"
+    },
+    {
+      "id": "b000012",
+      "kind": "blank",
+      "start_line": 12,
+      "end_line": 12,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 13,
+      "end_line": 13,
+      "raw": "- 작성: Codex | 2026-12-11T15:05:48+09:00 | 누락된 에이전트 진입점을 현재 프로젝트 지침과 문서 색인에 연결.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "작성: Codex | 2026-12-11T15:05:48+09:00 | 누락된 에이전트 진입점을 현재 프로젝트 지침과 문서 색인에 연결.",
+          "checked": null
+        }
+      ],
+      "id": "b000013"
     }
   ],
   "outline": [
@@ -149,49 +130,57 @@
       "block_id": "b000001",
       "parent_id": null,
       "level": 1,
-      "title": "iiLocalDiffusion 에이전트 지침",
-      "anchor": "iilocaldiffusion-에이전트-지침",
+      "title": "iiLocalDiffusion 에이전트 진입점",
+      "anchor": "iilocaldiffusion-에이전트-진입점",
       "start_line": 1
     },
     {
-      "block_id": "b000004",
+      "block_id": "b000011",
       "parent_id": "b000001",
       "level": 2,
-      "title": "문서 구조와 에이전트 탐색",
-      "anchor": "문서-구조와-에이전트-탐색",
-      "start_line": 4
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 11
     }
   ],
   "indexes": {
     "directive_candidates": [
       {
-        "block_id": "b000006",
-        "line": 9,
-        "text": "- JSON의 규칙 후보는 검색용 어휘 일치 결과이다. 과거 기록·예제·실패 상태를 현재 지시나 검증 완료로 자동 해석하지 않는다.",
+        "block_id": "b000005",
+        "line": 5,
+        "text": "문서의 과거 실행 결과는 현재 동작의 증거로 간주하지 않는다. 모델 실행과 파일 접근은 호출자가 명시한 입력과 권한에 따르며, 기존 사용자 모델과 다른 작업의 변경을 보존한다.",
         "basis": "lexical_match",
-        "context": "list"
+        "context": "paragraph"
       }
     ],
-    "commands": [
-      {
-        "block_id": "b000010",
-        "language": "sh",
-        "code": "python3 ../../Engineering/WorkspaceDocumentation/App/workspace_docs.py --workspace ../.. sync --project SDK/iiLocalDiffusion\n"
-      }
-    ],
+    "commands": [],
     "links": [
       {
-        "block_id": "b000006",
+        "block_id": "b000003",
+        "label": "AGENTS.md",
+        "target": "AGENTS.md",
+        "kind": "relative",
+        "line": 3
+      },
+      {
+        "block_id": "b000003",
+        "label": "README.md",
+        "target": "README.md",
+        "kind": "relative",
+        "line": 3
+      },
+      {
+        "block_id": "b000003",
         "label": "docs/agent-index.json",
         "target": "docs/agent-index.json",
         "kind": "relative",
-        "line": 8
+        "line": 3
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

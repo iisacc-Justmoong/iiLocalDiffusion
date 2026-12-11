@@ -1,4 +1,5 @@
 #include "NativeModelUpscalerInternal.hpp"
+#include "NativeDecimal.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -18,13 +19,6 @@ std::size_t squareRoot(std::size_t value) {
     if(!n || n>std::numeric_limits<std::size_t>::max()/n || n*n!=value)
         throw std::invalid_argument("Invalid square model dimension.");
     return n;
-}
-std::string exactFloat(float value) {
-    std::array<char,64> buffer{};
-    const auto result=std::to_chars(buffer.data(),buffer.data()+buffer.size(),value,
-                                    std::chars_format::general,std::numeric_limits<float>::max_digits10);
-    if(result.ec!=std::errc{}) throw std::runtime_error("Cannot report SwinIR float setting.");
-    return {buffer.data(),result.ptr};
 }
 void add(CpuImage &a,const CpuImage &b) {
     if(a.width!=b.width || a.height!=b.height || a.channels!=b.channels)
@@ -297,10 +291,10 @@ public:
         std::string scales;
         for(const auto &group:groups_) for(const auto &block:group.blocks) {
             if(!scales.empty()) scales+=',';
-            scales+=exactFloat(options_.swinIRQkScale>0 ? options_.swinIRQkScale :
+            scales+=formatNativeFloat(options_.swinIRQkScale>0 ? options_.swinIRQkScale :
                                1.f/std::sqrt(float(channels_/block.heads)));
         }
-        return {{"image_range",exactFloat(options_.swinIRImageRange)}, {"qk_scales",std::move(scales)}};
+        return {{"image_range",formatNativeFloat(options_.swinIRImageRange)}, {"qk_scales",std::move(scales)}};
     }
     CpuImage run(const CpuImage &input,std::stop_token stop) const override {
         const auto padW=(window_-input.width%window_)%window_,padH=(window_-input.height%window_)%window_;

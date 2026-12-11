@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/hardware-compute.md",
-    "sha256": "f884ddd638c7f57f4177aad77c7777778cb102a0cd323ef4d3e9e8ce7ea88c31",
-    "bytes": 24048,
-    "line_count": 203,
+    "sha256": "17998ebbd4b46542d56506d6ce70048203a61904fe5a87b6346245829e78c194",
+    "bytes": 24924,
+    "line_count": 213,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -282,25 +282,25 @@
       "raw": "\n"
     },
     {
-      "id": "b000033",
       "kind": "paragraph",
       "start_line": 41,
-      "end_line": 44,
-      "raw": "Metal 빌드의 `iild_mlx_runtime_ready` 대상은 빌드된 `libmlx.dylib` 옆에 같은\n빌드에서 생성한 `mlx.metallib`를 가리키는 링크를 만든다. 제품은 두 파일을\n함께 선택할 수 있다. `MlxDeploymentTargetTests`는 명시적 대상과 컴파일러 기본값\n해석을 검사한다.\n"
+      "end_line": 41,
+      "raw": "SwinIR 설정 보고의 실수 형식은 고전 로케일과 `float`의 왕복 정밀도를 사용한다. macOS 12에서 사용할 수 없는 부동소수점 `std::to_chars`에 의존하지 않으며 `NativeDecimalTests`가 모델 추론 없이 변환 정밀도를 검사한다. 네이티브 확산을 켜고 MLX·Core ML을 끈 macOS arm64 SDK와 json-c 의존성을 macOS 12 대상으로 빌드하였으나, macOS 12에서 실제 실행하거나 모델을 추론하지는 않았다. SDK 설치는 자체 라이선스를 `share/licenses/iiLocalDiffusion/LICENSE`에도 포함한다.\n",
+      "id": "b000033"
     },
     {
       "id": "b000034",
       "kind": "blank",
-      "start_line": 45,
-      "end_line": 45,
+      "start_line": 42,
+      "end_line": 42,
       "raw": "\n"
     },
     {
       "id": "b000035",
       "kind": "paragraph",
-      "start_line": 46,
+      "start_line": 43,
       "end_line": 46,
-      "raw": "Apple Silicon 에서 C++ 빌드 요구 사항 외에도 Xcode 의 Metal 컴파일러를 설치하세요. `xcrun metal --version` 를 확인하세요; `metal` shim 만을 찾는 것은 컴파일러가 설치되었다는 것을 확립하지 않습니다. Xcode 가 누락된 Metal 툴체인 를 보고하면, 지원되는 다운로드 명령은 다음과 같습니다:\n"
+      "raw": "Metal 빌드의 `iild_mlx_runtime_ready` 대상은 빌드된 `libmlx.dylib` 옆에 같은\n빌드에서 생성한 `mlx.metallib`를 가리키는 링크를 만든다. 제품은 두 파일을\n함께 선택할 수 있다. `MlxDeploymentTargetTests`는 명시적 대상과 컴파일러 기본값\n해석을 검사한다.\n"
     },
     {
       "id": "b000036",
@@ -311,27 +311,27 @@
     },
     {
       "id": "b000037",
-      "kind": "fenced_code",
+      "kind": "paragraph",
       "start_line": 48,
-      "end_line": 56,
-      "raw": "```bash\nxcodebuild -downloadComponent MetalToolchain \\\n  -exportPath \"$PWD/build/dependencies/metal-toolchain\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n./build/iild-run devices\n./build/iild-run compute\n```\n",
-      "language": "bash",
-      "code": "xcodebuild -downloadComponent MetalToolchain \\\n  -exportPath \"$PWD/build/dependencies/metal-toolchain\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n./build/iild-run devices\n./build/iild-run compute\n",
-      "closed": true
+      "end_line": 48,
+      "raw": "Apple Silicon 에서 C++ 빌드 요구 사항 외에도 Xcode 의 Metal 컴파일러를 설치하세요. `xcrun metal --version` 를 확인하세요; `metal` shim 만을 찾는 것은 컴파일러가 설치되었다는 것을 확립하지 않습니다. Xcode 가 누락된 Metal 툴체인 를 보고하면, 지원되는 다운로드 명령은 다음과 같습니다:\n"
     },
     {
       "id": "b000038",
       "kind": "blank",
-      "start_line": 57,
-      "end_line": 57,
+      "start_line": 49,
+      "end_line": 49,
       "raw": "\n"
     },
     {
       "id": "b000039",
-      "kind": "paragraph",
-      "start_line": 58,
+      "kind": "fenced_code",
+      "start_line": 50,
       "end_line": 58,
-      "raw": "Xcode 는 활성 컴파일러 구성 요소를 관리하며, 내보내기 경로는 `build/` 하에 복사본을 유지합니다. 배포 대상은 설치된 json-c 및 컴파일러 SDK 와도 호환되어야 합니다. 검증된 빌드는 호스트 OS 를 대상으로 하며, 독립적으로 테스트된 최소 macOS 배포 버전이 아닙니다.\n"
+      "raw": "```bash\nxcodebuild -downloadComponent MetalToolchain \\\n  -exportPath \"$PWD/build/dependencies/metal-toolchain\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n./build/iild-run devices\n./build/iild-run compute\n```\n",
+      "language": "bash",
+      "code": "xcodebuild -downloadComponent MetalToolchain \\\n  -exportPath \"$PWD/build/dependencies/metal-toolchain\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n./build/iild-run devices\n./build/iild-run compute\n",
+      "closed": true
     },
     {
       "id": "b000040",
@@ -345,7 +345,7 @@
       "kind": "paragraph",
       "start_line": 60,
       "end_line": 60,
-      "raw": "Linux/NVIDIA 소스 빌드의 경우 CUDA 도구 키트, 호환 가능한 NVIDIA 드라이버, cuDNN 개발 라이브러리 및 BLAS/LAPACK 개발 라이브러리를 설치합니다. 그런 다음 CUDA 백엔드를 명시적으로 요구합니다.\n"
+      "raw": "Xcode 는 활성 컴파일러 구성 요소를 관리하며, 내보내기 경로는 `build/` 하에 복사본을 유지합니다. 배포 대상은 설치된 json-c 및 컴파일러 SDK 와도 호환되어야 합니다. 검증된 빌드는 호스트 OS 를 대상으로 하며, 독립적으로 테스트된 최소 macOS 배포 버전이 아닙니다.\n"
     },
     {
       "id": "b000042",
@@ -356,27 +356,27 @@
     },
     {
       "id": "b000043",
-      "kind": "fenced_code",
+      "kind": "paragraph",
       "start_line": 62,
-      "end_line": 68,
-      "raw": "```bash\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DIILD_MLX_GPU_BACKEND=cuda\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n./build/iild-run compute --device cuda\n```\n",
-      "language": "bash",
-      "code": "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DIILD_MLX_GPU_BACKEND=cuda\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n./build/iild-run compute --device cuda\n",
-      "closed": true
+      "end_line": 62,
+      "raw": "Linux/NVIDIA 소스 빌드의 경우 CUDA 도구 키트, 호환 가능한 NVIDIA 드라이버, cuDNN 개발 라이브러리 및 BLAS/LAPACK 개발 라이브러리를 설치합니다. 그런 다음 CUDA 백엔드를 명시적으로 요구합니다.\n"
     },
     {
       "id": "b000044",
       "kind": "blank",
-      "start_line": 69,
-      "end_line": 69,
+      "start_line": 63,
+      "end_line": 63,
       "raw": "\n"
     },
     {
       "id": "b000045",
-      "kind": "paragraph",
-      "start_line": 70,
+      "kind": "fenced_code",
+      "start_line": 64,
       "end_line": 70,
-      "raw": "고정된 런타임의 [소스 빌드 요구사항](https://github.com/ml-explore/mlx/blob/v0.32.2/docs/src/install.rst)을 따른다. CMake 구성은 CUDA Toolkit 13.1을 명시적으로 거부한다. 보이는 GPU가 없는 헤드리스 교차 빌드에서는 `MLX_CUDA_ARCHITECTURES`도 대상 아키텍처로 설정해야 한다. 툴킷과 cuDNN는 시스템 의존성이며 이 프로젝트가 자동으로 구매하거나 설치하거나 재배포하지 않는다.\n"
+      "raw": "```bash\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DIILD_MLX_GPU_BACKEND=cuda\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n./build/iild-run compute --device cuda\n```\n",
+      "language": "bash",
+      "code": "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DIILD_MLX_GPU_BACKEND=cuda\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n./build/iild-run compute --device cuda\n",
+      "closed": true
     },
     {
       "id": "b000046",
@@ -387,8 +387,22 @@
     },
     {
       "id": "b000047",
+      "kind": "paragraph",
       "start_line": 72,
-      "end_line": 78,
+      "end_line": 72,
+      "raw": "고정된 런타임의 [소스 빌드 요구사항](https://github.com/ml-explore/mlx/blob/v0.32.2/docs/src/install.rst)을 따른다. CMake 구성은 CUDA Toolkit 13.1을 명시적으로 거부한다. 보이는 GPU가 없는 헤드리스 교차 빌드에서는 `MLX_CUDA_ARCHITECTURES`도 대상 아키텍처로 설정해야 한다. 툴킷과 cuDNN는 시스템 의존성이며 이 프로젝트가 자동으로 구매하거나 설치하거나 재배포하지 않는다.\n"
+    },
+    {
+      "id": "b000048",
+      "kind": "blank",
+      "start_line": 73,
+      "end_line": 73,
+      "raw": "\n"
+    },
+    {
+      "id": "b000049",
+      "start_line": 74,
+      "end_line": 80,
       "raw": "- CMake 옵션: `IILD_ENABLE_MLX`; 기본값: `ON`; 의미: MLX 컴포넌트 백엔드를 빌드하세요; LibTorch 와 Core ML 에 독립적입니다.\n- CMake 옵션: `IILD_ENABLE_LIBTORCH`; 기본값: `OFF`; 의미: 외부에서 제공되는 Torch를 사용하여 선택적 AMD ROCm/명시적 CPU 백엔드 구축 SDK\n- CMake 옵션: `IILD_ENABLE_COREML`; 기본값: `ON` (Apple) 또는 `OFF` (그 외); 의미: 독립형 네이티브 Core ML 컴포넌트 지원; macOS SDK 를 노출하는 14.4 API 를 필요로 함\n- CMake 옵션: `IILD_MLX_GPU_BACKEND`; 기본값: `auto`; 의미: Apple Silicon 은 Metal 를 선택하며, Linux 에 CUDA 컴파일러가 있는 경우 CUDA 를 선택함\n- CMake 옵션: `IILD_MLX_GPU_BACKEND=metal`; 기본값: 명시적; 의미: Apple Silicon Metal 빌드를 필요로 함\n- CMake 옵션: `IILD_MLX_GPU_BACKEND=cuda`; 기본값: 명시적; 의미: Linux / NVIDIA CUDA 빌드를 필요로 함\n- CMake 옵션: `IILD_MLX_GPU_BACKEND=none`; 기본값: 명시적; 의미: MLX의 CPU 백엔드만 빌드합니다. 자동 실행이 여전히 실패함\n",
       "kind": "list",
       "items": [
@@ -430,20 +444,6 @@
       ]
     },
     {
-      "id": "b000048",
-      "kind": "blank",
-      "start_line": 79,
-      "end_line": 79,
-      "raw": "\n"
-    },
-    {
-      "id": "b000049",
-      "kind": "paragraph",
-      "start_line": 80,
-      "end_line": 80,
-      "raw": "Linux 에 CUDA 컴파일러가 없는 경우, 자동 구성은 CPU 전용 빌드를 보고함. 이는 자동 CPU 실행을 활성화하지 않음. 대신 Apple Silicon 은 `none` 또는 MLX `OFF` 가 명시적이지 않은 한 작동하는 Metal 컴파일러를 필요로 함. 경량 메타데이터 전용 빌드는 `-DIILD_ENABLE_MLX=OFF -DIILD_ENABLE_COREML=OFF -DIILD_ENABLE_LIBTORCH=OFF` 로 모든 실행 런타임을 비활성화함\n"
-    },
-    {
       "id": "b000050",
       "kind": "blank",
       "start_line": 81,
@@ -454,22 +454,22 @@
       "id": "b000051",
       "kind": "paragraph",
       "start_line": 82,
-      "end_line": 83,
-      "raw": "MLX 는 사내 공유 라이브러리 의존성임. 설치된 Metal 셰이더 라이브러리 ( `lib/mlx.metallib` ), CUDA JIT 헤더 (적용 가능한 경우), 및 제 3 자 공지사항은 설치의 일부임. 소비자 테스트는 설치를 재위치시키고 `iiLocalDiffusion::iiLocalDiffusion` 만 연결하며 네이티브 컴퓨팅을 실행함. 소스 아카이브와 해시는 `cmake/IildMlx.cmake` 에 고정됨; 참조\n종속성 및 라이선스 세부정보는 [dependencies.md](dependencies.md)를 참조하세요.\n"
+      "end_line": 82,
+      "raw": "Linux 에 CUDA 컴파일러가 없는 경우, 자동 구성은 CPU 전용 빌드를 보고함. 이는 자동 CPU 실행을 활성화하지 않음. 대신 Apple Silicon 은 `none` 또는 MLX `OFF` 가 명시적이지 않은 한 작동하는 Metal 컴파일러를 필요로 함. 경량 메타데이터 전용 빌드는 `-DIILD_ENABLE_MLX=OFF -DIILD_ENABLE_COREML=OFF -DIILD_ENABLE_LIBTORCH=OFF` 로 모든 실행 런타임을 비활성화함\n"
     },
     {
       "id": "b000052",
       "kind": "blank",
-      "start_line": 84,
-      "end_line": 84,
+      "start_line": 83,
+      "end_line": 83,
       "raw": "\n"
     },
     {
       "id": "b000053",
-      "kind": "html",
-      "start_line": 85,
+      "kind": "paragraph",
+      "start_line": 84,
       "end_line": 85,
-      "raw": "<a id=\"c-component-api\"></a>\n"
+      "raw": "MLX 는 사내 공유 라이브러리 의존성임. 설치된 Metal 셰이더 라이브러리 ( `lib/mlx.metallib` ), CUDA JIT 헤더 (적용 가능한 경우), 및 제 3 자 공지사항은 설치의 일부임. 소비자 테스트는 설치를 재위치시키고 `iiLocalDiffusion::iiLocalDiffusion` 만 연결하며 네이티브 컴퓨팅을 실행함. 소스 아카이브와 해시는 `cmake/IildMlx.cmake` 에 고정됨; 참조\n종속성 및 라이선스 세부정보는 [dependencies.md](dependencies.md)를 참조하세요.\n"
     },
     {
       "id": "b000054",
@@ -480,12 +480,10 @@
     },
     {
       "id": "b000055",
-      "kind": "heading",
+      "kind": "html",
       "start_line": 87,
       "end_line": 87,
-      "raw": "## C++ 구성 요소 API\n",
-      "level": 2,
-      "title": "C++ 구성 요소 API"
+      "raw": "<a id=\"c-component-api\"></a>\n"
     },
     {
       "id": "b000056",
@@ -496,27 +494,29 @@
     },
     {
       "id": "b000057",
-      "kind": "fenced_code",
+      "kind": "heading",
       "start_line": 89,
-      "end_line": 105,
-      "raw": "```cpp\n#include <Compute/LinearLayer.hpp>\n#include <vector>\n\nauto layer = iild::LinearLayer::fromWeights(\n    std::vector<float>{1, 2, 3, -1, 0, 1},\n    3, 2, std::vector<float>{0.5F, -0.5F});\n// 기본값은 MLX와 사용 가능한 GPU이며 CPU를 암묵적으로 사용하지 않는다.\nauto output = layer.forward(std::vector<float>{1, 2, 3}, 1);\n// output = {14.5F, 1.5F}\nconst auto &actualDevice = layer.computeInfo();\n\nauto fromFile = iild::LinearLayer::fromSafetensors(\n    \"/absolute/path/to/text-encoder.safetensors\",\n    \"text_model.encoder.layers.0.mlp.fc1.weight\",\n    \"text_model.encoder.layers.0.mlp.fc1.bias\");\n```\n",
-      "language": "cpp",
-      "code": "#include <Compute/LinearLayer.hpp>\n#include <vector>\n\nauto layer = iild::LinearLayer::fromWeights(\n    std::vector<float>{1, 2, 3, -1, 0, 1},\n    3, 2, std::vector<float>{0.5F, -0.5F});\n// 기본값은 MLX와 사용 가능한 GPU이며 CPU를 암묵적으로 사용하지 않는다.\nauto output = layer.forward(std::vector<float>{1, 2, 3}, 1);\n// output = {14.5F, 1.5F}\nconst auto &actualDevice = layer.computeInfo();\n\nauto fromFile = iild::LinearLayer::fromSafetensors(\n    \"/absolute/path/to/text-encoder.safetensors\",\n    \"text_model.encoder.layers.0.mlp.fc1.weight\",\n    \"text_model.encoder.layers.0.mlp.fc1.bias\");\n",
-      "closed": true
+      "end_line": 89,
+      "raw": "## C++ 구성 요소 API\n",
+      "level": 2,
+      "title": "C++ 구성 요소 API"
     },
     {
       "id": "b000058",
       "kind": "blank",
-      "start_line": 106,
-      "end_line": 106,
+      "start_line": 90,
+      "end_line": 90,
       "raw": "\n"
     },
     {
       "id": "b000059",
-      "kind": "paragraph",
-      "start_line": 107,
+      "kind": "fenced_code",
+      "start_line": 91,
       "end_line": 107,
-      "raw": "가중치는 `[outputFeatures, inputFeatures]`, 편향은 선택 사항인 `[outputFeatures]`, 입력은 행 주 `[batch, inputFeatures]`, 출력은 행 주 `[batch, outputFeatures]` 임 네이티브 파일 로딩은 float16, bfloat16, 및 float32 가중치를 허용함 계산은 기본적으로 float32 배열이며, 가산 `LinearMathOptions` 오버로드는 GPU FP16 또는 BF16 를 선택하여 FP32 에 있는 모든 협력 CPU 샤드와 FP32 에 있는 호스트 출력을 유지함 CUDA 은 float32 행렬 곱셈에 대해 MLX 의 기본 TF32 가속화 정책을 사용하며, 전체 float32 곱셈 정밀도가 필요할 때는 프로세스 시작 전에 `MLX_ENABLE_TF32=0` 을 설정함 양자화, 정수, 복소수 및 부동소수점64 가중치가 지원되지 않습니다. 명시적인 안전한 로더인 MLX 를 통해 `.safetensors` 와 `.safetensor` 가 모두 허용되며, 피클 대체 경로 는 없습니다.\n"
+      "raw": "```cpp\n#include <Compute/LinearLayer.hpp>\n#include <vector>\n\nauto layer = iild::LinearLayer::fromWeights(\n    std::vector<float>{1, 2, 3, -1, 0, 1},\n    3, 2, std::vector<float>{0.5F, -0.5F});\n// 기본값은 MLX와 사용 가능한 GPU이며 CPU를 암묵적으로 사용하지 않는다.\nauto output = layer.forward(std::vector<float>{1, 2, 3}, 1);\n// output = {14.5F, 1.5F}\nconst auto &actualDevice = layer.computeInfo();\n\nauto fromFile = iild::LinearLayer::fromSafetensors(\n    \"/absolute/path/to/text-encoder.safetensors\",\n    \"text_model.encoder.layers.0.mlp.fc1.weight\",\n    \"text_model.encoder.layers.0.mlp.fc1.bias\");\n```\n",
+      "language": "cpp",
+      "code": "#include <Compute/LinearLayer.hpp>\n#include <vector>\n\nauto layer = iild::LinearLayer::fromWeights(\n    std::vector<float>{1, 2, 3, -1, 0, 1},\n    3, 2, std::vector<float>{0.5F, -0.5F});\n// 기본값은 MLX와 사용 가능한 GPU이며 CPU를 암묵적으로 사용하지 않는다.\nauto output = layer.forward(std::vector<float>{1, 2, 3}, 1);\n// output = {14.5F, 1.5F}\nconst auto &actualDevice = layer.computeInfo();\n\nauto fromFile = iild::LinearLayer::fromSafetensors(\n    \"/absolute/path/to/text-encoder.safetensors\",\n    \"text_model.encoder.layers.0.mlp.fc1.weight\",\n    \"text_model.encoder.layers.0.mlp.fc1.bias\");\n",
+      "closed": true
     },
     {
       "id": "b000060",
@@ -530,7 +530,7 @@
       "kind": "paragraph",
       "start_line": 109,
       "end_line": 109,
-      "raw": "호스트의 정확한 텐스키만 선택됩니다. 파일 읽기는 호스트 작업이며, 선택된 가중치는 구성이 반환되기 전에 요청된 스트림에 구체화됩니다. 그런 다음 파일은 해제될 수 있습니다. 이는 전체 SD / SDXL / FLUX 체크포인트를 분류하거나 실행하지 않으며, LoRA 어댑터를 적용하지 않습니다. 호출자 관리 파일은 네이티브 구성 요소 API 에 의해 인증되지 않으며, 아래 비교 하네스는 별도로 SHA-256 신원을 기록하고 확인합니다.\n"
+      "raw": "가중치는 `[outputFeatures, inputFeatures]`, 편향은 선택 사항인 `[outputFeatures]`, 입력은 행 주 `[batch, inputFeatures]`, 출력은 행 주 `[batch, outputFeatures]` 임 네이티브 파일 로딩은 float16, bfloat16, 및 float32 가중치를 허용함 계산은 기본적으로 float32 배열이며, 가산 `LinearMathOptions` 오버로드는 GPU FP16 또는 BF16 를 선택하여 FP32 에 있는 모든 협력 CPU 샤드와 FP32 에 있는 호스트 출력을 유지함 CUDA 은 float32 행렬 곱셈에 대해 MLX 의 기본 TF32 가속화 정책을 사용하며, 전체 float32 곱셈 정밀도가 필요할 때는 프로세스 시작 전에 `MLX_ENABLE_TF32=0` 을 설정함 양자화, 정수, 복소수 및 부동소수점64 가중치가 지원되지 않습니다. 명시적인 안전한 로더인 MLX 를 통해 `.safetensors` 와 `.safetensor` 가 모두 허용되며, 피클 대체 경로 는 없습니다.\n"
     },
     {
       "id": "b000062",
@@ -544,7 +544,7 @@
       "kind": "paragraph",
       "start_line": 111,
       "end_line": 111,
-      "raw": "각 인스턴스는 가중치와 명시적인 컴퓨스트림을 유지합니다. 배치된 행렬 곱셈, 편향 추가, 및 변환은 해당 스트림에서 MLX 로 위임됩니다. 호출은 결과를 호스트 메모리에 동기화하여 명시적으로 복사한 후 `std::vector<float>` 를 반환합니다. 구성 요소는 스트림에서 호출을 직렬화하며, 그것은 multi- GPU 모델 샤딩 또는 비동기 스케줄링 API 이 아닙니다. `ComputeOptions.deviceIndex` 는 하나의 네이티브 장치를 선택하고 사용 불가능한 인덱스를 거부합니다.\n"
+      "raw": "호스트의 정확한 텐스키만 선택됩니다. 파일 읽기는 호스트 작업이며, 선택된 가중치는 구성이 반환되기 전에 요청된 스트림에 구체화됩니다. 그런 다음 파일은 해제될 수 있습니다. 이는 전체 SD / SDXL / FLUX 체크포인트를 분류하거나 실행하지 않으며, LoRA 어댑터를 적용하지 않습니다. 호출자 관리 파일은 네이티브 구성 요소 API 에 의해 인증되지 않으며, 아래 비교 하네스는 별도로 SHA-256 신원을 기록하고 확인합니다.\n"
     },
     {
       "id": "b000064",
@@ -558,7 +558,7 @@
       "kind": "paragraph",
       "start_line": 113,
       "end_line": 113,
-      "raw": "`iild-run compute`는 검증된 `[64,256] x [256,128]` 선형 작업을 실행합니다. 이는 이미지 생성기가 아닌 하드웨어 진단입니다. `devices` 및 `compute`는 모두 실제 네이티브 런타임/백엔드를 보고합니다. CPU 전용 계산을 의도하는 경우에만 `compute --device cpu`를 사용하세요.\n"
+      "raw": "각 인스턴스는 가중치와 명시적인 컴퓨스트림을 유지합니다. 배치된 행렬 곱셈, 편향 추가, 및 변환은 해당 스트림에서 MLX 로 위임됩니다. 호출은 결과를 호스트 메모리에 동기화하여 명시적으로 복사한 후 `std::vector<float>` 를 반환합니다. 구성 요소는 스트림에서 호출을 직렬화하며, 그것은 multi- GPU 모델 샤딩 또는 비동기 스케줄링 API 이 아닙니다. `ComputeOptions.deviceIndex` 는 하나의 네이티브 장치를 선택하고 사용 불가능한 인덱스를 거부합니다.\n"
     },
     {
       "id": "b000066",
@@ -569,10 +569,10 @@
     },
     {
       "id": "b000067",
-      "kind": "html",
+      "kind": "paragraph",
       "start_line": 115,
       "end_line": 115,
-      "raw": "<a id=\"cpugpu-cooperation-and-ram-storage\"></a>\n"
+      "raw": "`iild-run compute`는 검증된 `[64,256] x [256,128]` 선형 작업을 실행합니다. 이는 이미지 생성기가 아닌 하드웨어 진단입니다. `devices` 및 `compute`는 모두 실제 네이티브 런타임/백엔드를 보고합니다. CPU 전용 계산을 의도하는 경우에만 `compute --device cpu`를 사용하세요.\n"
     },
     {
       "id": "b000068",
@@ -583,12 +583,10 @@
     },
     {
       "id": "b000069",
-      "kind": "heading",
+      "kind": "html",
       "start_line": 117,
       "end_line": 117,
-      "raw": "## CPU/GPU 협력 및 RAM 스토리지\n",
-      "level": 2,
-      "title": "CPU/GPU 협력 및 RAM 스토리지"
+      "raw": "<a id=\"cpugpu-cooperation-and-ram-storage\"></a>\n"
     },
     {
       "id": "b000070",
@@ -599,24 +597,26 @@
     },
     {
       "id": "b000071",
-      "kind": "paragraph",
+      "kind": "heading",
       "start_line": 119,
-      "end_line": 120,
-      "raw": "RAM 는 가중치 및 워크스페이스 저장소이며, 처리 장치가 아닙니다. 애플 실리콘에서 CPU 와 GPU 는 물리적으로 통합된 메모리를 공유하며, RAM 에 가중치를 할당하면 메모리 용량을 늘리거나 시스템 메모리 한계를 피하지 않습니다. CUDA 에서 호스트 RAM 와 GPU 장치 할당은 별개입니다. 구현은 기존 MLX CPU / GPU 스트림과 Diffusers /Accelerate 오프로드 시설을 사용하며, 커스텀 커널이나 새로운 메모리 할당자를 사용하지 않습니다. 상위 공급 측 를 참조하세요.\n[MLX 통합 메모리 가이드](https://ml-explore.github.io/mlx/build/html/usage/unified_memory.html) 및 [Diffusers 메모리 가이드](https://huggingface.co/docs/diffusers/optimization/memory).\n"
+      "end_line": 119,
+      "raw": "## CPU/GPU 협력 및 RAM 스토리지\n",
+      "level": 2,
+      "title": "CPU/GPU 협력 및 RAM 스토리지"
     },
     {
       "id": "b000072",
       "kind": "blank",
-      "start_line": 121,
-      "end_line": 121,
+      "start_line": 120,
+      "end_line": 120,
       "raw": "\n"
     },
     {
       "id": "b000073",
-      "kind": "html",
-      "start_line": 122,
+      "kind": "paragraph",
+      "start_line": 121,
       "end_line": 122,
-      "raw": "<a id=\"native-linear-component\"></a>\n"
+      "raw": "RAM 는 가중치 및 워크스페이스 저장소이며, 처리 장치가 아닙니다. 애플 실리콘에서 CPU 와 GPU 는 물리적으로 통합된 메모리를 공유하며, RAM 에 가중치를 할당하면 메모리 용량을 늘리거나 시스템 메모리 한계를 피하지 않습니다. CUDA 에서 호스트 RAM 와 GPU 장치 할당은 별개입니다. 구현은 기존 MLX CPU / GPU 스트림과 Diffusers /Accelerate 오프로드 시설을 사용하며, 커스텀 커널이나 새로운 메모리 할당자를 사용하지 않습니다. 상위 공급 측 를 참조하세요.\n[MLX 통합 메모리 가이드](https://ml-explore.github.io/mlx/build/html/usage/unified_memory.html) 및 [Diffusers 메모리 가이드](https://huggingface.co/docs/diffusers/optimization/memory).\n"
     },
     {
       "id": "b000074",
@@ -627,12 +627,10 @@
     },
     {
       "id": "b000075",
-      "kind": "heading",
+      "kind": "html",
       "start_line": 124,
       "end_line": 124,
-      "raw": "### 네이티브 선형 구성요소\n",
-      "level": 3,
-      "title": "네이티브 선형 구성요소"
+      "raw": "<a id=\"native-linear-component\"></a>\n"
     },
     {
       "id": "b000076",
@@ -643,10 +641,12 @@
     },
     {
       "id": "b000077",
-      "kind": "paragraph",
+      "kind": "heading",
       "start_line": 126,
       "end_line": 126,
-      "raw": "추가 `LinearResourceOptions` 오버로드는 기존 호출자를 보존합니다.\n"
+      "raw": "### 네이티브 선형 구성요소\n",
+      "level": 3,
+      "title": "네이티브 선형 구성요소"
     },
     {
       "id": "b000078",
@@ -657,27 +657,27 @@
     },
     {
       "id": "b000079",
-      "kind": "fenced_code",
+      "kind": "paragraph",
       "start_line": 128,
-      "end_line": 139,
-      "raw": "```cpp\niild::LinearResourceOptions resources;\nresources.cpuShare = 0.25;\nresources.weightStorage = iild::WeightStorage::ram;\nresources.gpuWeightBudgetBytes = 64 * 1024 * 1024;\nauto layer = iild::LinearLayer::fromSafetensors(\n    \"/absolute/path/to/text-encoder.safetensors\",\n    \"text_model.encoder.layers.0.mlp.fc1.weight\",\n    \"text_model.encoder.layers.0.mlp.fc1.bias\",\n    iild::ComputeOptions{}, resources);\nconst auto &allocation = layer.resourceInfo();\n```\n",
-      "language": "cpp",
-      "code": "iild::LinearResourceOptions resources;\nresources.cpuShare = 0.25;\nresources.weightStorage = iild::WeightStorage::ram;\nresources.gpuWeightBudgetBytes = 64 * 1024 * 1024;\nauto layer = iild::LinearLayer::fromSafetensors(\n    \"/absolute/path/to/text-encoder.safetensors\",\n    \"text_model.encoder.layers.0.mlp.fc1.weight\",\n    \"text_model.encoder.layers.0.mlp.fc1.bias\",\n    iild::ComputeOptions{}, resources);\nconst auto &allocation = layer.resourceInfo();\n",
-      "closed": true
+      "end_line": 128,
+      "raw": "추가 `LinearResourceOptions` 오버로드는 기존 호출자를 보존합니다.\n"
     },
     {
       "id": "b000080",
       "kind": "blank",
-      "start_line": 140,
-      "end_line": 140,
+      "start_line": 129,
+      "end_line": 129,
       "raw": "\n"
     },
     {
       "id": "b000081",
-      "kind": "paragraph",
-      "start_line": 141,
+      "kind": "fenced_code",
+      "start_line": 130,
       "end_line": 141,
-      "raw": "`fromWeights(weights, inputs, outputs, bias, options, resources)`는 동일한 정책을 제공합니다. 기본값은 `cpuShare=0`, 장치 상주 가중치 및 RAM 스토리지가 선택된 경우에만 사용되는 64 MiB 스테이징 예산으로 유지됩니다.\n"
+      "raw": "```cpp\niild::LinearResourceOptions resources;\nresources.cpuShare = 0.25;\nresources.weightStorage = iild::WeightStorage::ram;\nresources.gpuWeightBudgetBytes = 64 * 1024 * 1024;\nauto layer = iild::LinearLayer::fromSafetensors(\n    \"/absolute/path/to/text-encoder.safetensors\",\n    \"text_model.encoder.layers.0.mlp.fc1.weight\",\n    \"text_model.encoder.layers.0.mlp.fc1.bias\",\n    iild::ComputeOptions{}, resources);\nconst auto &allocation = layer.resourceInfo();\n```\n",
+      "language": "cpp",
+      "code": "iild::LinearResourceOptions resources;\nresources.cpuShare = 0.25;\nresources.weightStorage = iild::WeightStorage::ram;\nresources.gpuWeightBudgetBytes = 64 * 1024 * 1024;\nauto layer = iild::LinearLayer::fromSafetensors(\n    \"/absolute/path/to/text-encoder.safetensors\",\n    \"text_model.encoder.layers.0.mlp.fc1.weight\",\n    \"text_model.encoder.layers.0.mlp.fc1.bias\",\n    iild::ComputeOptions{}, resources);\nconst auto &allocation = layer.resourceInfo();\n",
+      "closed": true
     },
     {
       "id": "b000082",
@@ -688,8 +688,22 @@
     },
     {
       "id": "b000083",
+      "kind": "paragraph",
       "start_line": 143,
-      "end_line": 146,
+      "end_line": 143,
+      "raw": "`fromWeights(weights, inputs, outputs, bias, options, resources)`는 동일한 정책을 제공합니다. 기본값은 `cpuShare=0`, 장치 상주 가중치 및 RAM 스토리지가 선택된 경우에만 사용되는 64 MiB 스테이징 예산으로 유지됩니다.\n"
+    },
+    {
+      "id": "b000084",
+      "kind": "blank",
+      "start_line": 144,
+      "end_line": 144,
+      "raw": "\n"
+    },
+    {
+      "id": "b000085",
+      "start_line": 145,
+      "end_line": 148,
       "raw": "- 옵션: `cpuShare` / `--cpu-share`; 계약: `[0,1)`의 유한 분수. 양수 공유는 CPU에서 `[1, outputs-1]`에 고정된 `floor(outputs * share)`를 계산합니다. GPU와 최소 2개의 출력 기능이 필요합니다. 이는 CPU 활용률이 아닙니다.\n- 옵션: `WeightStorage::device` / `--weight-storage device`; 계약: CPU 샤드는 CPU에 유지되고 나머지 가중치는 GPU에 유지됩니다.\n- 옵션: `WeightStorage::ram` / `--weight-storage ram`; 계약: 호스트 RAM의 모든 가중치를 유지합니다. 출력 기능 블록에 GPU 샤드를 보냅니다. CPU 전용 실행에서는 이미 RAM를 사용하고 있습니다.\n- 옵션: `gpuWeightBudgetBytes` / `--gpu-weight-mib`; 계약: 선택한 GPU 정밀도에서 하나의 논리적 가중치/편향 블록에 대한 상한입니다. 하나 이상의 출력 행과 해당 편향이 맞아야 합니다. CLI는 양수 전체 MiB를 허용하며 RAM와 GPU가 필요합니다.\n",
       "kind": "list",
       "items": [
@@ -716,20 +730,6 @@
       ]
     },
     {
-      "id": "b000084",
-      "kind": "blank",
-      "start_line": 147,
-      "end_line": 147,
-      "raw": "\n"
-    },
-    {
-      "id": "b000085",
-      "kind": "paragraph",
-      "start_line": 148,
-      "end_line": 148,
-      "raw": "CPU 샤드는 자체 MLX CPU 스트림을 사용하는 독립적인 워커에서 실행되지만, 호출 스레드는 GPU 샤드를 실행합니다. 결과는 원래 행-주 출력 순서로 병합됩니다. 같은 레이어에 대한 호출은 직렬로 유지되며, 실패 또한 반환하기 전에 CPU 워커에 연결됩니다. MLX 는 스케줄링과 커널을 소유하며, 동시 제출은 속도 향상, 모든 커널에 대한 오버랩, 또는 특정 활용 수준을 보장하지 않습니다.\n"
-    },
-    {
       "id": "b000086",
       "kind": "blank",
       "start_line": 149,
@@ -741,7 +741,7 @@
       "kind": "paragraph",
       "start_line": 150,
       "end_line": 150,
-      "raw": "`resourceInfo()` 는 CPU / GPU 출력 개수, 논리적 호스트/거주 GPU 가중치 바이트, 및 스테이지된 블록 바이트/행 개수를 보고합니다. 이는 RSS, 커밋된 메모리, 또는 VRAM 피크의 측정값이 아닙니다. 활성화, 출력 버퍼, 로딩 임시 파일, MLX 할당 캐시, 및 커널 스크래치 메모리는 가중치 예산 밖에 있습니다. RAM 는 디스크 스왑이 아니며, 자동 디스크 오프로딩은 추가되지 않습니다.\n"
+      "raw": "CPU 샤드는 자체 MLX CPU 스트림을 사용하는 독립적인 워커에서 실행되지만, 호출 스레드는 GPU 샤드를 실행합니다. 결과는 원래 행-주 출력 순서로 병합됩니다. 같은 레이어에 대한 호출은 직렬로 유지되며, 실패 또한 반환하기 전에 CPU 워커에 연결됩니다. MLX 는 스케줄링과 커널을 소유하며, 동시 제출은 속도 향상, 모든 커널에 대한 오버랩, 또는 특정 활용 수준을 보장하지 않습니다.\n"
     },
     {
       "id": "b000088",
@@ -752,27 +752,27 @@
     },
     {
       "id": "b000089",
-      "kind": "fenced_code",
+      "kind": "paragraph",
       "start_line": 152,
-      "end_line": 155,
-      "raw": "```bash\n./build/iild-run compute --cpu-share 0.25 --weight-storage ram --gpu-weight-mib 64\n./build/iild-run compute --device cpu --weight-storage ram\n```\n",
-      "language": "bash",
-      "code": "./build/iild-run compute --cpu-share 0.25 --weight-storage ram --gpu-weight-mib 64\n./build/iild-run compute --device cpu --weight-storage ram\n",
-      "closed": true
+      "end_line": 152,
+      "raw": "`resourceInfo()` 는 CPU / GPU 출력 개수, 논리적 호스트/거주 GPU 가중치 바이트, 및 스테이지된 블록 바이트/행 개수를 보고합니다. 이는 RSS, 커밋된 메모리, 또는 VRAM 피크의 측정값이 아닙니다. 활성화, 출력 버퍼, 로딩 임시 파일, MLX 할당 캐시, 및 커널 스크래치 메모리는 가중치 예산 밖에 있습니다. RAM 는 디스크 스왑이 아니며, 자동 디스크 오프로딩은 추가되지 않습니다.\n"
     },
     {
       "id": "b000090",
       "kind": "blank",
-      "start_line": 156,
-      "end_line": 156,
+      "start_line": 153,
+      "end_line": 153,
       "raw": "\n"
     },
     {
       "id": "b000091",
-      "kind": "html",
-      "start_line": 157,
+      "kind": "fenced_code",
+      "start_line": 154,
       "end_line": 157,
-      "raw": "<a id=\"python-image-generation\"></a>\n"
+      "raw": "```bash\n./build/iild-run compute --cpu-share 0.25 --weight-storage ram --gpu-weight-mib 64\n./build/iild-run compute --device cpu --weight-storage ram\n```\n",
+      "language": "bash",
+      "code": "./build/iild-run compute --cpu-share 0.25 --weight-storage ram --gpu-weight-mib 64\n./build/iild-run compute --device cpu --weight-storage ram\n",
+      "closed": true
     },
     {
       "id": "b000092",
@@ -783,12 +783,10 @@
     },
     {
       "id": "b000093",
-      "kind": "heading",
+      "kind": "html",
       "start_line": 159,
       "end_line": 159,
-      "raw": "### Python 이미지 생성\n",
-      "level": 3,
-      "title": "Python 이미지 생성"
+      "raw": "<a id=\"python-image-generation\"></a>\n"
     },
     {
       "id": "b000094",
@@ -799,10 +797,12 @@
     },
     {
       "id": "b000095",
-      "kind": "paragraph",
+      "kind": "heading",
       "start_line": 161,
       "end_line": 161,
-      "raw": "`--cpu-text-encoding` 는 LoRA 활성화 후 CPU 에서 CLIP/T5 임베딩을 계산합니다. 디노이저와 VAE 는 여전히 선택된 GPU 에서 실행됩니다. CPU 인코딩은 GPU 디노이징보다 앞서 수행됩니다. 왜냐하면 임베딩이 그 입력이기 때문입니다. 이 경로는 단일 디노이징 작업의 동시 분할이 아닙니다. SD 1.5/SDXL CPU 인코딩은 부동소수점32를 사용하며, FLUX 는 기본적으로 bfloat16 를 사용합니다. `--dtype` 와 `--cpu-text-dtype` 는 별도의 모델 및 CPU -인코더 오버라이드를 노출합니다. 인코더는 배치 전에 원래 저장 데이터 타입으로 돌아갑니다. Python CUDA /ROCm 장치 인덱스, 생성자 배치 및 메모리/정밀도 정책은 [생성 값 스키마](generation-parameters.md)에 포함됩니다. 복합 정밀도 어댑터 텐서/버퍼는 복원 과정에서 기본 인코더의 정밀도로 강하되지 않고 원래 값과 dtype 을 유지합니다. 추론 전에 모든 결과 조건부 텐서, SDXL 풀링된 음수들을 포함하여 선택된 장치/dtype 으로 명시적으로 전송됩니다.\n"
+      "raw": "### Python 이미지 생성\n",
+      "level": 3,
+      "title": "Python 이미지 생성"
     },
     {
       "id": "b000096",
@@ -816,7 +816,7 @@
       "kind": "paragraph",
       "start_line": 163,
       "end_line": 163,
-      "raw": "`--cpu-threads N`는 양의 PyTorch 작업 내 CPU 스레드를 설정합니다. 이를 생략하면 런타임 기본값이 유지됩니다. 별도의 MLX 런타임를 구성하지 않습니다.\n"
+      "raw": "`--cpu-text-encoding` 는 LoRA 활성화 후 CPU 에서 CLIP/T5 임베딩을 계산합니다. 디노이저와 VAE 는 여전히 선택된 GPU 에서 실행됩니다. CPU 인코딩은 GPU 디노이징보다 앞서 수행됩니다. 왜냐하면 임베딩이 그 입력이기 때문입니다. 이 경로는 단일 디노이징 작업의 동시 분할이 아닙니다. SD 1.5/SDXL CPU 인코딩은 부동소수점32를 사용하며, FLUX 는 기본적으로 bfloat16 를 사용합니다. `--dtype` 와 `--cpu-text-dtype` 는 별도의 모델 및 CPU -인코더 오버라이드를 노출합니다. 인코더는 배치 전에 원래 저장 데이터 타입으로 돌아갑니다. Python CUDA /ROCm 장치 인덱스, 생성자 배치 및 메모리/정밀도 정책은 [생성 값 스키마](generation-parameters.md)에 포함됩니다. 복합 정밀도 어댑터 텐서/버퍼는 복원 과정에서 기본 인코더의 정밀도로 강하되지 않고 원래 값과 dtype 을 유지합니다. 추론 전에 모든 결과 조건부 텐서, SDXL 풀링된 음수들을 포함하여 선택된 장치/dtype 으로 명시적으로 전송됩니다.\n"
     },
     {
       "id": "b000098",
@@ -827,8 +827,22 @@
     },
     {
       "id": "b000099",
+      "kind": "paragraph",
       "start_line": 165,
-      "end_line": 168,
+      "end_line": 165,
+      "raw": "`--cpu-threads N`는 양의 PyTorch 작업 내 CPU 스레드를 설정합니다. 이를 생략하면 런타임 기본값이 유지됩니다. 별도의 MLX 런타임를 구성하지 않습니다.\n"
+    },
+    {
+      "id": "b000100",
+      "kind": "blank",
+      "start_line": 166,
+      "end_line": 166,
+      "raw": "\n"
+    },
+    {
+      "id": "b000101",
+      "start_line": 167,
+      "end_line": 170,
       "raw": "- `--offload`: `auto`(기본값); GPU 중량 정책: 기존 사전 설정: SD/SDXL 상주, FLUX 순차. CPU 텍스트 인코딩을 사용하면 SD/SDXL가 모델 오프로드를 사용하므로 사용되지 않는 텍스트 인코더는 RAM에 유지됩니다.\n- `--offload`: `none`; GPU 중량 정책: 파이프라인을 GPU로 이동합니다. RAM 오프로드 후크가 없습니다. 이 명시적 재정의는 이미 사용된 텍스트 인코더를 GPU로 이동할 수도 있습니다.\n- `--offload`: `model`; GPU 중량 정책: RAM에서 비활성 모델을 유지합니다. 호출 시 전체 모델을 GPU로 이동합니다. 가장 큰 실행 모델과 해당 활성화가 적합해야 합니다.\n- `--offload`: `sequential`; GPU 중량 정책: RAM에 가중치를 유지합니다. 일반적으로 전송 비용이 더 높은 호출된 대로 하위 모듈을 GPU로 이동합니다.\n",
       "kind": "list",
       "items": [
@@ -855,20 +869,6 @@
       ]
     },
     {
-      "id": "b000100",
-      "kind": "blank",
-      "start_line": 169,
-      "end_line": 169,
-      "raw": "\n"
-    },
-    {
-      "id": "b000101",
-      "kind": "paragraph",
-      "start_line": 170,
-      "end_line": 170,
-      "raw": "명시적 모델/순차 오프로드에는 GPU 실행이 필요합니다. 오프로드만으로는 CPU에서 텍스트/노이즈 제거를 계산하지 않습니다. `--device cpu`를 사용하면 `auto`는 CPU/RAM를 직접 사용합니다. 장애가 발생해도 장치가 자동으로 전환되거나 정책이 오프로드되지는 않습니다.\n"
-    },
-    {
       "id": "b000102",
       "kind": "blank",
       "start_line": 171,
@@ -877,27 +877,27 @@
     },
     {
       "id": "b000103",
-      "kind": "fenced_code",
+      "kind": "paragraph",
       "start_line": 172,
-      "end_line": 177,
-      "raw": "```bash\nreference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sdxl-base --device auto --cpu-text-encoding --cpu-threads 4 \\\n  --offload model --local-files-only \\\n  --output resources/outputs/reference/sdxl-cpu-ram.png\n```\n",
-      "language": "bash",
-      "code": "reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sdxl-base --device auto --cpu-text-encoding --cpu-threads 4 \\\n  --offload model --local-files-only \\\n  --output resources/outputs/reference/sdxl-cpu-ram.png\n",
-      "closed": true
+      "end_line": 172,
+      "raw": "명시적 모델/순차 오프로드에는 GPU 실행이 필요합니다. 오프로드만으로는 CPU에서 텍스트/노이즈 제거를 계산하지 않습니다. `--device cpu`를 사용하면 `auto`는 CPU/RAM를 직접 사용합니다. 장애가 발생해도 장치가 자동으로 전환되거나 정책이 오프로드되지는 않습니다.\n"
     },
     {
       "id": "b000104",
       "kind": "blank",
-      "start_line": 178,
-      "end_line": 178,
+      "start_line": 173,
+      "end_line": 173,
       "raw": "\n"
     },
     {
       "id": "b000105",
-      "kind": "paragraph",
-      "start_line": 179,
+      "kind": "fenced_code",
+      "start_line": 174,
       "end_line": 179,
-      "raw": "사이드카 JSON 기록은 `runtime.cpu_conditioning` (실제 CPU 텐서, 구성 요소, dtype, 형상), `runtime.cpu_threads`, `runtime.hardware.participating_devices`, 및 `runtime.optimization` (`requested_offload`, 유효 `offload_policy`, 및 `weight_storage`)) 를 포함합니다. 모델, VAE, 및 LoRA provenance 는 변경되지 않습니다. 이 필드들은 모든 작업이 계측되었다는 주장이나 메모리/잠재 표현이 개선되었다는 주장을 하지 않습니다.\n"
+      "raw": "```bash\nreference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sdxl-base --device auto --cpu-text-encoding --cpu-threads 4 \\\n  --offload model --local-files-only \\\n  --output resources/outputs/reference/sdxl-cpu-ram.png\n```\n",
+      "language": "bash",
+      "code": "reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sdxl-base --device auto --cpu-text-encoding --cpu-threads 4 \\\n  --offload model --local-files-only \\\n  --output resources/outputs/reference/sdxl-cpu-ram.png\n",
+      "closed": true
     },
     {
       "id": "b000106",
@@ -908,10 +908,10 @@
     },
     {
       "id": "b000107",
-      "kind": "html",
+      "kind": "paragraph",
       "start_line": 181,
       "end_line": 181,
-      "raw": "<a id=\"numerical-verification\"></a>\n"
+      "raw": "사이드카 JSON 기록은 `runtime.cpu_conditioning` (실제 CPU 텐서, 구성 요소, dtype, 형상), `runtime.cpu_threads`, `runtime.hardware.participating_devices`, 및 `runtime.optimization` (`requested_offload`, 유효 `offload_policy`, 및 `weight_storage`)) 를 포함합니다. 모델, VAE, 및 LoRA provenance 는 변경되지 않습니다. 이 필드들은 모든 작업이 계측되었다는 주장이나 메모리/잠재 표현이 개선되었다는 주장을 하지 않습니다.\n"
     },
     {
       "id": "b000108",
@@ -922,12 +922,10 @@
     },
     {
       "id": "b000109",
-      "kind": "heading",
+      "kind": "html",
       "start_line": 183,
       "end_line": 183,
-      "raw": "## 수치 검증\n",
-      "level": 2,
-      "title": "수치 검증"
+      "raw": "<a id=\"numerical-verification\"></a>\n"
     },
     {
       "id": "b000110",
@@ -938,10 +936,12 @@
     },
     {
       "id": "b000111",
-      "kind": "paragraph",
+      "kind": "heading",
       "start_line": 185,
       "end_line": 185,
-      "raw": "일반 테스트는 장치 정책, CPU / GPU 분할, 동시 호출, 편향 없음 RAM 블록, 예산 거부, 네이티브 safetensors 수명, CPU 텍스트 인코딩/ LoRA /오프로드 순서, 임베딩 전송, CLI 실패 계약, 및 설치된 협력 API 를 다룹니다. 장치 정책 테스트는 물리적 CUDA 검증으로 간주되지 않습니다.\n"
+      "raw": "## 수치 검증\n",
+      "level": 2,
+      "title": "수치 검증"
     },
     {
       "id": "b000112",
@@ -955,7 +955,7 @@
       "kind": "paragraph",
       "start_line": 187,
       "end_line": 187,
-      "raw": "실제 체크포인트 구성 요소를 독립적으로 실행된 PyTorch CPU 선형 작업과 비교합니다.\n"
+      "raw": "일반 테스트는 장치 정책, CPU / GPU 분할, 동시 호출, 편향 없음 RAM 블록, 예산 거부, 네이티브 safetensors 수명, CPU 텍스트 인코딩/ LoRA /오프로드 순서, 임베딩 전송, CLI 실패 계약, 및 설치된 협력 API 를 다룹니다. 장치 정책 테스트는 물리적 CUDA 검증으로 간주되지 않습니다.\n"
     },
     {
       "id": "b000114",
@@ -966,27 +966,27 @@
     },
     {
       "id": "b000115",
-      "kind": "fenced_code",
+      "kind": "paragraph",
       "start_line": 189,
-      "end_line": 195,
-      "raw": "```bash\nreference/diffusers/.venv/bin/python reference/validation/check_mlx_linear.py \\\n  --model /absolute/path/to/text-encoder.safetensors \\\n  --weight-key text_model.encoder.layers.0.mlp.fc1.weight \\\n  --bias-key text_model.encoder.layers.0.mlp.fc1.bias \\\n  --output-dir resources/outputs/reference/hardware/my-linear-parity\n```\n",
-      "language": "bash",
-      "code": "reference/diffusers/.venv/bin/python reference/validation/check_mlx_linear.py \\\n  --model /absolute/path/to/text-encoder.safetensors \\\n  --weight-key text_model.encoder.layers.0.mlp.fc1.weight \\\n  --bias-key text_model.encoder.layers.0.mlp.fc1.bias \\\n  --output-dir resources/outputs/reference/hardware/my-linear-parity\n",
-      "closed": true
+      "end_line": 189,
+      "raw": "실제 체크포인트 구성 요소를 독립적으로 실행된 PyTorch CPU 선형 작업과 비교합니다.\n"
     },
     {
       "id": "b000116",
       "kind": "blank",
-      "start_line": 196,
-      "end_line": 196,
+      "start_line": 190,
+      "end_line": 190,
       "raw": "\n"
     },
     {
       "id": "b000117",
-      "kind": "paragraph",
-      "start_line": 197,
+      "kind": "fenced_code",
+      "start_line": 191,
       "end_line": 197,
-      "raw": "출력 디렉토리는 새이거나 비어 있어야 합니다. 해arness 는 선택된 텐서만 내보내고, 네이티브 GPU 및 CPU / GPU / RAM 테스트를 실행하며, 소스/ 픽스처 해시, 텐서 키, 시드, dtype, 런타임 버전, 형상, 및 최대 절대 오차를 기록합니다. 각 요소에 대한 수락 규칙은 `absolute_error <= 0.0004 + 0.0001 * abs(reference)` 입니다. 네이비 비교 하위 프로세스는 TF32 를 `MLX_ENABLE_TF32=0` 로 명시적으로 비활성화하고 해당 설정을 기록합니다. 이 비교에는 GPU 가 필수이며, 런타임 는 일반 호출자에서 기본값으로 설정되어 수정되지 않습니다. 하이브리드 비교는 1 MiB 가중치 블록 예산을 사용하며, 단일 행이 더 크다면 한 행으로 증가됩니다. 한 출력 레이어는 GPU 비교만 실행할 수 있으며 `hybrid: null` 를 기록하며 해당 형식에 대해 CPU / GPU 협력은 주장되지 않습니다.\n"
+      "raw": "```bash\nreference/diffusers/.venv/bin/python reference/validation/check_mlx_linear.py \\\n  --model /absolute/path/to/text-encoder.safetensors \\\n  --weight-key text_model.encoder.layers.0.mlp.fc1.weight \\\n  --bias-key text_model.encoder.layers.0.mlp.fc1.bias \\\n  --output-dir resources/outputs/reference/hardware/my-linear-parity\n```\n",
+      "language": "bash",
+      "code": "reference/diffusers/.venv/bin/python reference/validation/check_mlx_linear.py \\\n  --model /absolute/path/to/text-encoder.safetensors \\\n  --weight-key text_model.encoder.layers.0.mlp.fc1.weight \\\n  --bias-key text_model.encoder.layers.0.mlp.fc1.bias \\\n  --output-dir resources/outputs/reference/hardware/my-linear-parity\n",
+      "closed": true
     },
     {
       "id": "b000118",
@@ -1000,7 +1000,7 @@
       "kind": "paragraph",
       "start_line": 199,
       "end_line": 199,
-      "raw": "2026-09-03에서 검증된 M1 Max 호스트는 배치 4, 입력 너비 768, 출력 너비 3072 를 통해 MLX / Metal 의 실제 SD 1.5 CLIP `fc1` 구성 요소를 실행했습니다. PyTorch 에 대한 최대 절대 오차는 `9.05991e-06` 입니다. 기존 SD 1.5 이미지 오라클도 자동 Metal 선택과 명시적 모델 VAE, 그리고 LoRA 입력으로 완료되었습니다. SDXL Base 는 128 x 128 에서 2 단계로 완료되었습니다. 64 x 64의 한 단계 작은 FLUX 스모크는 순차적 CPU 가중치 오프로드를 통해 Metal 실행을 확인하며 전체 12B 모델의 메모리 요구 사항이나 이미지 품질을 확립하지 않습니다. 증거는 `build/reference/hardware/` 아래에 있으며 이는 실행/수치 확인이며 이미지 품질 벤치마크나 완전한 네이티브 확산 파이프라인의 증거가 아닙니다.\n"
+      "raw": "출력 디렉토리는 새이거나 비어 있어야 합니다. 해arness 는 선택된 텐서만 내보내고, 네이티브 GPU 및 CPU / GPU / RAM 테스트를 실행하며, 소스/ 픽스처 해시, 텐서 키, 시드, dtype, 런타임 버전, 형상, 및 최대 절대 오차를 기록합니다. 각 요소에 대한 수락 규칙은 `absolute_error <= 0.0004 + 0.0001 * abs(reference)` 입니다. 네이비 비교 하위 프로세스는 TF32 를 `MLX_ENABLE_TF32=0` 로 명시적으로 비활성화하고 해당 설정을 기록합니다. 이 비교에는 GPU 가 필수이며, 런타임 는 일반 호출자에서 기본값으로 설정되어 수정되지 않습니다. 하이브리드 비교는 1 MiB 가중치 블록 예산을 사용하며, 단일 행이 더 크다면 한 행으로 증가됩니다. 한 출력 레이어는 GPU 비교만 실행할 수 있으며 `hybrid: null` 를 기록하며 해당 형식에 대해 CPU / GPU 협력은 주장되지 않습니다.\n"
     },
     {
       "id": "b000120",
@@ -1014,7 +1014,7 @@
       "kind": "paragraph",
       "start_line": 201,
       "end_line": 201,
-      "raw": "추가 CPU / RAM 검증은 `build/reference/resources/mlx-cpu-gpu-ram-linear/provenance.json` 를 사용하며: 동일한 CLIP 레이어는 768 CPU 와 2,304 GPU 출력 기능을 사용하여 실행됩니다. 모든 9,449,472 가중치/편향 바이트는 논리적으로 RAM 에 존재하며 GPU 스테이지는 1,048,576바이트 예산으로 제한됩니다. RAM 스테이지와 장치 상주 하이브리드 실행 모두에 대해 최대 절대 오차는 다시 `9.05991e-06` 입니다. 별도의 SD 1.5 (128 정사각형, 4 단계, 사용자 정의 모델/ VAE /합성 LoRA ) 및 SDXL Base (128 정사각형, 2 단계) 이미지 또한 CPU 텍스트 인코딩과 Metal 모델 오프로드를 통해 완료되었습니다. 이것은 저해상도 실행 테스트이며 성능 또는 이미지 품질 벤치마크가 아닙니다. 캐싱된 작은 FLUX 파이프라인 ( 64 제곱, 한 단계, 합성 트랜스포머 LoRA ) 또한 CPU 인코딩과 순차적 오프로드를 완료했습니다. 포워드 가드가 오프로드된 텍스트 인코더가 GPU 에서 다시 호출되지 않았음을 확인했습니다. 이것은 공식 FLUX 프리셋의 전체 모델 호환성 검사를 우회하지 않으며, 고의적으로 작은 API 스모크는 격리된 검증 스크립트를 사용합니다.\n"
+      "raw": "2026-09-03에서 검증된 M1 Max 호스트는 배치 4, 입력 너비 768, 출력 너비 3072 를 통해 MLX / Metal 의 실제 SD 1.5 CLIP `fc1` 구성 요소를 실행했습니다. PyTorch 에 대한 최대 절대 오차는 `9.05991e-06` 입니다. 기존 SD 1.5 이미지 오라클도 자동 Metal 선택과 명시적 모델 VAE, 그리고 LoRA 입력으로 완료되었습니다. SDXL Base 는 128 x 128 에서 2 단계로 완료되었습니다. 64 x 64의 한 단계 작은 FLUX 스모크는 순차적 CPU 가중치 오프로드를 통해 Metal 실행을 확인하며 전체 12B 모델의 메모리 요구 사항이나 이미지 품질을 확립하지 않습니다. 증거는 `build/reference/hardware/` 아래에 있으며 이는 실행/수치 확인이며 이미지 품질 벤치마크나 완전한 네이티브 확산 파이프라인의 증거가 아닙니다.\n"
     },
     {
       "id": "b000122",
@@ -1028,7 +1028,86 @@
       "kind": "paragraph",
       "start_line": 203,
       "end_line": 203,
+      "raw": "추가 CPU / RAM 검증은 `build/reference/resources/mlx-cpu-gpu-ram-linear/provenance.json` 를 사용하며: 동일한 CLIP 레이어는 768 CPU 와 2,304 GPU 출력 기능을 사용하여 실행됩니다. 모든 9,449,472 가중치/편향 바이트는 논리적으로 RAM 에 존재하며 GPU 스테이지는 1,048,576바이트 예산으로 제한됩니다. RAM 스테이지와 장치 상주 하이브리드 실행 모두에 대해 최대 절대 오차는 다시 `9.05991e-06` 입니다. 별도의 SD 1.5 (128 정사각형, 4 단계, 사용자 정의 모델/ VAE /합성 LoRA ) 및 SDXL Base (128 정사각형, 2 단계) 이미지 또한 CPU 텍스트 인코딩과 Metal 모델 오프로드를 통해 완료되었습니다. 이것은 저해상도 실행 테스트이며 성능 또는 이미지 품질 벤치마크가 아닙니다. 캐싱된 작은 FLUX 파이프라인 ( 64 제곱, 한 단계, 합성 트랜스포머 LoRA ) 또한 CPU 인코딩과 순차적 오프로드를 완료했습니다. 포워드 가드가 오프로드된 텍스트 인코더가 GPU 에서 다시 호출되지 않았음을 확인했습니다. 이것은 공식 FLUX 프리셋의 전체 모델 호환성 검사를 우회하지 않으며, 고의적으로 작은 API 스모크는 격리된 검증 스크립트를 사용합니다.\n"
+    },
+    {
+      "id": "b000124",
+      "kind": "blank",
+      "start_line": 204,
+      "end_line": 204,
+      "raw": "\n"
+    },
+    {
+      "id": "b000125",
+      "kind": "paragraph",
+      "start_line": 205,
+      "end_line": 205,
       "raw": "해당 호스트에서는 NVIDIA GPU를 사용할 수 없습니다. CUDA 빌드 선택 및 런타임 실패 정책이 구현되지만 CUDA 컴파일 및 물리적 실행은 호환 가능한 NVIDIA 하드웨어에서 동일한 테스트가 실행될 때까지 확인되지 않은 상태로 유지됩니다.\n"
+    },
+    {
+      "id": "b000126",
+      "kind": "blank",
+      "start_line": 206,
+      "end_line": 206,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 207,
+      "end_line": 207,
+      "raw": "---\n",
+      "id": "b000127"
+    },
+    {
+      "id": "b000128",
+      "kind": "blank",
+      "start_line": 208,
+      "end_line": 208,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 209,
+      "end_line": 209,
+      "raw": "수정: Codex (OpenAI Codex) · 2026-12-11 15:03 KST · macOS 배포 대상 호환 숫자 보고와 SDK 라이선스 설치 기록\n",
+      "id": "b000129"
+    },
+    {
+      "id": "b000130",
+      "kind": "blank",
+      "start_line": 210,
+      "end_line": 210,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 211,
+      "end_line": 211,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000131"
+    },
+    {
+      "id": "b000132",
+      "kind": "blank",
+      "start_line": 212,
+      "end_line": 212,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 213,
+      "end_line": 213,
+      "raw": "- 변경: Codex | 2026-12-11T15:03:47+09:00 | 네이티브 소수점 보고의 이식성과 macOS 빌드 검증 범위 추가.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-11T15:03:47+09:00 | 네이티브 소수점 보고의 이식성과 macOS 빌드 검증 범위 추가.",
+          "checked": null
+        }
+      ],
+      "id": "b000133"
     }
   ],
   "outline": [
@@ -1065,44 +1144,52 @@
       "start_line": 31
     },
     {
-      "block_id": "b000055",
+      "block_id": "b000057",
       "parent_id": "b000003",
       "level": 2,
       "title": "C++ 구성 요소 API",
       "anchor": "c-구성-요소-api",
-      "start_line": 87
+      "start_line": 89
     },
     {
-      "block_id": "b000069",
+      "block_id": "b000071",
       "parent_id": "b000003",
       "level": 2,
       "title": "CPU/GPU 협력 및 RAM 스토리지",
       "anchor": "cpugpu-협력-및-ram-스토리지",
-      "start_line": 117
+      "start_line": 119
     },
     {
-      "block_id": "b000075",
-      "parent_id": "b000069",
+      "block_id": "b000077",
+      "parent_id": "b000071",
       "level": 3,
       "title": "네이티브 선형 구성요소",
       "anchor": "네이티브-선형-구성요소",
-      "start_line": 124
+      "start_line": 126
     },
     {
-      "block_id": "b000093",
-      "parent_id": "b000069",
+      "block_id": "b000095",
+      "parent_id": "b000071",
       "level": 3,
       "title": "Python 이미지 생성",
       "anchor": "python-이미지-생성",
-      "start_line": 159
+      "start_line": 161
     },
     {
-      "block_id": "b000109",
+      "block_id": "b000111",
       "parent_id": "b000003",
       "level": 2,
       "title": "수치 검증",
       "anchor": "수치-검증",
-      "start_line": 183
+      "start_line": 185
+    },
+    {
+      "block_id": "b000131",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 211
     }
   ],
   "indexes": {
@@ -1115,15 +1202,22 @@
         "context": "paragraph"
       },
       {
-        "block_id": "b000045",
-        "line": 70,
+        "block_id": "b000047",
+        "line": 72,
         "text": "고정된 런타임의 [소스 빌드 요구사항](https://github.com/ml-explore/mlx/blob/v0.32.2/docs/src/install.rst)을 따른다. CMake 구성은 CUDA Toolkit 13.1을 명시적으로 거부한다. 보이는 GPU가 없는 헤드리스 교차 빌드에서는 `MLX_CUDA_ARCHITECTURES`도 대상 아키텍처로 설정해야 한다. 툴킷과 cuDNN는 시스템 의존성이며 이 프로젝트가 자동으로 구매하거나 설치하거나 재배포하지 않는다.",
         "basis": "lexical_match",
         "context": "paragraph"
       },
       {
-        "block_id": "b000117",
-        "line": 197,
+        "block_id": "b000101",
+        "line": 169,
+        "text": "- `--offload`: `model`; GPU 중량 정책: RAM에서 비활성 모델을 유지합니다. 호출 시 전체 모델을 GPU로 이동합니다. 가장 큰 실행 모델과 해당 활성화가 적합해야 합니다.",
+        "basis": "lexical_match",
+        "context": "list"
+      },
+      {
+        "block_id": "b000119",
+        "line": 199,
         "text": "출력 디렉토리는 새이거나 비어 있어야 합니다. 해arness 는 선택된 텐서만 내보내고, 네이티브 GPU 및 CPU / GPU / RAM 테스트를 실행하며, 소스/ 픽스처 해시, 텐서 키, 시드, dtype, 런타임 버전, 형상, 및 최대 절대 오차를 기록합니다. 각 요소에 대한 수락 규칙은 `absolute_error <= 0.0004 + 0.0001 * abs(reference)` 입니다. 네이비 비교 하위 프로세스는 TF32 를 `MLX_ENABLE_TF32=0` 로 명시적으로 비활성화하고 해당 설정을 기록합니다. 이 비교에는 GPU 가 필수이며, 런타임 는 일반 호출자에서 기본값으로 설정되어 수정되지 않습니다. 하이브리드 비교는 1 MiB 가중치 블록 예산을 사용하며, 단일 행이 더 크다면 한 행으로 증가됩니다. 한 출력 레이어는 GPU 비교만 실행할 수 있으며 `hybrid: null` 를 기록하며 해당 형식에 대해 CPU / GPU 협력은 주장되지 않습니다.",
         "basis": "lexical_match",
         "context": "paragraph"
@@ -1131,27 +1225,27 @@
     ],
     "commands": [
       {
-        "block_id": "b000037",
+        "block_id": "b000039",
         "language": "bash",
         "code": "xcodebuild -downloadComponent MetalToolchain \\\n  -exportPath \"$PWD/build/dependencies/metal-toolchain\"\ncmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n./build/iild-run devices\n./build/iild-run compute\n"
       },
       {
-        "block_id": "b000043",
+        "block_id": "b000045",
         "language": "bash",
         "code": "cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \\\n  -DIILD_MLX_GPU_BACKEND=cuda\ncmake --build build --parallel\nctest --test-dir build --output-on-failure\n./build/iild-run compute --device cuda\n"
       },
       {
-        "block_id": "b000089",
+        "block_id": "b000091",
         "language": "bash",
         "code": "./build/iild-run compute --cpu-share 0.25 --weight-storage ram --gpu-weight-mib 64\n./build/iild-run compute --device cpu --weight-storage ram\n"
       },
       {
-        "block_id": "b000103",
+        "block_id": "b000105",
         "language": "bash",
         "code": "reference/diffusers/.venv/bin/python reference/diffusers/generate.py --model /absolute/path/image-diffusers \\\n  --preset sdxl-base --device auto --cpu-text-encoding --cpu-threads 4 \\\n  --offload model --local-files-only \\\n  --output resources/outputs/reference/sdxl-cpu-ram.png\n"
       },
       {
-        "block_id": "b000115",
+        "block_id": "b000117",
         "language": "bash",
         "code": "reference/diffusers/.venv/bin/python reference/validation/check_mlx_linear.py \\\n  --model /absolute/path/to/text-encoder.safetensors \\\n  --weight-key text_model.encoder.layers.0.mlp.fc1.weight \\\n  --bias-key text_model.encoder.layers.0.mlp.fc1.bias \\\n  --output-dir resources/outputs/reference/hardware/my-linear-parity\n"
       }
@@ -1172,45 +1266,45 @@
         "line": 25
       },
       {
-        "block_id": "b000045",
+        "block_id": "b000047",
         "label": "소스 빌드 요구사항",
         "target": "https://github.com/ml-explore/mlx/blob/v0.32.2/docs/src/install.rst",
         "kind": "external",
-        "line": 70
+        "line": 72
       },
       {
-        "block_id": "b000051",
+        "block_id": "b000053",
         "label": "dependencies.md",
         "target": "dependencies.md",
         "kind": "relative",
-        "line": 83
+        "line": 85
       },
       {
-        "block_id": "b000071",
+        "block_id": "b000073",
         "label": "MLX 통합 메모리 가이드",
         "target": "https://ml-explore.github.io/mlx/build/html/usage/unified_memory.html",
         "kind": "external",
-        "line": 120
+        "line": 122
       },
       {
-        "block_id": "b000071",
+        "block_id": "b000073",
         "label": "Diffusers 메모리 가이드",
         "target": "https://huggingface.co/docs/diffusers/optimization/memory",
         "kind": "external",
-        "line": 120
+        "line": 122
       },
       {
-        "block_id": "b000095",
+        "block_id": "b000097",
         "label": "생성 값 스키마",
         "target": "generation-parameters.md",
         "kind": "relative",
-        "line": 161
+        "line": 163
       }
     ],
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

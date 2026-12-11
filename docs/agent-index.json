@@ -14,7 +14,7 @@
       "document_id": "urn:iisacc:document:0733b27ab0cfa88effd8d0d55647d3ff07b3488d7a9f239723536ff108d7be85",
       "source": "AGENT.md",
       "agent_json": "docs/Entrypoints/AGENT.agent.json",
-      "source_sha256": "8f8cbcb7a72897ddf2490d22e3c03966cf8fc411a51118301e67bb1a1463d1ac",
+      "source_sha256": "b65341b19a6d45fcd57e94927b9d19000e52601e3da33fcaaae3740e59265704",
       "role": "instructions"
     },
     {
@@ -252,7 +252,7 @@
       "document_id": "urn:iisacc:document:9ee58470d95c37200a5c507d123c00e3bfc8f656c9426bebba7827e0101a7c04",
       "source": "docs/hardware-compute.md",
       "agent_json": "docs/hardware-compute.agent.json",
-      "source_sha256": "f884ddd638c7f57f4177aad77c7777778cb102a0cd323ef4d3e9e8ce7ea88c31",
+      "source_sha256": "17998ebbd4b46542d56506d6ce70048203a61904fe5a87b6346245829e78c194",
       "role": "guide"
     },
     {
@@ -490,7 +490,7 @@
       "document_id": "urn:iisacc:document:2af23798593278e984bceda320595f83751486edbf91a66ff419490f024e4eb2",
       "source": "resources/README.md",
       "agent_json": "docs/Mirrors/Resources/README.agent.json",
-      "source_sha256": "2a4a9e4eb6d7b629823a767b04ed1d77b5b372c6bb671a8ae8dd7d27cc3d07b5",
+      "source_sha256": "c789178d3a8f20cd6d049293561993b195e37b558b5a05deca93fe9740f2203d",
       "role": "overview"
     },
     {
@@ -544,8 +544,8 @@
     "source_authority": "markdown"
   },
   "provenance": {
-    "generator": "workspace-docs",
-    "version": "1.0.0+manual-sync",
+    "generator": "codex-document-projection",
+    "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true
   }

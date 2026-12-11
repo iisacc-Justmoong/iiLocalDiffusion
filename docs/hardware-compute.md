@@ -38,6 +38,8 @@ C++ 컴파일러의 기본 배포 대상을 사용한다. 컴파일러의 대상
 추측하지 않고 명시적인 설정을 요구한다. 이는 버전 선언을 일치시키는 빌드
 계약이며, 해당 macOS 버전에서 실제 추론이 검증되었다는 뜻은 아니다.
 
+SwinIR 설정 보고의 실수 형식은 고전 로케일과 `float`의 왕복 정밀도를 사용한다. macOS 12에서 사용할 수 없는 부동소수점 `std::to_chars`에 의존하지 않으며 `NativeDecimalTests`가 모델 추론 없이 변환 정밀도를 검사한다. 네이티브 확산을 켜고 MLX·Core ML을 끈 macOS arm64 SDK와 json-c 의존성을 macOS 12 대상으로 빌드하였으나, macOS 12에서 실제 실행하거나 모델을 추론하지는 않았다. SDK 설치는 자체 라이선스를 `share/licenses/iiLocalDiffusion/LICENSE`에도 포함한다.
+
 Metal 빌드의 `iild_mlx_runtime_ready` 대상은 빌드된 `libmlx.dylib` 옆에 같은
 빌드에서 생성한 `mlx.metallib`를 가리키는 링크를 만든다. 제품은 두 파일을
 함께 선택할 수 있다. `MlxDeploymentTargetTests`는 명시적 대상과 컴파일러 기본값
@@ -201,3 +203,11 @@ reference/diffusers/.venv/bin/python reference/validation/check_mlx_linear.py \
 추가 CPU / RAM 검증은 `build/reference/resources/mlx-cpu-gpu-ram-linear/provenance.json` 를 사용하며: 동일한 CLIP 레이어는 768 CPU 와 2,304 GPU 출력 기능을 사용하여 실행됩니다. 모든 9,449,472 가중치/편향 바이트는 논리적으로 RAM 에 존재하며 GPU 스테이지는 1,048,576바이트 예산으로 제한됩니다. RAM 스테이지와 장치 상주 하이브리드 실행 모두에 대해 최대 절대 오차는 다시 `9.05991e-06` 입니다. 별도의 SD 1.5 (128 정사각형, 4 단계, 사용자 정의 모델/ VAE /합성 LoRA ) 및 SDXL Base (128 정사각형, 2 단계) 이미지 또한 CPU 텍스트 인코딩과 Metal 모델 오프로드를 통해 완료되었습니다. 이것은 저해상도 실행 테스트이며 성능 또는 이미지 품질 벤치마크가 아닙니다. 캐싱된 작은 FLUX 파이프라인 ( 64 제곱, 한 단계, 합성 트랜스포머 LoRA ) 또한 CPU 인코딩과 순차적 오프로드를 완료했습니다. 포워드 가드가 오프로드된 텍스트 인코더가 GPU 에서 다시 호출되지 않았음을 확인했습니다. 이것은 공식 FLUX 프리셋의 전체 모델 호환성 검사를 우회하지 않으며, 고의적으로 작은 API 스모크는 격리된 검증 스크립트를 사용합니다.
 
 해당 호스트에서는 NVIDIA GPU를 사용할 수 없습니다. CUDA 빌드 선택 및 런타임 실패 정책이 구현되지만 CUDA 컴파일 및 물리적 실행은 호환 가능한 NVIDIA 하드웨어에서 동일한 테스트가 실행될 때까지 확인되지 않은 상태로 유지됩니다.
+
+---
+
+수정: Codex (OpenAI Codex) · 2026-12-11 15:03 KST · macOS 배포 대상 호환 숫자 보고와 SDK 라이선스 설치 기록
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-11T15:03:47+09:00 | 네이티브 소수점 보고의 이식성과 macOS 빌드 검증 범위 추가.
