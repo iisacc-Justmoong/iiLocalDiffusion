@@ -87,6 +87,12 @@ endif()
 
 option(IILD_BUILD_TOOLS "Build iiLocalDiffusion command-line tools" ${PROJECT_IS_TOP_LEVEL})
 option(IILD_INSTALL_PYTHON_REFERENCE "Install the Python generation/merge entry points and reference sources" ON)
+if(BUILD_TESTING AND WIN32 AND NOT IILD_INSTALL_PYTHON_REFERENCE)
+    add_test(NAME iiLocalDiffusion.WindowsNativeRuntimeInstall COMMAND "${CMAKE_COMMAND}"
+        "-DSDK_BUILD=${CMAKE_CURRENT_BINARY_DIR}" "-DRUNTIME_NAME=$<TARGET_FILE_NAME:iiLocalDiffusion>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/WindowsNativeRuntimeInstall.cmake")
+    set_tests_properties(iiLocalDiffusion.WindowsNativeRuntimeInstall PROPERTIES TIMEOUT 300)
+endif()
 if(CMAKE_CROSSCOMPILING)
     set(_iild_filter_python_default OFF)
 else()
@@ -1004,16 +1010,18 @@ install(FILES scripts/provision_flux1_text_encoders.py scripts/provision_flux1_s
     scripts/provision_krea2.py scripts/provision_depth_anything_v2.py scripts/provision_moss_text_encoder.py
     scripts/provision_moss_transformer.py scripts/provision_moss_control.py
     DESTINATION ${CMAKE_INSTALL_DATADIR}/iiLocalDiffusion/scripts COMPONENT Runtime)
-foreach(iild_model_config IN ITEMS moss-image-sft krea2-raw krea2-turbo flux1-schnell)
-  foreach(iild_config_file IN ITEMS model_index.json scheduler/scheduler_config.json transformer/config.json)
-    get_filename_component(iild_config_dir "${iild_config_file}" DIRECTORY)
-    install(FILES "resources/model-configs/${iild_model_config}/${iild_config_file}"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/iiLocalDiffusion/resources/model-configs/${iild_model_config}/${iild_config_dir}"
-        COMPONENT Runtime)
+if(IILD_INSTALL_PYTHON_REFERENCE)
+  foreach(iild_model_config IN ITEMS moss-image-sft krea2-raw krea2-turbo flux1-schnell)
+    foreach(iild_config_file IN ITEMS model_index.json scheduler/scheduler_config.json transformer/config.json)
+      get_filename_component(iild_config_dir "${iild_config_file}" DIRECTORY)
+      install(FILES "resources/model-configs/${iild_model_config}/${iild_config_file}"
+          DESTINATION "${CMAKE_INSTALL_DATADIR}/iiLocalDiffusion/resources/model-configs/${iild_model_config}/${iild_config_dir}"
+          COMPONENT Runtime)
+    endforeach()
   endforeach()
-endforeach()
-install(FILES resources/model-configs/flux1-schnell/transformer-source-shapes.json
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/iiLocalDiffusion/resources/model-configs/flux1-schnell COMPONENT Runtime)
+  install(FILES resources/model-configs/flux1-schnell/transformer-source-shapes.json
+      DESTINATION ${CMAKE_INSTALL_DATADIR}/iiLocalDiffusion/resources/model-configs/flux1-schnell COMPONENT Runtime)
+endif()
 include(cmake/IildInstallResources.cmake)
 iild_install_resources("${CMAKE_CURRENT_SOURCE_DIR}/resources" "${CMAKE_INSTALL_DATADIR}/iiLocalDiffusion/resources")
 install(FILES cmake/IildGenerationResources.cmake

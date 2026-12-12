@@ -399,7 +399,7 @@
       "document_id": "urn:iisacc:document:0cae12fdeaee1e1dea1fef2768f50b71a9e040248875b0a88b0303798d466a3d",
       "source": "docs/native-image-generation.md",
       "agent_json": "docs/native-image-generation.agent.json",
-      "source_sha256": "0950ca7110d4c61baf3b93f40b4171f367629b4752773d43ab75346a02d80045",
+      "source_sha256": "951d53972a84409797bffb08e0b0d3fe25008289020ee90dae087b5fcea187c4",
       "role": "guide"
     },
     {

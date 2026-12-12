@@ -36,7 +36,9 @@ int main(int argc,char **argv) {
             const auto cpu=upscaleImage(input,*makeNativeModelUpscaler(options),UpscaleOptions{});
             options.device=gpuDevice;
             const auto gpu=upscaleImage(input,*makeNativeModelUpscaler(options),UpscaleOptions{});
+            checkFixture(cpu.details.at("actual_device")=="cpu", "The reference did not execute on the CPU");
             checkFixture(gpu.details.at("actual_device")==backend, "The requested GPU was not selected");
+            checkFixture(gpu.details.at("execution")=="hybrid-cpu-gpu", "GPU execution mode was not reported");
             checkFixture(std::stoull(gpu.details.at("gpu_convolutions"))>0,"No GPU convolution was executed");
             if(swin) checkFixture(std::stoull(gpu.details.at("gpu_projections"))>0,"No GPU SwinIR projection was executed");
             checkFixture(cpu.image.pixels.size()==gpu.image.pixels.size(),"GPU output size differs");

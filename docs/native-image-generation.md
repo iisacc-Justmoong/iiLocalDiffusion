@@ -466,6 +466,11 @@ GPU 모드에서는 합성곱과 SwinIR의 선형 투영을 선택한 GPU에 제
 
 Metal은 네이티브 확산 엔진이 활성화된 Apple 빌드에서 사용할 수 있다. Vulkan은
 타깃 Vulkan SDK와 셰이더 도구를 준비하고 `IILD_MODEL_GPU_VULKAN=ON`으로 빌드한다.
+SPIR-V 헤더가 Vulkan 로더와 다른 설치 경로에 있다면 `SPIRV-Headers_DIR`로 해당
+CMake 패키지를 지정한다. 백엔드는 이 패키지의 헤더를 직접 사용한다.
+`IILD_INSTALL_PYTHON_REFERENCE=OFF`인 네이티브 전용 설치는 Python 참조 구현과
+그 구현의 모델 설정 프리셋을 포함하지 않는다. 기본값인 `ON`은 기존과 같이
+참조 구현 및 프리셋을 함께 설치한다.
 Windows DirectX 12는 해당 타깃의 네이티브 Dawn CMake 패키지를 `Dawn_DIR` 등으로
 제공하고 `IILD_MODEL_GPU_DIRECTX=ON`으로 빌드한다. 이 경로는 Dawn의 네이티브
 D3D12 하드웨어 장치를 선택하며 브라우저나 소프트웨어 어댑터를 사용하지 않는다. 다른 iiSDK 모듈에 대한
