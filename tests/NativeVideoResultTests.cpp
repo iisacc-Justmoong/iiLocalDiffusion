@@ -927,6 +927,14 @@ int main(int argc, char **argv) {
         require(invalid && std::string(iild_native_video_metadata_v1(invalid)).find("low-vram") != std::string::npos,
             "Low VRAM C ABI must report its execution mode even for invalid requests");
         iild_native_video_free_v1(invalid);
+        // The fake backend returns real, small RGB buffers without loading a
+        // model. A request beyond the former 4097-frame guard must reach it in
+        // full and every delivered frame must reach the caller.
+        auto longRequest=request;longRequest.shots.resize(1);longRequest.shots[0].frames=4105;
+        const auto beforeLong=delivered;
+        result=iiLocalDiffusion::generateNativeVideo(longRequest,cancelled,{},observer);
+        require(result.error.empty() && result.frameCounts==std::vector<int>{4105} && delivered-beforeLong==4105,
+            "Native video rejected or truncated a shot beyond the former frame limit");
         std::cout << "Native video frames, batch, continuity, cleanup, cancellation and ABI checks passed\n";
         return 0;
     } catch (const std::exception &error) { std::cerr << error.what() << '\n'; return 1; }

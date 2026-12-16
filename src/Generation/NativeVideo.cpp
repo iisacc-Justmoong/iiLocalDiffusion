@@ -202,7 +202,7 @@ static NativeVideoResult generateNativeVideoImpl(const NativeVideoRequest &reque
         };
         for (const auto &shot : request.shots) {
             if (shot.prompt.empty() || shot.prompt.size() > 128000 || shot.negativePrompt.size() > 128000
-                || shot.frames < 2 || shot.frames > 4097 || shot.fps < 1 || shot.fps > 120
+                || shot.frames < 2 || shot.fps < 1 || shot.fps > 120
                 || !std::isfinite(shot.conditioningStrength) || shot.conditioningStrength <= 0 || shot.conditioningStrength > 1)
                 throw std::invalid_argument("Invalid native video shot parameters");
             validateImage(shot.firstFrame); validateImage(shot.lastFrame);

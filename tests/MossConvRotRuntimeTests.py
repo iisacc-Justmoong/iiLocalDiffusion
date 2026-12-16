@@ -49,6 +49,46 @@ def comfy_eager_reference():
 
 @unittest.skipUnless(AVAILABLE, 'Install MOSS reference dependencies')
 class MossConvRotRuntimeTests(unittest.TestCase):
+    def test_resident_storage_is_selected_only_for_compatible_mps_requests(self):
+        from generate_any import moss_transformer_storage
+        self.assertEqual(moss_transformer_storage(None, 'mps', 'none'), 'device-resident')
+        self.assertEqual(moss_transformer_storage(None, 'cpu', 'none'), 'dense')
+        self.assertEqual(moss_transformer_storage(None, 'mps', 'model'), 'dense')
+        self.assertEqual(moss_transformer_storage('cpu-stream', 'mps', 'none'), 'cpu-stream')
+        self.assertEqual(moss_transformer_storage('dense', 'mps', 'none'), 'dense')
+        with self.assertRaisesRegex(ValueError, 'requires MPS'):
+            moss_transformer_storage('device-resident', 'cpu', 'none')
+        with self.assertRaisesRegex(ValueError, 'requires MPS'):
+            moss_transformer_storage('device-resident', 'mps', 'model')
+
+    def test_resident_mps_linear_keeps_int8_weights_across_forward_passes(self):
+        import torch
+        if not torch.backends.mps.is_available():
+            self.skipTest('MPS is unavailable')
+        torch.manual_seed(104)
+        source = torch.nn.Linear(32, 13)
+        encoded = torch.randint(-128, 128, (13, 32), dtype=torch.int8)
+        scale = torch.rand(13, 1, dtype=torch.float32)
+        linear_type, _ = moss_convrot.module_types()
+        resident = linear_type(source, encoded, scale, 4, torch.float32, resident=True).to('mps')
+        self.assertEqual(resident._iild_int8.device.type, 'mps')
+        self.assertEqual(resident._iild_scale.device.type, 'mps')
+        self.assertEqual(resident._iild_scale.dtype, torch.float32)
+        pointer = resident._iild_int8.data_ptr()
+        inputs = torch.randn(2, 3, 32, dtype=torch.float32).to('mps')
+        expected = moss_convrot.linear(inputs.cpu(), encoded, scale, source.bias, 4)
+        for _ in range(2):
+            actual = resident(inputs).cpu()
+            self.assertEqual(resident._iild_int8.data_ptr(), pointer)
+            torch.testing.assert_close(actual, expected, rtol=1e-6, atol=1e-6)
+        resident.to(dtype=torch.float16)
+        self.assertEqual(resident._iild_int8.data_ptr(), pointer)
+        self.assertEqual(resident._iild_scale.dtype, torch.float32)
+        resident.cpu()
+        self.assertEqual(resident._iild_int8.device.type, 'cpu')
+        self.assertTrue(torch.equal(resident._iild_int8, encoded))
+        self.assertTrue(torch.equal(resident._iild_scale, scale))
+
     def test_mps_int8_accumulation_matches_cpu_for_large_and_extreme_inputs(self):
         import torch
         if not torch.backends.mps.is_available():

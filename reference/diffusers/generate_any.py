@@ -116,8 +116,8 @@ def build_parser() -> argparse.ArgumentParser:
     generic_controlnet.add_options(parser)
     parser.add_argument('--moss-rapid-adapter', help='Local rapid-moss adapter directory containing its three safetensors files')
     parser.add_argument('--moss-text-encoder', help='Local Qwen3.5 BF16 or INT8 ConvRot single-file text encoder for MOSS')
-    parser.add_argument('--moss-transformer-storage', choices=('dense', 'cpu-stream'),
-                        help='Keep MOSS single-file transformer linear weights on CPU and transfer one layer at a time')
+    parser.add_argument('--moss-transformer-storage', choices=('dense', 'cpu-stream', 'device-resident'),
+                        help='MOSS transformer storage; MPS defaults to resident INT8, cpu-stream conserves device memory')
     parser.add_argument('--flux-clip-encoder', help='Local FLUX.1 CLIP text encoder safetensors')
     parser.add_argument('--flux-t5-encoder', help='Local FLUX.1 T5 text encoder safetensors')
     parser.add_argument('--flux-t5-fp8-storage', choices=('dense', 'cpu-stream'),
@@ -149,6 +149,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--offload", choices=("none", "model", "sequential"), default="none")
     parser.add_argument("--local-files-only", action="store_true", default=True)
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
+    # A shared worker request may reach this runner. Its already quantized
+    # MOSS path retains its own storage policy; native Krea2 handles Q8 itself.
+    parser.add_argument("--auto-q8", action="store_true")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIRECTORY)
     add_preview_options(parser)
     parser.add_argument("--audio-sample-rate", type=int,
@@ -426,8 +429,8 @@ def resolve_arguments(args: argparse.Namespace) -> argparse.Namespace:
             or index['_class_name'] != 'MOSSImagePipeline'
             or (result.pipeline_class is not None and result.pipeline_class != 'MOSSImagePipeline')):
         raise ValueError('--moss-transformer-storage requires a MOSS single-file checkpoint.')
-    if result.moss_transformer_storage == 'cpu-stream' and result.offload != 'none':
-        raise ValueError('MOSS transformer cpu-stream storage requires --offload none.')
+    if result.moss_transformer_storage in ('cpu-stream', 'device-resident') and result.offload != 'none':
+        raise ValueError('MOSS transformer cpu-stream and device-resident storage require --offload none.')
     if result.krea2_fp8_storage is not None and (result.source_kind != 'single-file'
             or index['_class_name'] != 'Krea2Pipeline'
             or (result.pipeline_class is not None and result.pipeline_class != 'Krea2Pipeline')):
@@ -552,7 +555,8 @@ def configuration(args: argparse.Namespace) -> dict[str, Any]:
                       else {"status": args.tokenizer_status}),
         "device": args.device, "dtype": args.dtype, "offload": args.offload,
         "krea2": getattr(args, "krea2", None), "krea2_fp8_storage": getattr(args, 'krea2_fp8_storage', None) or 'dense',
-        "moss_transformer_storage": getattr(args, 'moss_transformer_storage', None) or 'dense',
+        "moss_transformer_storage": (getattr(args, '_effective_moss_transformer_storage', None)
+                                     or getattr(args, 'moss_transformer_storage', None) or 'dense'),
         "flux_transformer_storage": getattr(args, 'flux_transformer_storage', None) or 'dense',
         "moss_text_encoder": ({'mode': 'single-file-language-only', 'path': args.moss_text_encoder_selection.path,
                                'sha256': args.moss_text_encoder_selection.sha256,
@@ -921,7 +925,8 @@ def load_pipeline(args: argparse.Namespace, diffusers: Any, dtype: Any) -> tuple
                 moss_kwargs['variant'] = args.variant
             if moss_single:
                 moss_kwargs['transformer_file'] = args.model
-                moss_kwargs['transformer_storage'] = getattr(args, 'moss_transformer_storage', None) or 'dense'
+                moss_kwargs['transformer_storage'] = (getattr(args, '_effective_moss_transformer_storage', None)
+                                                       or getattr(args, 'moss_transformer_storage', None) or 'dense')
             if getattr(args, 'moss_text_encoder_selection', None):
                 moss_kwargs['text_encoder_file'] = args.moss_text_encoder_selection
                 moss_kwargs['text_config_selection'] = args.moss_text_config_selection
@@ -1084,9 +1089,21 @@ def prepare_execution(pipeline: Any, device: str, offload: str) -> Any:
     return pipeline
 
 
+def moss_transformer_storage(requested, device, offload):
+    """Resolve repeated transformer residency without changing explicit choices."""
+    if requested == 'device-resident' and (device != 'mps' or offload != 'none'):
+        raise ValueError('MOSS device-resident INT8 storage requires MPS and --offload none.')
+    return requested or ('device-resident' if device == 'mps' and offload == 'none' else 'dense')
+
+
 def prepared_pipeline(args, diffusers, dtype, device):
     index, folder = load_model_index(args)
     pipeline_name = args.pipeline_class or index["_class_name"]
+    requested_moss_storage = getattr(args, 'moss_transformer_storage', None)
+    if pipeline_name == 'MOSSImagePipeline' and args.source_kind == 'single-file':
+        # Only the repeatedly evaluated transformer is made resident. The
+        # larger language encoder retains its separate low-memory policy.
+        args._effective_moss_transformer_storage = moss_transformer_storage(requested_moss_storage, device, args.offload)
     selection = getattr(args, "lora_selection", None)
     verify_lora_identity(selection)
     vae = getattr(args, "vae_selection", None)

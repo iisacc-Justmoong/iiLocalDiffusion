@@ -17,6 +17,13 @@ int main() {
         const auto small = vaeDecodePolicy("sdxl-base", 256, 256, 2304 * mib);
         require(!small.tiled && small.overlap == 0.5f);
         require(vaeDecodePolicy("sdxl-base", 256, 320, 2304 * mib).tiled);
+        // At the measured desktop budget, avoid 49 overlapping 32-latent
+        // decode tiles for a 1024px Krea 2 image. Low-memory requests keep
+        // the conservative existing tile and every path keeps 50% overlap.
+        const auto kreaDesktop = vaeDecodePolicy("krea2", 1024, 1024, 16 * 1024 * mib);
+        require(kreaDesktop.tiled && kreaDesktop.tile == 64 && kreaDesktop.overlap == 0.5f);
+        const auto kreaLowMemory = vaeDecodePolicy("krea2", 1024, 1024, 4 * 1024 * mib);
+        require(kreaLowMemory.tiled && kreaLowMemory.tile == 32 && kreaLowMemory.overlap == 0.5f);
         for (const auto family : {"qwen-image", "flux1", "flux2", "sd15", "unknown"}) {
             const auto other = vaeDecodePolicy(family, 1024, 1024, 32768 * mib);
             require(other.tile == 32 && other.tiled);

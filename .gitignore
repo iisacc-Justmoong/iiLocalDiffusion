@@ -32,3 +32,4 @@ resources/
 !/resources/
 /resources/*
 !/resources/empty/
+!/resources/generation-worker-capabilities.json

@@ -52,6 +52,14 @@ class UnifiedImageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "hash differs"):
             unified_image.inspect_package(self.package, hashes=True)
 
+    def test_shared_auto_q8_flag_preserves_unified_stage_precision(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(unified_image.main(['--model-path', str(self.package), '--auto-q8', '--print-config']), 0)
+        report = json.loads(output.getvalue())
+        self.assertTrue(report['auto_q8_requested'])
+        self.assertFalse(report['auto_q8_applied'])
+
     def test_explicit_vae_is_local_nonempty_and_shared_between_stages(self):
         vae = self.package / "decoder.safetensors"
         vae.write_bytes(b"decoder fixture")

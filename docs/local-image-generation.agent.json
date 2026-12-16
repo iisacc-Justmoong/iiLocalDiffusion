@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/local-image-generation.md",
-    "sha256": "0fdb828f3d178e2ab0323cba44ef651db7c96dfb4aca4607594e176152e1b301",
-    "bytes": 8871,
-    "line_count": 74,
+    "sha256": "c19576f57f45e03ccf702ad53102ed7faa3816b10f0d5bf60cd61702afcba8fe",
+    "bytes": 9658,
+    "line_count": 83,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -256,11 +256,11 @@
       "raw": "\n"
     },
     {
-      "id": "b000033",
       "kind": "paragraph",
       "start_line": 39,
       "end_line": 39,
-      "raw": "`--work-dir` 는 선택적으로 해결된 요청을 새 또는 빈 실제 디렉토리에 저장합니다. Dreamscapes 는  Society 바깥에 앱 소유의 임시 작업 디렉토리를 제공하고 작업/세션 종료 시 이를 제거합니다. `--cache-dir` 는  런타임 /weight-alias 캐시를 유지하며  Dreamscapes 는 이를 같은 임시 작업 디렉토리에 배치하고  Society 에 영구 저장하지 않습니다. 리디렉션되거나 비어 있지 않은 출력/작업 디렉토리는 거부됩니다. 기존  `--startup-timeout` 는 이전 호출자에게 허용되지만 서버는 시작되지 않으며  Dreamscapes 는 더 이상 이를 제공하지 않습니다. Dreamscapes 는 지속성 또는 재시작 복구를 없이 앱 메모리에서만 큐 및 작업 상태를 유지합니다. 그것은 엔진 출력과 기원을 임시 작업 디렉토리에 배치한 후 검증된 이미지만을 직접  Society   `Generation History/` 로 게시합니다. 기록에는 앱/작업 하위 폴더, 요청  JSON ,  런타임 캐시 또는 미리보기가 없습니다. 생성된 이미지는 `Asset Library/` 에 자동으로 등록되지 않습니다.\n"
+      "raw": "`--work-dir` 는 선택적으로 해결된 요청을 새 또는 빈 실제 디렉토리에 저장합니다. Dreamscapes 는  Society 바깥에 앱 소유의 임시 작업 디렉토리를 제공하고 작업/세션 종료 시 이를 제거합니다. `--cache-dir`는 런타임과 파생 가중치 캐시를 유지한다. Dreamscapes 네이티브 이미지 큐는 선택한 Society 컨테이너의 비공개 지속 캐시를 사용하며, 작업별 임시 출력이 정리되어도 검증된 모델 사본을 재사용한다. 리디렉션되거나 비어 있지 않은 출력/작업 디렉토리는 거부됩니다. 기존  `--startup-timeout` 는 이전 호출자에게 허용되지만 서버는 시작되지 않으며  Dreamscapes 는 더 이상 이를 제공하지 않습니다. Dreamscapes 는 지속성 또는 재시작 복구를 없이 앱 메모리에서만 큐 및 작업 상태를 유지합니다. 그것은 엔진 출력과 기원을 임시 작업 디렉토리에 배치한 후 검증된 이미지만을 직접  Society   `Generation History/` 로 게시합니다. 기록에는 앱/작업 하위 폴더, 요청  JSON ,  런타임 캐시 또는 미리보기가 없습니다. 생성된 이미지는 `Asset Library/` 에 자동으로 등록되지 않습니다.\n",
+      "id": "b000033"
     },
     {
       "id": "b000034",
@@ -438,6 +438,78 @@
       "start_line": 74,
       "end_line": 74,
       "raw": "외부 SDXL 호환 단일 VAE 는 `--vae /local/vae.safetensors` 로 제공할 수 있습니다. 동일한 구성 요소는 기본 디코딩과 HiRes 인코딩/디코딩에 유지됩니다. SDXL 패밀리 프리셋의 기본 HiRes 강도는 0.25 이며, 전체 일정이 확장되어 최소 10 유효한 노이즈 제거 단계를 유지합니다. 명시적인 HiRes 일정은 결코 길어지지 않습니다. `--hires-save-base` 는 첫 번째 패스 이미지를 직접 검증하기 위해 저장하며, VAE 유한성만은 색상 재구성 테스트가 아닙니다.\n"
+    },
+    {
+      "id": "b000058",
+      "kind": "blank",
+      "start_line": 75,
+      "end_line": 75,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 76,
+      "end_line": 76,
+      "raw": "`--auto-q8`을 명시하면 지원되는 Apple 기기의 통합 Krea 2 safetensors 체크포인트가 사용 가능 메모리 예산을 초과할 때 Q8_0 사본을 캐시에 준비한다. 원본은 보존되지만 출력 정밀도는 달라질 수 있다. 이미 GGUF인 모델과 다른 백엔드는 이 자동 변환을 적용하지 않는다. 변환 시간과 캐시 적중 여부는 이미지 생성 보고서에 기록한다.\n",
+      "id": "b000059"
+    },
+    {
+      "id": "b000060",
+      "kind": "blank",
+      "start_line": 77,
+      "end_line": 77,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 78,
+      "end_line": 78,
+      "raw": "---\n",
+      "id": "b000061"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 79,
+      "end_line": 79,
+      "raw": "수정: Codex (GPT-6) · 2026-12-15 02:41 KST · 이미지 캐시 수명과 자동 Q8 사용 조건 갱신\n",
+      "id": "b000062"
+    },
+    {
+      "id": "b000063",
+      "kind": "blank",
+      "start_line": 80,
+      "end_line": 80,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 81,
+      "end_line": 81,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000064"
+    },
+    {
+      "id": "b000065",
+      "kind": "blank",
+      "start_line": 82,
+      "end_line": 82,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 83,
+      "end_line": 83,
+      "raw": "- 변경: Codex | 2026-12-15T02:41:29+09:00 | 실제 네이티브 큐의 지속 캐시와 선택적 Q8 정책을 반영한다.\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T02:41:29+09:00 | 실제 네이티브 큐의 지속 캐시와 선택적 Q8 정책을 반영한다.",
+          "checked": null
+        }
+      ],
+      "id": "b000066"
     }
   ],
   "outline": [
@@ -488,6 +560,14 @@
       "title": "SDXL 색상 보존 HiRes 구성",
       "anchor": "sdxl-색상-보존-hires-구성",
       "start_line": 72
+    },
+    {
+      "block_id": "b000064",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 81
     }
   ],
   "indexes": {
@@ -496,6 +576,20 @@
         "block_id": "b000021",
         "line": 27,
         "text": "구성된 FLUX.1 단일 파일에는 여전히 로컬 보조 가중치와 `--model-config`가 필요하다. 그 밖의 지원되는 Diffusers 파이프라인은 완전한 로컬 모델 디렉터리 또는 호환되는 단일 파일 구성과 함께 `--backend diffusers`를 사용한다. SD2, SD3, 편집/refiner 및 양자화 모델을 SDXL로 잘못 취급하지 않는다. 지원되는 PyTorch 체크포인트는 생성 시 안전한 safetensors 변환을 거쳐 선택된 로컬 엔진에 전달한다. [관리형 ComfyUI](managed-comfyui-image.md)는 명시적으로 선택하는 별도 백엔드이며 자동 대체하지 않는다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000035",
+        "line": 41,
+        "text": "`--print-config` 및 `--validate-only`는 파이프라인을 로드하거나 샘플링하지 않고 요청을 검증합니다. 그것은 추론 증거가 아닙니다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000059",
+        "line": 76,
+        "text": "`--auto-q8`을 명시하면 지원되는 Apple 기기의 통합 Krea 2 safetensors 체크포인트가 사용 가능 메모리 예산을 초과할 때 Q8_0 사본을 캐시에 준비한다. 원본은 보존되지만 출력 정밀도는 달라질 수 있다. 이미 GGUF인 모델과 다른 백엔드는 이 자동 변환을 적용하지 않는다. 변환 시간과 캐시 적중 여부는 이미지 생성 보고서에 기록한다.",
         "basis": "lexical_match",
         "context": "paragraph"
       }
@@ -559,7 +653,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

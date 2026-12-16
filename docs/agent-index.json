@@ -21,7 +21,7 @@
       "document_id": "urn:iisacc:document:f20c8ea15d96eebf88a185abd134d6b0bf305ed07e9248841e6ff3bbd6939552",
       "source": "README.md",
       "agent_json": "docs/entrypoints/README.agent.json",
-      "source_sha256": "d99fb79bbabd235ae89df822339f3df3d38eed314efe208a0369d92f9cd5259a",
+      "source_sha256": "d2b434ae6ddf155c0ca3f18d37f777c3332c710a6f64d8a1f1ac8ae560e324ba",
       "role": "overview"
     },
     {
@@ -245,7 +245,7 @@
       "document_id": "urn:iisacc:document:81aefec3b6dd9ae4ef9cef219b3b316b0f8c54f5206bdfd284fb061cb370c281",
       "source": "docs/generic-diffusers.md",
       "agent_json": "docs/generic-diffusers.agent.json",
-      "source_sha256": "31b109b854ed87197070fb401de08666ea69781e82ccc2015f21f0d79bf37433",
+      "source_sha256": "1ce377216955b9c6d386162f5547b5b2dbfdc09c3274899a86492ad9bce6b8d6",
       "role": "guide"
     },
     {
@@ -315,7 +315,7 @@
       "document_id": "urn:iisacc:document:39a2ee9dd75173fc613c431efbfb9855d9fb2bb1ccb5dfabbc77e7f3d62cd6db",
       "source": "docs/local-image-generation.md",
       "agent_json": "docs/local-image-generation.agent.json",
-      "source_sha256": "0fdb828f3d178e2ab0323cba44ef651db7c96dfb4aca4607594e176152e1b301",
+      "source_sha256": "c19576f57f45e03ccf702ad53102ed7faa3816b10f0d5bf60cd61702afcba8fe",
       "role": "guide"
     },
     {
@@ -399,7 +399,7 @@
       "document_id": "urn:iisacc:document:0cae12fdeaee1e1dea1fef2768f50b71a9e040248875b0a88b0303798d466a3d",
       "source": "docs/native-image-generation.md",
       "agent_json": "docs/native-image-generation.agent.json",
-      "source_sha256": "0950ca7110d4c61baf3b93f40b4171f367629b4752773d43ab75346a02d80045",
+      "source_sha256": "9c23b1990ebfbe67d521d879ea661d9b66eae6e8661dd912a7d6565adfba1104",
       "role": "guide"
     },
     {
@@ -455,7 +455,7 @@
       "document_id": "urn:iisacc:document:b1727affd1ebbdde6e6a308333169c85bcd6ff00285e5c1e31e8cb067e61b009",
       "source": "docs/temporal-video.md",
       "agent_json": "docs/temporal-video.agent.json",
-      "source_sha256": "7a2d75d2ac1b3af82465342bf8afb081afe51f25930ed0340ec3272b34f4141d",
+      "source_sha256": "bae0e084c4d019dd476095c9e12722528c91ef3fba19600b0510c017afbc37a7",
       "role": "guide"
     },
     {

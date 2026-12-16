@@ -112,6 +112,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     add_lora_options(parser)
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIRECTORY)
+    parser.add_argument("--auto-q8", action="store_true",
+                        help="Permit a reusable Q8 derivative for eligible native checkpoints when memory is insufficient")
     parser.add_argument("--xet-cache-dir", type=Path, default=DEFAULT_XET_CACHE_DIRECTORY)
     parser.add_argument("--output", type=Path, default=None)
     add_preview_options(parser)

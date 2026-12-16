@@ -1,0 +1,353 @@
+--- a/src/model_manager.cpp
++++ b/src/model_manager.cpp
+@@ -734,6 +734,37 @@
+ 
+ bool ModelManager::mmap_params(const std::vector<TensorState*>& states,
+                                std::vector<ParamsStorageBlock*>& created_storage_blocks) {
++#ifdef IILD_NATIVE_METAL_SHARED_UPLOAD
++    // Import retained, already aligned weights into shared Metal storage. The
++    // source allocation owns these pages; group imports by residency lifetime.
++    // In-place LoRA must instead receive an independent writable allocation.
++    std::map<std::pair<ggml_backend_t, ResidencyMode>, std::map<std::string, TensorState*>> imports;
++    if (enable_mmap_ && model_loader_.resident_memory() && loras_.empty()) {
++        for (TensorState* state : states) {
++            if (state != nullptr && (state->residency_mode == ResidencyMode::Disk || state->residency_mode == ResidencyMode::ParamBackend) &&
++                state->tensor != nullptr && state->tensor->data == nullptr && state->tensor->view_src == nullptr &&
++                state->compute_backend == state->params_backend &&
++                ggml_backend_metal_uses_shared_buffers(state->compute_backend) &&
++                params_buffer_type_for(*state) == ggml_backend_get_default_buffer_type(state->compute_backend))
++                imports[{state->compute_backend, state->residency_mode}][state->name] = state;
++        }
++    }
++    for (const auto& group : imports) {
++        std::map<std::string, ggml_tensor*> candidates;
++        for (const auto& item : group.second) candidates[item.first] = item.second->tensor;
++        auto stores = model_loader_.mmap_tensors(candidates, {}, writable_mmap_, group.first.first);
++        if (stores.empty()) continue;
++        auto block = std::make_unique<ParamsStorageBlock>();
++        block->mmap_tensor_stores = std::move(stores);
++        for (const auto& item : group.second)
++            if (item.second->tensor->data != nullptr) block->states.push_back(item.second);
++        if (!block->states.empty()) {
++            auto* raw = block.get();
++            params_storage_blocks_.push_back(std::move(block));
++            created_storage_blocks.push_back(raw);
++        }
++    }
++#endif
+     std::map<std::string, ggml_tensor*> mmap_candidates;
+     std::map<std::string, TensorState*> mmap_states;
+     for (TensorState* state : states) {
+@@ -1316,6 +1347,7 @@
+     for (const auto& block : params_storage_blocks_) {
+         if (block != nullptr) {
+             add_buffer(block->buffer);
++            for (const auto& mapped : block->mmap_tensor_stores) add_buffer(mapped.mmbuffer.get());
+         }
+     }
+     for (const auto& block : compute_staging_blocks_) {
+--- a/src/model_loader.cpp
++++ b/src/model_loader.cpp
+@@ -1,4 +1,5 @@
+ #include <algorithm>
++#include <array>
+ #include <atomic>
+ #include <chrono>
+ #include <condition_variable>
+@@ -943,10 +944,27 @@
+         }
+         if ((enable_mmap || resident_memory_) && !is_zip) {
+             LOG_VERBOSE("using mmap for I/O");
+-            std::unique_ptr<MmapWrapper> mmapped = MmapWrapper::create(file_path, writable_mmap, resident_memory_);
++            size_t prefix = 0;
++#ifdef IILD_NATIVE_METAL_SHARED_UPLOAD
++            if (resident_memory_ && !writable_mmap) {
++                // Shift the file once inside its own allocation so the greatest
++                // number of tensor bytes can be imported with Metal alignment.
++                // Offsets, contents and the file itself remain unchanged.
++                std::array<uint64_t, 32> bytes_by_remainder{};
++                for (const auto& tensor : fdata.tensors) {
++                    if (tensor.is_f64 || tensor.is_i64) continue;
++                    auto& bytes = bytes_by_remainder[tensor.offset % bytes_by_remainder.size()];
++                    const auto count = tensor.nbytes();
++                    bytes = count > UINT64_MAX - bytes ? UINT64_MAX : bytes + count;
++                }
++                const auto best = std::distance(bytes_by_remainder.begin(),
++                    std::max_element(bytes_by_remainder.begin(), bytes_by_remainder.end()));
++                prefix = (bytes_by_remainder.size() - static_cast<size_t>(best)) % bytes_by_remainder.size();
++            }
++#endif
++            std::unique_ptr<MmapWrapper> mmapped = MmapWrapper::create(file_path, writable_mmap, resident_memory_, prefix);
+             if (mmapped) {
+-                uint8_t* mmap_data             = static_cast<uint8_t*>(mmapped->writable_data());
+-                ggml_backend_buffer_t buf_mmap = ggml_backend_cpu_buffer_from_ptr(mmap_data, mmapped->size());
++                ggml_backend_buffer_t buf_mmap = ggml_backend_cpu_buffer_from_ptr(mmapped->buffer_data(), mmapped->buffer_size());
+                 if (buf_mmap) {
+                     LOG_INFO("using mmap for '%s'", file_path.c_str());
+                     fdata.mmbuffer = std::shared_ptr<struct ggml_backend_buffer>(buf_mmap, ggml_backend_buffer_free);
+@@ -971,7 +989,8 @@
+ 
+ std::vector<MmapTensorStore> ModelLoader::mmap_tensors(std::map<std::string, ggml_tensor*>& tensors,
+                                                        std::set<std::string> ignore_tensors,
+-                                                       bool writable_mmap) {
++                                                       bool writable_mmap,
++                                                       ggml_backend_t imported_backend) {
+     process_model_files(true, writable_mmap);
+ 
+     std::vector<MmapTensorStore> result;
+@@ -1031,9 +1050,29 @@
+             }
+ 
+             ggml_backend_buffer_t buf_mmap = fdata.mmbuffer.get();
+-            uint8_t* mmap_data             = static_cast<uint8_t*>(ggml_backend_buffer_get_base(buf_mmap));
+-            dst_tensor->buffer             = buf_mmap;
+-            dst_tensor->data               = mmap_data + tensor_offset;
++            uint8_t* mmap_data             = fdata.mmapped->writable_data();
++            if (tensor_offset > fdata.mmapped->size() || tensor_size > fdata.mmapped->size() - tensor_offset)
++                continue;
++            if (imported_backend != nullptr) {
++                // Import only fully aligned source tensors. Unaligned, converted,
++                // oversized or unsupported tensors retain the ordinary copy path.
++                auto* data = mmap_data + tensor_offset;
++                auto type = ggml_backend_get_default_buffer_type(imported_backend);
++                const auto alignment = ggml_backend_buft_get_alignment(type);
++                const auto maximum = ggml_backend_buft_get_max_size(type);
++                if (!alignment || reinterpret_cast<uintptr_t>(data) % alignment ||
++                    !maximum || !tensor_size || tensor_size > maximum / 2) continue;
++                auto* device = ggml_backend_get_device(imported_backend);
++                auto* imported = device ? ggml_backend_dev_buffer_from_host_ptr(device, data, tensor_size, tensor_size) : nullptr;
++                if (!imported) continue;
++                auto owner = std::shared_ptr<struct ggml_backend_buffer>(imported, ggml_backend_buffer_free);
++                dst_tensor->buffer = imported;
++                dst_tensor->data = data;
++                result.push_back({fdata.mmapped, std::move(owner)});
++            } else {
++                dst_tensor->buffer = buf_mmap;
++                dst_tensor->data = mmap_data + tensor_offset;
++            }
+ 
+             file_mapped_bytes += tensor_size;
+             file_mapped_tensors++;
+@@ -1042,7 +1081,7 @@
+         if (file_mapped_bytes > 0) {
+             mapped_tensors += file_mapped_tensors;
+             mapped_bytes += file_mapped_bytes;
+-            result.push_back({fdata.mmapped, fdata.mmbuffer});
++            if (imported_backend == nullptr) result.push_back({fdata.mmapped, fdata.mmbuffer});
+         }
+     }
+ 
+@@ -1226,7 +1265,13 @@
+                     }
+ 
+                     // skip mmapped tensors
+-                    if (dst_tensor->buffer != nullptr && dst_tensor->buffer == fdata.mmbuffer.get()) {
++                    if (dst_tensor->buffer != nullptr &&
++                        (dst_tensor->buffer == fdata.mmbuffer.get() ||
++                         (mmapped && tensor_storage.offset <= mmapped->size() &&
++                          tensor_storage.nbytes_to_read() <= mmapped->size() - tensor_storage.offset &&
++                          dst_tensor->data == mmapped->data() + tensor_storage.offset &&
++                          !tensor_storage.is_f64 && !tensor_storage.is_i64 &&
++                          tensor_storage.type == dst_tensor->type))) {
+                         continue;
+                     }
+ 
+--- a/src/model_loader.h
++++ b/src/model_loader.h
+@@ -72,11 +72,13 @@
+     const std::map<std::string, std::string>& get_metadata() const { return metadata_; }
+     void set_n_threads(int n_threads);
+     void set_resident_memory(bool resident) { resident_memory_ = resident; }
++    bool resident_memory() const { return resident_memory_; }
+     void set_wtype_override(ggml_type wtype, std::string tensor_type_rules = "");
+     void process_model_files(bool enable_mmap = false, bool writable_mmap = true);
+     std::vector<MmapTensorStore> mmap_tensors(std::map<std::string, ggml_tensor*>& tensors,
+                                               std::set<std::string> ignore_tensors = {},
+-                                              bool writable                        = true);
++                                              bool writable                        = true,
++                                              ggml_backend_t imported_backend      = nullptr);
+     // handled is false for non-mapped tensors; false return means an I/O failure.
+     bool copy_mapped_tensor(const ggml_tensor* source, void* destination, bool& handled) const;
+     bool load_tensors(on_new_tensor_cb_t on_new_tensor_cb,
+--- a/src/core/util.cpp
++++ b/src/core/util.cpp
+@@ -41,8 +41,10 @@
+ 
+ class ResidentMemoryMmapWrapper final : public MmapWrapper {
+ public:
+-    ResidentMemoryMmapWrapper(std::shared_ptr<void> data, size_t size)
+-        : MmapWrapper(data.get(), size), owner_(std::move(data)) {}
++    ResidentMemoryMmapWrapper(std::shared_ptr<void> data, size_t size, size_t prefix)
++        : MmapWrapper(data.get(), size), owner_(std::move(data)), prefix_(prefix) {}
++    uint8_t* buffer_data() override { return writable_data() - prefix_; }
++    size_t buffer_size() const override { return size_ + prefix_; }
+     bool copy_data(void* buffer, size_t bytes, size_t offset) const override {
+         if (offset > size_ || bytes > size_ - offset) return false;
+         auto* destination = static_cast<uint8_t*>(buffer);
+@@ -58,6 +60,7 @@
+     }
+ private:
+     std::shared_ptr<void> owner_;
++    size_t prefix_;
+ };
+ 
+ namespace {
+@@ -101,24 +104,32 @@
+     runtime.sources.clear();
+ }
+ 
+-static std::shared_ptr<void> allocate_resident_source(size_t size) {
+-    const size_t alignment = ggml_backend_buft_get_alignment(ggml_backend_cpu_buffer_type());
+-    if (alignment == 0 || size > SIZE_MAX - (alignment - 1)) return {};
+-    size_t space = size + alignment - 1;
++static std::shared_ptr<void> allocate_resident_source(size_t size, size_t prefix) {
++    size_t alignment = ggml_backend_buft_get_alignment(ggml_backend_cpu_buffer_type());
++#if defined(__APPLE__)
++    // Metal imports whole VM pages. Keep the allocation and its rounded tail
++    // within this owner's lifetime while retaining the CPU alignment contract.
++    const auto page = sysconf(_SC_PAGESIZE);
++    if (page > 0) alignment = std::max(alignment, static_cast<size_t>(page));
++#endif
++    if (alignment == 0 || prefix >= 32 || alignment - 1 > SIZE_MAX / 2 ||
++        prefix > SIZE_MAX - 2 * (alignment - 1) || size > SIZE_MAX - prefix - 2 * (alignment - 1)) return {};
++    size_t space = size + prefix + 2 * (alignment - 1);
+     const std::shared_ptr<void> allocation(std::malloc(space), std::free);
+     if (!allocation) return {};
+     void* aligned = allocation.get();
+-    if (!std::align(alignment, size, aligned, space)) return {};
++    if (!std::align(alignment, size + prefix, aligned, space)) return {};
+     // Aliasing ownership keeps the raw allocation alive and frees its original
+     // address while exposing the backend-aligned anonymous model bytes.
+-    return std::shared_ptr<void>(allocation, aligned);
+-}
+-
+-static std::unique_ptr<MmapWrapper> load_file_into_resident_memory(const std::string& filename, bool writable) {
++    return std::shared_ptr<void>(allocation, static_cast<uint8_t*>(aligned) + prefix);
++}
++
++static std::unique_ptr<MmapWrapper> load_file_into_resident_memory(const std::string& filename, bool writable, size_t prefix) {
+     auto& runtime = resident_source_runtime();
+     // The engine serializes inference. Also protect direct backend consumers.
+     const std::lock_guard<std::mutex> lock(runtime.mutex);
+-    const auto identity = resident_source_identity(filename);
++    const auto source_identity = resident_source_identity(filename);
++    const auto identity = source_identity + "\nalignment-prefix=" + std::to_string(prefix);
+     auto found = runtime.sources.find(identity);
+     if (found == runtime.sources.end()) {
+     std::ifstream input(filename, std::ios::binary | std::ios::ate);
+@@ -126,7 +137,7 @@
+     const auto end = static_cast<std::streamoff>(input.tellg());
+     if (end <= 0 || static_cast<uintmax_t>(end) > SIZE_MAX) return nullptr;
+     const size_t size = static_cast<size_t>(end);
+-    const auto owner = allocate_resident_source(size);
++    const auto owner = allocate_resident_source(size, prefix);
+     if (!owner) return nullptr;
+     void* memory = owner.get();
+     input.seekg(0, std::ios::beg);
+@@ -143,7 +154,7 @@
+         if (sd_should_abort()) return nullptr;
+     }
+     input.close();
+-    if (resident_source_identity(filename) != identity)
++    if (resident_source_identity(filename) != source_identity)
+         throw std::runtime_error("Model source changed while loading anonymous memory");
+     LOG_INFO("copied model file into anonymous memory: %s (%zu bytes)", filename.c_str(), size);
+     found = runtime.sources.emplace(identity, ResidentSource{owner, size}).first;
+@@ -152,13 +163,13 @@
+     }
+     const auto& source = found->second;
+     if (sd_should_abort()) return nullptr;
+-    if (!writable) return std::make_unique<ResidentMemoryMmapWrapper>(source.data, source.size);
++    if (!writable) return std::make_unique<ResidentMemoryMmapWrapper>(source.data, source.size, prefix);
+     // In-place LoRA edits must never contaminate the retained pristine source.
+-    const auto copy = allocate_resident_source(source.size);
++    const auto copy = allocate_resident_source(source.size, prefix);
+     if (!copy) return nullptr;
+-    ResidentMemoryMmapWrapper pristine(source.data, source.size);
++    ResidentMemoryMmapWrapper pristine(source.data, source.size, prefix);
+     if (!pristine.copy_data(copy.get(), source.size, 0)) return nullptr;
+-    return std::make_unique<ResidentMemoryMmapWrapper>(copy, source.size);
++    return std::make_unique<ResidentMemoryMmapWrapper>(copy, source.size, prefix);
+ }
+ 
+ bool ends_with(const std::string& str, const std::string& ending) {
+@@ -245,8 +256,8 @@
+     HANDLE hmapping_;
+ };
+ 
+-std::unique_ptr<MmapWrapper> MmapWrapper::create(const std::string& filename, bool writable, bool resident_memory) {
+-    if (resident_memory) return load_file_into_resident_memory(filename, writable);
++std::unique_ptr<MmapWrapper> MmapWrapper::create(const std::string& filename, bool writable, bool resident_memory, size_t resident_prefix) {
++    if (resident_memory) return load_file_into_resident_memory(filename, writable, resident_prefix);
+     void* mapped_data = nullptr;
+     size_t file_size  = 0;
+ 
+@@ -391,8 +402,8 @@
+     bool writable_;
+ };
+ 
+-std::unique_ptr<MmapWrapper> MmapWrapper::create(const std::string& filename, bool writable, bool resident_memory) {
+-    if (resident_memory) return load_file_into_resident_memory(filename, writable);
++std::unique_ptr<MmapWrapper> MmapWrapper::create(const std::string& filename, bool writable, bool resident_memory, size_t resident_prefix) {
++    if (resident_memory) return load_file_into_resident_memory(filename, writable, resident_prefix);
+     int file_descriptor = open(filename.c_str(), O_RDONLY);
+     if (file_descriptor == -1) {
+         return nullptr;
+--- a/src/core/util.h
++++ b/src/core/util.h
+@@ -51,7 +51,8 @@
+ 
+ class MmapWrapper {
+ public:
+-    static std::unique_ptr<MmapWrapper> create(const std::string& filename, bool writable = false, bool resident_memory = false);
++    static std::unique_ptr<MmapWrapper> create(const std::string& filename, bool writable = false,
++                                                bool resident_memory = false, size_t resident_prefix = 0);
+ 
+     virtual ~MmapWrapper() = default;
+ 
+@@ -63,6 +64,9 @@
+     const uint8_t* data() const { return static_cast<uint8_t*>(data_); }
+     uint8_t* writable_data() { return static_cast<uint8_t*>(data_); }
+     size_t size() const { return size_; }
++    // The backing buffer may include alignment padding before the file bytes.
++    virtual uint8_t* buffer_data() { return writable_data(); }
++    virtual size_t buffer_size() const { return size(); }
+     virtual bool copy_data(void* buf, size_t n, size_t offset) const;
+ 
+ protected:
+--- a/ggml/src/ggml-metal/ggml-metal.cpp
++++ b/ggml/src/ggml-metal/ggml-metal.cpp
+@@ -623,6 +623,14 @@
+     return backend != NULL && ggml_guid_matches(backend->guid, ggml_backend_metal_guid());
+ }
+ 
++bool ggml_backend_metal_uses_shared_buffers(ggml_backend_t backend) {
++    if (!ggml_backend_is_metal(backend)) return false;
++    ggml_backend_dev_t dev = ggml_backend_get_device(backend);
++    if (dev == nullptr) return false;
++    auto ctx_dev = (ggml_metal_device_t)dev->context;
++    return ggml_metal_device_get_props(ctx_dev)->use_shared_buffers;
++}
++
+ void ggml_backend_metal_set_abort_callback(ggml_backend_t backend, ggml_abort_callback abort_callback, void * user_data) {
+     GGML_ASSERT(ggml_backend_is_metal(backend));
+ 
+@@ -727,6 +735,7 @@
+     ggml_metal_device_t ctx_dev = (ggml_metal_device_t)dev->context;
+ 
+     ggml_metal_buffer_t res = ggml_metal_buffer_map(ctx_dev, ptr, size, max_tensor_size);
++    if (res == nullptr) return nullptr;
+ 
+     const ggml_metal_device_props * props_dev = ggml_metal_device_get_props(ctx_dev);
+ 
+--- a/ggml/include/ggml-metal.h
++++ b/ggml/include/ggml-metal.h
+@@ -43,6 +43,8 @@
+ GGML_BACKEND_API ggml_backend_t ggml_backend_metal_init(void);
+ 
+ GGML_BACKEND_API bool ggml_backend_is_metal(ggml_backend_t backend);
++// A shared backend may import page-backed host memory without making a copy.
++GGML_BACKEND_API bool ggml_backend_metal_uses_shared_buffers(ggml_backend_t backend);
+ 
+ // True only for shared Metal storage; false for CPU, private, and null buffers.
+ GGML_BACKEND_API bool ggml_backend_metal_buffer_is_shared(ggml_backend_buffer_t buffer);

@@ -203,9 +203,12 @@ class ModelPreparationCacheTests(unittest.TestCase):
 
     def test_generic_directory_retains_composition_and_placement_independently(self):
         import generate_any
-        args = SimpleNamespace(source_kind="directory", model=str(self.folder), model_config=None,
-                               pipeline_class=None, base_model=None, offload="none")
-        with (patch.object(generate_any, "load_pipeline", side_effect=lambda *args, **kwargs: (Pipeline(), {})) as load,
+        # Resolve a complete request without warming the session being measured.
+        with patch.object(generate_any, "cached_configuration", side_effect=lambda key, paths, load: load()):
+            args = generate_any.resolve_arguments(generate_any.build_parser().parse_args([
+                "--model", str(self.folder), "--no-default-modifiers"]))
+        with (patch.object(generate_any, "load_pipeline", side_effect=lambda *args, **kwargs:
+                           (Pipeline(), {"identity": generate_any.model_identity(self.folder)})) as load,
               patch.object(generate_any, "validate_base_model", return_value={}),
               patch.object(generate_any, "validate_execution_device")):
             first, _, hit = generate_any.prepared_pipeline(args, None, "float32", "cpu")
@@ -233,7 +236,7 @@ class ModelPreparationCacheTests(unittest.TestCase):
             pipeline = Pipeline()
             pipeline.unet = SimpleNamespace(active_adapters=lambda: ["iild_lora"])
             pipeline.to = lambda device: (events.append("place") or pipeline)
-            return pipeline, {}
+            return pipeline, {"identity": generate_any.model_identity(self.folder)}
 
         def activate(*unused):
             events.append("lora")

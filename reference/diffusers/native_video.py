@@ -50,6 +50,8 @@ def native_shot_plan(shot, output_fps):
     if len(strengths) > 1 or (shot["continue_previous"] and strengths and strengths != {1.0}):
         raise ValueError("Native first/last keyframes must use the same conditioning strength.")
     samples = shot["sample_frames"]
+    if samples > 2**31 - 1:
+        raise ValueError("Native video sample frame count exceeds its signed 32-bit runtime representation.")
     count = shot["ltx_frames"]
     indices = [round(i * (samples - 1) / (count - 1)) for i in range(count)]
     return {"samples": samples, "fps": max(1, min(120, round(output_fps * (samples - 1) / (shot["frames"] - 1)))),

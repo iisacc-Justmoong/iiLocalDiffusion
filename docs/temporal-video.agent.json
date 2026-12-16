@@ -10,9 +10,9 @@
   },
   "source": {
     "path": "docs/temporal-video.md",
-    "sha256": "7a2d75d2ac1b3af82465342bf8afb081afe51f25930ed0340ec3272b34f4141d",
-    "bytes": 18409,
-    "line_count": 135,
+    "sha256": "bae0e084c4d019dd476095c9e12722528c91ef3fba19600b0510c017afbc37a7",
+    "bytes": 20987,
+    "line_count": 163,
     "encoding": "utf-8",
     "language": "ko"
   },
@@ -571,11 +571,10 @@
       "raw": "\n"
     },
     {
-      "id": "b000073",
+      "kind": "list",
       "start_line": 98,
       "end_line": 113,
-      "raw": "- : `width`, `height`; 설정 기본값 및 계약: 704 × 480 ; 32의 배수, 32에서 4096까지\n- : `duration` / `frames`; 설정 기본값 및 계약: 5 초 또는 명시적인 프레임 수; 상호 배타적\n- : `fps`; 설정 기본값 및 계약: 24; 보간 후 최종 출력 속도\n- : `interpolation_factor`; 설정 기본값 및 계약: 2, 정수 2 – 8 ; 원본 프레임 최소 간격. 높은 FPS에서는 SDK가 자동 증가\n- : `steps`, `guidance_scale`; 설정 기본값 및 계약: 30, 3\n- : `seed`; 설정 기본값 및 계약: 비디오당 무작위 32-비트 기본 시드; 이후 샷은 별도 지정이 없는 한 이를 증가시킵니다.\n- : `max_sequence_length`; 설정 기본값 및 계약: 256 ; T5 프롬프트 제한, 최대 512까지 구성 가능\n- : `device`; 설정 기본값 및 계약: GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm\n- : `dtype`; 설정 기본값 및 계약: 자동 사용은 CPU에 float32를 사용하고, 가속기에서는 bfloat16를 사용합니다.\n- : `offload`; 설정 기본값 및 계약: 자동 사용 모델 RAM는 GPU에서 하역하고, CPU에서는 제외합니다.\n- : `cpu_text_encoding`; 설정 기본값 및 계약: False; CPU에 모든 캡션을 인코딩하고 샘플링 전에 T5를 해제하도록 선택하십시오.\n- : `vae_tiling`; 설정 기본값 및 계약: 참\n- : `decode_timestep`, `decode_noise_scale`; 설정 기본값 및 계약: 0.05, 0.025\n- : `image_cond_noise_scale`; 설정 기본값 및 계약: 0\n- : `video_crf`, `video_preset`; 설정 기본값 및 계약: 18, 중간\n- : `encoding_timeout`; 설정 기본값 및 계약: 300 초\n",
-      "kind": "list",
+      "raw": "- : `width`, `height`; 설정 기본값 및 계약: 704 × 480 ; 32의 배수, 32에서 4096까지\n- : `duration` / `frames`; 설정 기본값 및 계약: 5 초 또는 명시적인 프레임 수; 상호 배타적\n- : `fps`; 설정 기본값 및 계약: 24; 보간 후 최종 출력 속도\n- : `interpolation_factor`; 설정 기본값 및 계약: 2, 정수 2 – 8 ; 원본 프레임 최소 간격. 높은 FPS에서는 SDK가 자동 증가\n- : `steps`, `guidance_scale`; 설정 기본값 및 계약: 30, 3\n- : `seed`; 설정 기본값 및 계약: 비디오당 무작위 32-비트 기본 시드; 이후 샷은 별도 지정이 없는 한 이를 증가시킵니다.\n- : `max_sequence_length`; 설정 기본값 및 계약: 256 ; T5 프롬프트 제한, 최대 512까지 구성 가능\n- : `device`; 설정 기본값 및 계약: GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm\n- : `dtype`; 설정 기본값 및 계약: 자동 사용은 CPU에 float32를 사용하고, 가속기에서는 bfloat16를 사용합니다.\n- : `offload`; 설정 기본값 및 계약: 자동 사용 모델 RAM는 GPU에서 하역하고, CPU에서는 제외합니다.\n- : `cpu_text_encoding`; 설정 기본값 및 계약: False; CPU에 모든 캡션을 인코딩하고 샘플링 전에 T5를 해제하도록 선택하십시오.\n- : `vae_tiling`; 설정 기본값 및 계약: 참\n- : `decode_timestep`, `decode_noise_scale`; 설정 기본값 및 계약: 0.05, 0.025\n- : `image_cond_noise_scale`; 설정 기본값 및 계약: 0\n- : `video_crf`, `video_preset`; 설정 기본값 및 계약: 18, 중간\n- : `encoding_timeout`; 기본 제한 없음. 양의 유한 초 값을 명시하면 인코딩·검증 시간 제한으로 사용한다.\n",
       "items": [
         {
           "marker": "-",
@@ -654,10 +653,11 @@
         },
         {
           "marker": "-",
-          "text": ": `encoding_timeout`; 설정 기본값 및 계약: 300 초",
+          "text": ": `encoding_timeout`; 기본 제한 없음. 양의 유한 초 값을 명시하면 인코딩·검증 시간 제한으로 사용한다.",
           "checked": null
         }
-      ]
+      ],
+      "id": "b000073"
     },
     {
       "id": "b000074",
@@ -667,11 +667,11 @@
       "raw": "\n"
     },
     {
-      "id": "b000075",
       "kind": "paragraph",
       "start_line": 115,
       "end_line": 115,
-      "raw": "지속 시간은 가장 가까운 출력 프레임으로 반올림됩니다. 샘플러는 각 샷의 **LTX 소스 카운트** 를 `8k+1` 프레임으로 패드한 다음 초과된 꼬리 프레임만 잘라냅니다. 인터폴레이터는 남은 출력 위치를 채웁니다. 요청된 지속 시간, FPS 및 프레임 카운트는 명시적으로 유지됩니다. 각 샷은 2 – 4097 출력 프레임을 수락하며, 스토리보드는 최대 256 샷을 수락합니다. 큰 요청은 더 많은 메모리가 필요합니다. 추론 오류는 아무런 알림 없이 CPU 또는 이미지 애니메이션 대체 경로 없이 보고됩니다.\n"
+      "raw": "지속 시간은 가장 가까운 출력 프레임으로 반올림한다. 샘플러는 각 샷의 **LTX 소스 카운트**를 `8k+1` 프레임으로 패드한 다음 초과 꼬리 프레임을 잘라내고, 인터폴레이터가 나머지 출력 위치를 채운다. 각 샷은 최소 2프레임이며 기존 4,097프레임과 600초 고정 상한은 적용하지 않는다. 스토리보드는 최대 256샷이고 전체 출력은 32비트 부호 없는 타임라인 프레임 범위에 들어야 한다. 네이티브 런타임에 전달하는 샘플 프레임 수도 부호 있는 32비트로 표현되어야 한다. 모델과 현재 생성 구현은 요청 크기에 따라 메모리 및 디스크 공간을 사용하며 실제 모델·코덱·시스템 한도나 추론 실패는 오류로 보고한다.\n",
+      "id": "b000075"
     },
     {
       "id": "b000076",
@@ -681,11 +681,11 @@
       "raw": "\n"
     },
     {
-      "id": "b000077",
       "kind": "paragraph",
       "start_line": 117,
       "end_line": 117,
-      "raw": "로컬 실행을 위해 `--model-path` / `--model` 는 완전한 LTX Diffusers 디렉토리 또는 네이티브 safetensors/GGUF 체크포인트를 사용한다. 파일 확장자가 달라도 내용으로 형식 후보를 판별하며 텍스트 인코더에도 같은 규칙을 적용한다. ONNX와 PyTorch는 이 비디오 파일 경로에서 허용하지 않는다. 비-null 수정어거먼트는 거부됩니다. 내장 컴포넌트와 safetensors 만 로드되며, 누락된 리소스는 다운로드 없이 실패합니다. `--cache-dir` 는 임시 작업 저장소를 제어하며, 모델 선택이 아닙니다. 모델 신원 기록에는 컴포넌트 파일 해시와 크기가 포함되며, 로드와 추론은 소스 파일 변경을 확인합니다.\n"
+      "raw": "로컬 실행을 위해 `--model-path` / `--model` 는 완전한 LTX Diffusers 디렉토리 또는 네이티브 safetensors/GGUF 체크포인트를 사용한다. 파일 확장자가 달라도 내용으로 형식 후보를 판별하며 텍스트 인코더에도 같은 규칙을 적용한다. ONNX는 허용하지 않는다. 명시적으로 선택하고 검사한 로컬 PyTorch 텐서 체크포인트는 제한된 `weights_only` 로딩으로 safetensors 캐시를 준비하며 원본과 샤드의 변경을 검사한다. 네이티브 가중치만 선택한 요청은 레거시 변환을 수행하거나 해당 입력을 다시 탐색하지 않는다. 비-null 수정어거먼트는 거부됩니다. 누락된 리소스는 다운로드 없이 실패합니다. `--cache-dir` 는 임시 작업 저장소를 제어하며, 모델 선택이 아닙니다. 모델 신원 기록에는 컴포넌트 파일 해시와 크기가 포함되며, 로드와 추론은 소스 파일 변경을 확인합니다.\n",
+      "id": "b000077"
     },
     {
       "id": "b000078",
@@ -816,6 +816,132 @@
       "start_line": 135,
       "end_line": 135,
       "raw": "60/120 FPS 회귀 검사는 자동 간격 증가, 짧은 샷과 밀집된 이미지 조건의 원본 FPS 상한, 설정 재실행, 키프레임 해시 보존 및 실제 FFmpeg 보간/MP4 인코딩의 최종 프레임 수와 재생 시간을 확인한다. `VideoRuntimeTests.py`는 로컬 모델에 전달하는 `frame_rate`를 검사하고, `RemoteGenerationTests.py`는 로컬 테스트 HTTP endpoint의 요청과 최종 MP4에 같은 정책이 적용되는 것을 확인한다. 이 정책은 현재 지원하는 LTX 계열에 적용하며 다른 모델의 FPS 능력을 추측하여 추가하지 않는다.\n"
+    },
+    {
+      "id": "b000096",
+      "kind": "blank",
+      "start_line": 136,
+      "end_line": 136,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 137,
+      "end_line": 140,
+      "raw": "2026-12-13 macOS arm64의 iiSDKBuilder 빌드와 영상 계획·런타임·라우팅·보간·네이티브\n영상 자동 검사가 통과했다. 가짜 네이티브 백엔드에서 4,105프레임의 전달을 검증했다.\n런타임 검사 하나는 180초 제한에서 시간 초과되어 600초 한도로 재실행해 통과했다.\n실제 생성 모델의 추론이나 설치된 워커 갱신은 수행하지 않았다.\n",
+      "id": "b000097"
+    },
+    {
+      "id": "b000098",
+      "kind": "blank",
+      "start_line": 141,
+      "end_line": 141,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 142,
+      "end_line": 142,
+      "raw": "## 긴 영상 워커의 능력 표기\n",
+      "level": 2,
+      "title": "긴 영상 워커의 능력 표기",
+      "id": "b000099"
+    },
+    {
+      "id": "b000100",
+      "kind": "blank",
+      "start_line": 143,
+      "end_line": 143,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 144,
+      "end_line": 151,
+      "raw": "개발 소스 0.6.3에서 Python 참조 워커 설치를 선택하면 실행 파일 옆에\n`iild-generate.capabilities.json`이 설치된다. JSON의 `schema`는 1이고\n`video_duration`은 `unbounded-request-v1`이다. 앱은 워커를 실행하지 않고 이 표기를\n확인해 고정 길이 제한이 있는 예전 설치본을 자동 선택하지 않을 수 있다. 이는 임의의\n모델이 모든 길이를 생성하거나 요청을 작은 메모리로 처리한다는 보증이 아니다. 현재\n모델·정수 표현·코덱·장치와 저장 공간의 실제 한도는 그대로이며 명시한 인코딩 시간\n제한도 유효하다. macOS iiSDKBuilder 스테이징과 영상 계획·라우팅·보간·네이티브 관련\n자동 검사 5개가 통과했다. 실제 모델 추론, 사용자 설치 워커 갱신 및 배포는 수행하지 않았다.\n",
+      "id": "b000101"
+    },
+    {
+      "id": "b000102",
+      "kind": "blank",
+      "start_line": 152,
+      "end_line": 152,
+      "raw": "\n"
+    },
+    {
+      "kind": "thematic_break",
+      "start_line": 153,
+      "end_line": 153,
+      "raw": "---\n",
+      "id": "b000103"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 154,
+      "end_line": 154,
+      "raw": "수정: Codex (GPT-6) · 2026-12-13 21:51 KST · 영상 생성의 고정 길이와 기본 인코딩 제한 제거 및 검증 범위 기록\n",
+      "id": "b000104"
+    },
+    {
+      "id": "b000105",
+      "kind": "blank",
+      "start_line": 155,
+      "end_line": 155,
+      "raw": "\n"
+    },
+    {
+      "kind": "paragraph",
+      "start_line": 156,
+      "end_line": 157,
+      "raw": "수정: Codex (GPT-6) · 2026-12-14 01:24 KST · 긴 영상 워커 능력 파일과 검증 범위 추가\n수정: Codex (GPT-6) · 2026-12-15 05:49 KST · 비디오 레거시 가중치 변환 조건과 네이티브 경로 명확화\n",
+      "id": "b000106"
+    },
+    {
+      "id": "b000107",
+      "kind": "blank",
+      "start_line": 158,
+      "end_line": 158,
+      "raw": "\n"
+    },
+    {
+      "kind": "heading",
+      "start_line": 159,
+      "end_line": 159,
+      "raw": "## 작성·변경 기록\n",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "id": "b000108"
+    },
+    {
+      "id": "b000109",
+      "kind": "blank",
+      "start_line": 160,
+      "end_line": 160,
+      "raw": "\n"
+    },
+    {
+      "kind": "list",
+      "start_line": 161,
+      "end_line": 163,
+      "raw": "- 변경: Codex | 2026-12-13T21:51:32+09:00 | 긴 영상 계획, 선택적 시간 제한과 네이티브 프레임 전달 검증 기록\n- 변경: Codex | 2026-12-14T01:24:50+09:00 | 긴 영상 워커 능력 파일과 검증 범위 추가\n- 변경: Codex | 2026-12-15T05:49:00+09:00 | 검증된 PyTorch 입력만 변환하고 네이티브 입력은 변환을 건너뛰는 계약 반영\n",
+      "items": [
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-13T21:51:32+09:00 | 긴 영상 계획, 선택적 시간 제한과 네이티브 프레임 전달 검증 기록",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-14T01:24:50+09:00 | 긴 영상 워커 능력 파일과 검증 범위 추가",
+          "checked": null
+        },
+        {
+          "marker": "-",
+          "text": "변경: Codex | 2026-12-15T05:49:00+09:00 | 검증된 PyTorch 입력만 변환하고 네이티브 입력은 변환을 건너뛰는 계약 반영",
+          "checked": null
+        }
+      ],
+      "id": "b000110"
     }
   ],
   "outline": [
@@ -882,6 +1008,22 @@
       "title": "데스크톱 앱의 작업 진행률",
       "anchor": "데스크톱-앱의-작업-진행률",
       "start_line": 131
+    },
+    {
+      "block_id": "b000099",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "긴 영상 워커의 능력 표기",
+      "anchor": "긴-영상-워커의-능력-표기",
+      "start_line": 142
+    },
+    {
+      "block_id": "b000108",
+      "parent_id": "b000003",
+      "level": 2,
+      "title": "작성·변경 기록",
+      "anchor": "작성변경-기록",
+      "start_line": 159
     }
   ],
   "indexes": {
@@ -901,6 +1043,13 @@
         "context": "paragraph"
       },
       {
+        "block_id": "b000033",
+        "line": 36,
+        "text": "기존 Diffusers / 0.40.0 / PyTorch / Transformers / Accelerate 패키지는 신경 모델, 시간적 주의력, VAE , 스케줄러 및 RAM 오프로드를 제공합니다. 추가적인 Python 추론 스택 또는 유료 API 는 필요하지 않습니다. FFmpeg 와 FFprobe 는 이미 애니메이션 백엔드에 의해 사용되며, 결과를 인코딩하고 검증합니다. 선택된 FFmpeg 는 또한 일반 2단계 비디오를 위해 `minterpolate` 와 `tpad` 를 제공해야 합니다. 기존 외부 실행 가능 라이선스는 변경되지 않습니다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
         "block_id": "b000049",
         "line": 62,
         "text": "이미지에서 비디오를 생성하려면 `--first-frame /absolute/path/keyframe.png`를 추가한다. 선택적 `--last-frame /absolute/path/end.png`는 마지막 출력 프레임에 조건을 제공한다. 입력은 정적 로컬 이미지로 디코딩하고 EXIF 방향을 적용한 뒤 RGB로 변환하여 출력 종횡비에 맞게 중앙을 잘라낸다. 키프레임은 모델 생성에 영향을 주며 끝점의 픽셀 일치나 정체성 보존을 보장하지 않는다.",
@@ -913,6 +1062,20 @@
         "text": "- : `device`; 설정 기본값 및 계약: GPU-필수 자동 또는 명시적 CPU/mps/metal/cuda/rocm",
         "basis": "lexical_match",
         "context": "list"
+      },
+      {
+        "block_id": "b000075",
+        "line": 115,
+        "text": "지속 시간은 가장 가까운 출력 프레임으로 반올림한다. 샘플러는 각 샷의 **LTX 소스 카운트**를 `8k+1` 프레임으로 패드한 다음 초과 꼬리 프레임을 잘라내고, 인터폴레이터가 나머지 출력 위치를 채운다. 각 샷은 최소 2프레임이며 기존 4,097프레임과 600초 고정 상한은 적용하지 않는다. 스토리보드는 최대 256샷이고 전체 출력은 32비트 부호 없는 타임라인 프레임 범위에 들어야 한다. 네이티브 런타임에 전달하는 샘플 프레임 수도 부호 있는 32비트로 표현되어야 한다. 모델과 현재 생성 구현은 요청 크기에 따라 메모리 및 디스크 공간을 사용하며 실제 모델·코덱·시스템 한도나 추론 실패는 오류로 보고한다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
+      },
+      {
+        "block_id": "b000077",
+        "line": 117,
+        "text": "로컬 실행을 위해 `--model-path` / `--model` 는 완전한 LTX Diffusers 디렉토리 또는 네이티브 safetensors/GGUF 체크포인트를 사용한다. 파일 확장자가 달라도 내용으로 형식 후보를 판별하며 텍스트 인코더에도 같은 규칙을 적용한다. ONNX는 허용하지 않는다. 명시적으로 선택하고 검사한 로컬 PyTorch 텐서 체크포인트는 제한된 `weights_only` 로딩으로 safetensors 캐시를 준비하며 원본과 샤드의 변경을 검사한다. 네이티브 가중치만 선택한 요청은 레거시 변환을 수행하거나 해당 입력을 다시 탐색하지 않는다. 비-null 수정어거먼트는 거부됩니다. 누락된 리소스는 다운로드 없이 실패합니다. `--cache-dir` 는 임시 작업 저장소를 제어하며, 모델 선택이 아닙니다. 모델 신원 기록에는 컴포넌트 파일 해시와 크기가 포함되며, 로드와 추론은 소스 파일 변경을 확인합니다.",
+        "basis": "lexical_match",
+        "context": "paragraph"
       },
       {
         "block_id": "b000093",
@@ -1012,7 +1175,7 @@
     "tables": []
   },
   "provenance": {
-    "generator": "workspace-docs",
+    "generator": "codex-document-projection",
     "version": "1.0.0",
     "profile": "lossless-blocks-v1",
     "derived": true

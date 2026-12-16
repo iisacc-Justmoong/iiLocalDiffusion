@@ -13,10 +13,18 @@ struct VaeDecodePolicy {
 inline VaeDecodePolicy vaeDecodePolicy(std::string_view family, int width, int height,
                                      std::uint64_t memoryBudget) {
     VaeDecodePolicy policy;
-    // Only SDXL has a measured CPU workspace/quality baseline. Other latent
-    // architectures retain their own decoder's conservative existing policy.
-    if (family != "sdxl-base" && family != "sdxl-refiner") return policy;
     constexpr std::uint64_t mib = 1024 * 1024;
+    // Krea 2's 32-latent decoder splits a 1024px result into 49 overlapping
+    // tiles. On a desktop with a substantial managed budget, 64-latent tiles
+    // retain 50% overlap and reduce the number of decoder invocations to nine.
+    // Lower budgets retain the conservative existing behavior.
+    if (family == "krea2") {
+        if (memoryBudget >= 12 * 1024 * mib) policy.tile = 64;
+        return policy;
+    }
+    // SDXL uses its own measured CPU workspace/quality baseline. Other latent
+    // architectures retain their conservative existing policy.
+    if (family != "sdxl-base" && family != "sdxl-refiner") return policy;
     // Measured 32x32 latent tiles use ~480 MiB. Round to 512 MiB and reserve
     // two thirds of the budget for resident weights, outputs and the app.
     const auto workspace = std::min(memoryBudget / 3, 2048 * mib);

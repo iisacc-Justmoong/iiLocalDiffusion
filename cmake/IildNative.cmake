@@ -66,8 +66,36 @@ if(IILD_ENABLE_NATIVE_DIFFUSION)
         # endings while the owned patches use LF. core.autocrlf=input makes
         # git apply normalize them on any host, not only hosts with that global
         # setting (Linux/Windows build environments otherwise reject the patch).
-        foreach(patch_name native-progress-cancellation native-mapped-upload native-tensor-wakeup native-metal-shared-upload native-conversion-cancellation native-thread-safe-logging native-model-family native-mapped-buffer-compatibility native-inplace-backend-compatibility native-metal-storage-ops native-vae-fallback native-cpu-flash-attention native-vae-decode-safety native-vae-encode-budget native-krea2-embedded-encoder native-metal-fp8-capability native-metal-int8-capability native-backend-telemetry native-bulk-weight-read native-resident-model-memory native-resident-progress native-runtime-residency native-reference-capacity native-pixel-upscalers native-text-conditioning native-controlnet-fail-closed native-controlnet-hires-hint native-canny-preprocessing native-resident-alignment native-freeu native-learned-upscaler native-resident-detailer native-sdxl-refiner native-refiner-sampling native-controlnet-region-mask native-multi-controlnet native-ip-adapter-execution native-multi-ip-attention native-ip-adapter-resources native-krea2-img2img native-krea2-component-mount native-anima-component-mount native-anima-llm-validation native-cpu-mixed-bf16 native-image-resolved-report native-cpu-segment-streaming native-hires-upscaler-bridge native-model-directx native-model-dawn-session native-model-dawn-callback native-model-directx-hardware native-model-content-format native-mixed-case-index native-wan-expert-namespace native-index-content-format native-filter-capability)
+        foreach(patch_name native-progress-cancellation native-mapped-upload native-tensor-wakeup native-metal-shared-upload native-conversion-cancellation native-thread-safe-logging native-model-family native-mapped-buffer-compatibility native-inplace-backend-compatibility native-metal-storage-ops native-vae-fallback native-cpu-flash-attention native-vae-decode-safety native-vae-encode-budget native-krea2-embedded-encoder native-metal-fp8-capability native-metal-int8-capability native-backend-telemetry native-bulk-weight-read native-resident-model-memory native-resident-progress native-runtime-residency native-reference-capacity native-pixel-upscalers native-text-conditioning native-controlnet-fail-closed native-controlnet-hires-hint native-canny-preprocessing native-resident-alignment native-freeu native-learned-upscaler native-resident-detailer native-sdxl-refiner native-refiner-sampling native-controlnet-region-mask native-multi-controlnet native-ip-adapter-execution native-multi-ip-attention native-ip-adapter-resources native-krea2-img2img native-krea2-component-mount native-anima-component-mount native-anima-llm-validation native-cpu-mixed-bf16 native-image-resolved-report native-cpu-segment-streaming native-hires-upscaler-bridge native-model-directx native-model-dawn-session native-model-directx-hardware native-model-content-format native-mixed-case-index native-wan-expert-namespace native-index-content-format native-filter-capability native-resident-metal-import)
             set(native_patch "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/${patch_name}.patch")
+            if(patch_name MATCHES "^(native-metal-shared-upload|native-tensor-wakeup|native-runtime-residency|native-resident-alignment)$")
+                # The direct-import follow-up extends the shared Metal API and
+                # replaces the aligned allocation. Verify its full exact state
+                # before accepting the superseded reverse-checks.
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check
+                    "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/patches/native-resident-metal-import.patch"
+                    WORKING_DIRECTORY "${iild_sdcpp_SOURCE_DIR}" RESULT_VARIABLE native_import_applied
+                    OUTPUT_QUIET ERROR_QUIET)
+                if(native_import_applied EQUAL 0)
+                    if(patch_name STREQUAL "native-metal-shared-upload" OR patch_name STREQUAL "native-tensor-wakeup")
+                        execute_process(COMMAND "${GIT_EXECUTABLE}" -c core.autocrlf=input apply --reverse --check -C0
+                            "${native_patch}" WORKING_DIRECTORY "${iild_sdcpp_SOURCE_DIR}"
+                            RESULT_VARIABLE native_shared_applied OUTPUT_QUIET ERROR_QUIET)
+                        if(native_shared_applied EQUAL 0)
+                            continue()
+                        endif()
+                    else()
+                        file(READ "${iild_sdcpp_SOURCE_DIR}/src/core/util.cpp" native_import_util)
+                        string(FIND "${native_import_util}" "std::align(alignment, size + prefix, aligned, space)" native_import_alignment)
+                        string(FIND "${native_import_util}" "allocate_resident_source(source.size, prefix)" native_import_copy)
+                        string(FIND "${native_import_util}" "resident_source_runtime()" native_import_runtime)
+                        if(NOT native_import_alignment EQUAL -1 AND NOT native_import_copy EQUAL -1 AND
+                           NOT native_import_runtime EQUAL -1)
+                            continue()
+                        endif()
+                    endif()
+                endif()
+            endif()
             if(patch_name STREQUAL "native-reference-capacity")
                 # The filter capability appends another API after the original
                 # end-of-file hunk. Require both exact changes before relaxing

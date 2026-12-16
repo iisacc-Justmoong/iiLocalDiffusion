@@ -148,6 +148,17 @@ class VideoOptionsTests(unittest.TestCase):
         self.assertIn("left", shot["effective_prompt"])
         self.assertEqual(len(CAMERA_MOTIONS), len(set(CAMERA_MOTIONS)))
 
+    def test_long_video_has_no_fixed_duration_or_default_encoding_deadline(self):
+        args = self.request("--duration", "601", "--fps", "12")
+        self.assertEqual(args.shots[0]["frames"], 7212)
+        self.assertIsNone(args.encoding_timeout)
+        explicit = self.request("--frames", "5000", "--encoding-timeout", "90000")
+        self.assertEqual(explicit.shots[0]["frames"], 5000)
+        self.assertEqual(explicit.encoding_timeout, 90000)
+        for value in ("0", "-1", "nan", "inf"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.request("--encoding-timeout", value)
+
     def test_invalid_parameters_fail_before_loading_runtime(self):
         cases = [("--duration", "nan"), ("--duration", "0"), ("--fps", "0"),
                  ("--frames", "1"), ("--frames", "-2"), ("--width", "321"),

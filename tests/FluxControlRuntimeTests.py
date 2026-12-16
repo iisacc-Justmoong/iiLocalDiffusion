@@ -383,6 +383,7 @@ class FluxControlRuntimeTests(unittest.TestCase):
                 output = root / name
                 with contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(generate_any.main(['--model', str(checkpoint), '--model-config', str(package),
+                        '--generation-resources', str(ROOT / 'resources'),
                         *(['--flux-t5-fp8-storage', 'cpu-stream'] if stream else []), '--controlnet', str(adapter),
                         *(['--flux-transformer-storage', 'cpu-stream'] if transformer_stream else []),
                         '--control-image', str(image), *preprocessing, '--device', device, '--dtype', precision,

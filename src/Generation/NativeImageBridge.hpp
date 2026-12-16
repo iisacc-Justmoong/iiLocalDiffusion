@@ -68,6 +68,16 @@ typedef struct iild_native_hires_request_v1 {
 } iild_native_hires_request_v1;
 IILD_EXPORT iild_native_result_v1 *iild_native_generate_hires_v1(const iild_native_hires_request_v1 *,
     iild_native_progress_v1, iild_native_preview_v1, void *user);
+// These opt-in entry points preserve the old resident API while preparing a
+// caller-owned Q8 cache before retaining its derivative in anonymous memory.
+// The path and request remain borrowed only during the call.
+IILD_EXPORT iild_native_result_v1 *iild_native_generate_q8_v1(const iild_native_request_v3 *,
+    const char *cache_directory, iild_native_progress_v1, iild_native_preview_v1, void *user);
+IILD_EXPORT iild_native_result_v1 *iild_native_generate_hires_q8_v1(const iild_native_hires_request_v1 *,
+    const char *cache_directory, iild_native_progress_v1, iild_native_preview_v1, void *user);
+// 1 recommends a Q8 derivative for the observed device budget, 0 retains
+// source precision, and -1 indicates the resource query failed.
+IILD_EXPORT int iild_native_auto_q8_recommended_v1(uint64_t model_bytes);
 
 IILD_EXPORT int iild_native_available_v1(void);
 IILD_EXPORT iild_native_result_v1 *iild_native_generate_v1(const iild_native_request_v1 *,

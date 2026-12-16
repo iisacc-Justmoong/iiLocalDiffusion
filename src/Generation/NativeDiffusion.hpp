@@ -211,6 +211,23 @@ IILD_EXPORT NativeGenerationResult generateNativeResidentImageWithUpscaler(const
     NativeHiresUpscalerReport *report = nullptr, const NativeProgressCallback &progress = {},
     const NativePreviewCallback &preview = {}, const std::shared_ptr<NativeExecutionControl> &control = {},
     std::stop_token stop = {});
+// Explicit opt-in: prepare or reuse the caller-owned Q8 derivative, then load
+// it into anonymous memory. The original checkpoint is never modified. This
+// separate entry point preserves the original-precision resident API contract.
+IILD_EXPORT NativeGenerationResult generateNativeResidentQ8ImageWithUpscaler(const NativeGenerationRequest &request,
+    const NativeGenerationOptions &options, const NativeModelComponents &components,
+    const NativeSamplingControls &sampling, float denoiseStrength, Upscaler &upscaler,
+    const UpscaleOptions &upscaleOptions, NativeComputeBackend backend, const std::atomic_bool &cancelled,
+    NativeHiresUpscalerReport *report = nullptr, const NativeProgressCallback &progress = {},
+    const NativePreviewCallback &preview = {}, const std::shared_ptr<NativeExecutionControl> &control = {},
+    std::stop_token stop = {});
+// As above, with optional preload and the engine's built-in Hires provider.
+IILD_EXPORT NativeGenerationResult generateNativeResidentImageWithQ8Cache(const NativeGenerationRequest &request,
+    const NativeGenerationOptions &options, const NativeModelComponents &components,
+    const NativeSamplingControls &sampling, NativeComputeBackend backend,
+    const std::atomic_bool &cancelled, bool prepareOnly = false,
+    const NativeProgressCallback &progress = {}, const NativePreviewCallback &preview = {},
+    const std::shared_ptr<NativeExecutionControl> &control = {});
 IILD_EXPORT NativeGenerationResult generateNativeImageWithComponents(const NativeGenerationRequest &request,
     const NativeGenerationOptions &options, const NativeModelComponents &components,
     NativeComputeBackend backend, const std::atomic_bool &cancelled, bool prepareOnly = false,

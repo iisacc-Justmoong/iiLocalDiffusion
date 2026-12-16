@@ -70,6 +70,11 @@ int main() {
         bounded.calls <= legacy.calls) return 5;
     ProbeEncoder other(cpu.get(), VERSION_SD1);
     if (other.encode(1, image, tiles).empty() || other.maxWidth != 256 || other.maxHeight != 256) return 6;
+    // Krea 2 may use a larger decode tile on a desktop. Its Hires encode
+    // must honor the same opted-in bound rather than doubling each dimension.
+    ProbeEncoder krea(cpu.get(), VERSION_KREA2);
+    const auto kreaEncoded = krea.encode(1, image, tiles);
+    if (kreaEncoded.empty() || krea.maxWidth > 128 || krea.maxHeight > 128 || krea.calls <= 1) return 8;
     // The 1024x1368 request is padded to 1024x1408 for Hires. Verify that
     // the real tiler covers the complete aligned image with bounded tiles;
     // the probe deliberately does not load or run trained VAE weights.

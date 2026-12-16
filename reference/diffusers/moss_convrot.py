@@ -1,4 +1,4 @@
-"""Portable inference for CPU-resident Comfy tensorwise INT8 ConvRot weights."""
+"""Portable inference for Comfy tensorwise INT8 ConvRot weights."""
 from functools import lru_cache
 import warnings
 
@@ -26,9 +26,11 @@ def rotate(value, group):
 
 def embedding(weight, scale, indices, group, dtype):
     import torch
-    indices_cpu = indices.to(device='cpu')
-    values = torch.nn.functional.embedding(indices_cpu, weight).float()
-    factors = (torch.nn.functional.embedding(indices_cpu, scale).float()
+    # The storage device belongs to the caller: streamed weights remain on CPU,
+    # whereas resident weights can serve the lookup on the accelerator.
+    source_indices = indices.to(device=weight.device)
+    values = torch.nn.functional.embedding(source_indices, weight).float()
+    factors = (torch.nn.functional.embedding(source_indices, scale).float()
                if scale.ndim >= 2 else scale.float())
     return rotate(values * factors, group).to(device=indices.device, dtype=dtype)
 
@@ -65,20 +67,22 @@ def linear(inputs, weight, scale, bias, group):
     accum = None
     if inputs.device.type == 'mps':
         try:
-            accum = mps_int8_mm(quantized, weight).to('cpu').float()
+            # Preserve the accumulator and scaling on MPS. Returning to CPU here
+            # synchronizes every projection, including every denoising step.
+            accum = mps_int8_mm(quantized, weight).float()
         except RuntimeError as error:
             warnings.warn(f'MPS INT8 acceleration is unavailable; using the CPU reference: {error}', RuntimeWarning)
     if accum is None:
         # Keep the existing reference path for CPU, other devices and MPS fallback.
         quantized = quantized.to('cpu').contiguous()
-        transposed = weight.T.contiguous()
+        transposed = weight.to('cpu').T.contiguous()
         pad_k = (-quantized.shape[1]) % 8
         pad_n = (-transposed.shape[1]) % 8
         if pad_k or pad_n:
             quantized = torch.nn.functional.pad(quantized, (0, pad_k))
             transposed = torch.nn.functional.pad(transposed, (0, pad_n, 0, pad_k))
         accum = torch._int_mm(quantized, transposed)[:, :weight.shape[0]].float()
-    factors = row_scale.to('cpu') * scale.reshape(1, -1)
+    factors = row_scale.to(accum.device) * scale.to(accum.device).reshape(1, -1)
     result = (accum * factors).to(device=inputs.device, dtype=inputs.dtype)
     if bias is not None:
         result = result + bias.to(device=inputs.device, dtype=inputs.dtype)
@@ -90,8 +94,9 @@ def module_types():
     import torch
 
     class CpuInt8Mixin:
-        def _set_quant(self, weight, scale, group, dtype):
+        def _set_quant(self, weight, scale, group, dtype, resident):
             self.group_size = group
+            self._iild_device_resident = resident
             self.weight = torch.nn.Parameter(torch.empty((), dtype=dtype).expand(weight.shape), requires_grad=False)
             self.register_buffer('_iild_int8', weight, persistent=False)
             self.register_buffer('_iild_scale', scale, persistent=False)
@@ -104,6 +109,12 @@ def module_types():
                 super()._apply(fn, recurse=recurse)
                 scalar = fn(weight[0, 0])
                 weight = torch.nn.Parameter(scalar.expand(encoded.shape), requires_grad=False)
+                if self._iild_device_resident:
+                    # Move compressed bytes once, with the enclosing model.
+                    # Preserve FP32 scales even when model.to(dtype=...) is used.
+                    next_encoded = encoded.to(device=scalar.device)
+                    next_scale = scale.to(device=scalar.device)
+                    encoded, scale = next_encoded, next_scale
                 return self
             finally:
                 self._parameters['weight'] = weight
@@ -114,23 +125,23 @@ def module_types():
             raise RuntimeError('A streamed MOSS INT8 layer cannot be serialized as a dense checkpoint.')
 
     class CpuInt8Linear(CpuInt8Mixin, torch.nn.Linear):
-        def __init__(self, source, weight, scale, group, dtype):
+        def __init__(self, source, weight, scale, group, dtype, *, resident=False):
             torch.nn.Module.__init__(self)
             self.in_features, self.out_features = source.in_features, source.out_features
             self.bias = source.bias
-            self._set_quant(weight, scale, group, dtype)
+            self._set_quant(weight, scale, group, dtype, resident)
 
         def forward(self, inputs):
             return linear(inputs, self._iild_int8, self._iild_scale, self.bias, self.group_size)
 
     class CpuInt8Embedding(CpuInt8Mixin, torch.nn.Embedding):
-        def __init__(self, source, weight, scale, group, dtype):
+        def __init__(self, source, weight, scale, group, dtype, *, resident=False):
             torch.nn.Module.__init__(self)
             self.num_embeddings, self.embedding_dim = source.num_embeddings, source.embedding_dim
             self.padding_idx = source.padding_idx
             self.max_norm, self.norm_type = source.max_norm, source.norm_type
             self.scale_grad_by_freq, self.sparse = source.scale_grad_by_freq, source.sparse
-            self._set_quant(weight, scale, group, dtype)
+            self._set_quant(weight, scale, group, dtype, resident)
 
         def forward(self, indices):
             return embedding(self._iild_int8, self._iild_scale, indices, self.group_size, self.weight.dtype)

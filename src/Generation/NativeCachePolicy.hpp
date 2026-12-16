@@ -46,6 +46,13 @@ inline std::uint64_t memoryBudget(ResourceLimits limits, bool mobileCpuVae = fal
     }
     return budget / (256 * MiB) * (256 * MiB);
 }
+// The caller must separately authorize Q8 and establish that its checkpoint
+// supports conversion. Unknown resource limits never select lossy precision.
+// A known zero budget indicates real pressure, not an unknown estimate.
+inline bool recommendResidentQ8(std::uint64_t modelBytes, ResourceLimits limits) {
+    if (!modelBytes || (!limits.physical && !limits.recommended && !limits.availableKnown)) return false;
+    return modelBytes > memoryBudget(limits);
+}
 inline bool mayAttemptModelLoad(std::uint64_t memoryBudgetBytes, bool memoryResidentModel) {
     constexpr std::uint64_t minimumManagedBudget = 512ull * 1024 * 1024;
     // Anonymous resident pages may be compressed or swapped by the OS. Do not

@@ -61,6 +61,9 @@ class BuildFixtureLayoutTests(unittest.TestCase):
                 'NativeIPResourceTests': '@WORK@/native-ip-resource-contract',
                 'NativeMappedMetalStorage': '@WORK@/native-mapped-shared-contract',
                 'NativeMappedPrivateStorage': '@WORK@/native-mapped-private-contract',
+                'NativeCheckpointNoRereadCpu': '@WORK@/checkpoint-cpu',
+                'NativeCheckpointNoRereadMetal': '@WORK@/checkpoint-metal',
+                'NativeCheckpointNoRereadMetalPrivate': '@WORK@/checkpoint-metal-private',
             })
         for name, argument in expected.items():
             with self.subTest(test=name):
@@ -72,6 +75,17 @@ class BuildFixtureLayoutTests(unittest.TestCase):
                     self.assertIn('CONSUMER_BUILD_DIRECTORY=@BUILD_WORK@', matching[0])
         if 'IILD_ENABLE_NATIVE_DIFFUSION:BOOL=ON' in cache:
             private = [line for line in lines if line.startswith('set_tests_properties("NativeMappedPrivateStorage" ')]
+            self.assertEqual(len(private), 1)
+            self.assertIn('GGML_METAL_SHARED_BUFFERS_DISABLE=1', private[0])
+            # The no-reread gate must not silently disappear, point at another
+            # executable, or run its Metal variants on the CPU backend.
+            for name, backend in (('NativeCheckpointNoRereadCpu', 'cpu'),
+                                  ('NativeCheckpointNoRereadMetal', 'metal'),
+                                  ('NativeCheckpointNoRereadMetalPrivate', 'metal')):
+                command = next(line for line in lines if line.startswith(f'add_test("{name}" '))
+                self.assertIn('NativeCheckpointResidencyTests', command)
+                self.assertIn(f'"{backend}")', command)
+            private = [line for line in lines if line.startswith('set_tests_properties("NativeCheckpointNoRereadMetalPrivate" ')]
             self.assertEqual(len(private), 1)
             self.assertIn('GGML_METAL_SHARED_BUFFERS_DISABLE=1', private[0])
 

@@ -13,6 +13,10 @@ _issued = set()
 
 
 def _remove_owned_tree(path):
+    # Provider previews can recreate their containing directory after rmtree.
+    # Drain this process's queued work before removing its owned workspace.
+    if not _provider().wait_for_presentations(timeout=15.0):
+        raise TimeoutError("Timed out waiting for test workspace previews")
     for attempt in range(3):
         try:
             shutil.rmtree(path)

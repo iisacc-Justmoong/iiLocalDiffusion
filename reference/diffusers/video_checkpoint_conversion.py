@@ -17,6 +17,12 @@ def _verify_snapshots(args):
 
 
 def prepare(args):
+    # Option resolution records and snapshots every accepted legacy input.
+    # Native weights need no conversion, and only those recorded inputs may be
+    # handed to the restricted legacy converter.
+    legacy_sources = getattr(args, '_native_legacy_sources', {})
+    if not legacy_sources:
+        return args
     from checkpoint_conversion import materialize_safetensors, verify_conversion_source
     from downloaded_model import model_container_format
     from video_options import configuration
@@ -26,7 +32,7 @@ def prepare(args):
     conversions, replacements = {}, {}
     for name in ('model', 'text_encoder', 'video_vae', 'high_noise_model', 'vision_encoder'):
         value = getattr(args, name, None)
-        if value is None or not Path(value).is_file():
+        if value is None or str(Path(value)) not in legacy_sources:
             continue
         if model_container_format(value) not in ('pytorch', 'pytorch-index'):
             continue

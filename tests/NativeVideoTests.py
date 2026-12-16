@@ -76,6 +76,16 @@ class NativeVideoTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'changed'):
             video_checkpoint_conversion.verify(args)
 
+    def test_native_video_preparation_does_not_probe_unselected_legacy_weights(self):
+        import downloaded_model
+        import video_checkpoint_conversion
+        args = self.options()
+        self.assertFalse(args._native_legacy_sources)
+        with patch.object(downloaded_model, 'model_container_format',
+                          side_effect=AssertionError('native input must not be re-probed')):
+            self.assertIs(video_checkpoint_conversion.prepare(args), args)
+        self.assertFalse(hasattr(args, '_native_conversions'))
+
     def test_low_vram_flag_sets_execution_controls(self):
         args = self.options("--low-vram", "--no-cpu-text-encoding", "--no-vae-tiling")
         self.assertEqual(args.offload, "sequential")

@@ -110,7 +110,8 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     supported = {"model", "output", "output_dir", "work_dir", "print_config", "validate_only", "prompt", "negative_prompt",
                  "width", "height", "steps", "seed", "num_images", "seed_stride", "generation_resources", "cache_dir",
-                 "preview_dir", "default_modifiers", "progress", "device", "local_files_only", "png_compress_level", "png_optimize"}
+                 "preview_dir", "default_modifiers", "progress", "device", "local_files_only", "png_compress_level", "png_optimize",
+                 "auto_q8"}
     unknown = set(args._provided) - supported
     if unknown:
         raise ValueError("Unified cascades do not support these overrides: " + ", ".join(sorted(unknown)))
@@ -135,6 +136,7 @@ def main(argv=None):
     if not args.prompt.strip() or any("\0" in text or len(text.encode()) > 128000 for text in (args.prompt, args.negative_prompt)):
         raise ValueError("Use a nonempty prompt and bounded text without NUL.")
     configuration = {"backend": "unified", "model": str(source), "composition": manifest["composition"],
+                     "auto_q8_requested": args.auto_q8, "auto_q8_applied": False,
                      "model_validation": "metadata" if metadata_model_validation() else "sha256",
                      "stages": manifest["stages"], "width": args.width, "height": args.height, "steps": args.steps, "seed": args.seed}
     if args.print_config or args.validate_only:

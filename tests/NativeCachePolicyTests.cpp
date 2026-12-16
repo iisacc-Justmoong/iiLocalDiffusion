@@ -9,6 +9,14 @@ int main(int argc, char **argv) {
     if (needsDiskBackedStreaming(4 * GiB, 4 * GiB)) return 29;
     if (!needsDiskBackedStreaming(4 * GiB + 1, 4 * GiB)) return 30;
     if (needsDiskBackedStreaming(4 * GiB, 0)) return 31;
+    // Automatic Q8 is an explicit caller opt-in and must be based on real
+    // resource estimates. Unknown capacity never authorizes a lossy change.
+    if (!recommendResidentQ8(30 * GiB, {32 * GiB, 24 * GiB, 16 * GiB, true})) return 32;
+    if (recommendResidentQ8(4 * GiB, {32 * GiB, 24 * GiB, 16 * GiB, true})) return 33;
+    if (recommendResidentQ8(30 * GiB, {64 * GiB, 48 * GiB, 48 * GiB, true})) return 34;
+    if (recommendResidentQ8(30 * GiB, {})) return 35;
+    if (recommendResidentQ8(0, {32 * GiB, 24 * GiB, 16 * GiB, true})) return 36;
+    if (!recommendResidentQ8(1, {32 * GiB, 24 * GiB, 0, true})) return 37;
     // Preserve Metal limits and reserve host memory. Low-memory budgets must never
     // be rounded upward; the iOS shared-memory policy is tested separately.
     if (memoryBudget({8 * GiB, 5 * GiB, 6 * GiB}) != 4864ull * 1024 * 1024) return 2;

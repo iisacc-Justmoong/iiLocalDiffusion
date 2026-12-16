@@ -28,9 +28,15 @@ preview work before removing their outputs, including Windows NTFS companions.
 Hash-only resource audits load tensor libraries only when an embedding source
 requires tensor verification. Text encoder identity checks work without PyTorch.
 
-Package release: **0.6.2** (2026-10-19). This patch packages the current
+Package release: **0.6.2** (2026-10-19). That patch packaged its then-current
 source snapshot; build, test and installation evidence is recorded in the SDK
 patch-release report. Earlier versioned feature notes remain historical.
+
+The current development source is **0.6.3**. Its video request planning removes
+the former fixed duration/frame ceiling and default encoding timeout. A staged
+worker includes `iild-generate.capabilities.json` for consumers to discover this
+contract without running the worker. Model, numeric, codec and system limits
+remain; this source version is not a claim of an installed or published release.
 
 
 The installed and source-default generation catalogs contain no pretrained model
@@ -536,7 +542,7 @@ are stored in this repository.
 
 Native progress now distinguishes weight loading, denoising and image decoding. The pinned backend patch and cooperative cancellation/deadline contract are described in [native-image-generation.md](docs/native-image-generation.md).
 
-Native generation optionally caches a copy of the Q8/VAE F16 model on disk preserving the original, and keeps the engine and mmap of the most recent successful model in memory. Apple's per-device GPU budget, total CPU core, direct mmap upload, and cache invalidation contract are referenced in the [native documentation](docs/native-image-generation.md).
+The native image worker preloads the selected checkpoint into anonymous memory and must not reread its weights during denoising, Hires refinement, or reuse of the same resident context. A failed resident preload stops generation instead of falling back to file-backed streaming. An explicitly authorized Q8/VAE F16 derivative may be prepared once and reused while the original remains unchanged. Operating-system swap can still cause physical disk I/O. The contract, intentionally separate legacy APIs, and regression tests are described in the [native documentation](docs/native-image-generation.md#체크포인트-반복-읽기-금지-계약).
 
 `generateNativeImageWithBackend` adds explicit CPU-only image inference for consumers with a background CPU grant and no GPU access. Existing APIs keep automatic placement and ABI layouts. See [native execution](docs/native-image-generation.md#explicit-cpu-execution-for-background-tasks) for resource and cache behavior.
 
@@ -561,3 +567,12 @@ Model merging uses the reserved `.iild-merge-<tempfile token>` workspace beneath
 - Human documentation: [documentation index](docs/README.md).
 - Structured agent documentation: [agent index](docs/agent-index.json).
 <!-- workspace-docs:readme:end -->
+
+---
+수정: Codex (GPT-6) · 2026-12-14 01:24 KST · 개발 소스 버전과 워커 능력 표기 설명
+수정: Codex (GPT-6) · 2026-12-15 10:31 KST · 네이티브 워커의 체크포인트 재읽기 금지 계약 추가
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-14T01:24:50+09:00 | 개발 소스 버전과 워커 능력 표기 설명
+- 변경: Codex | 2026-12-15T10:31:46+09:00 | 네이티브 워커의 상주 가중치와 재읽기 금지 계약을 추가한다.

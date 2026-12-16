@@ -213,8 +213,8 @@ def load(checkpoint, configuration, dtype, *, storage='dense', progress=None):
     from model_loading import require_materialized_component
     from vendor_moss.pipeline import MOSSImageTransformer
 
-    if storage not in ('dense', 'cpu-stream'):
-        raise ValueError('MOSS transformer storage must be dense or cpu-stream.')
+    if storage not in ('dense', 'cpu-stream', 'device-resident'):
+        raise ValueError('MOSS transformer storage must be dense, cpu-stream or device-resident.')
     checkpoint, configuration = Path(checkpoint), Path(configuration)
     config_path = configuration / 'config.json'
     if not config_path.is_file() or config_path.stat().st_size > 1024 * 1024:
@@ -293,7 +293,8 @@ def load(checkpoint, configuration, dtype, *, storage='dense', progress=None):
                     module = model.get_submodule(module_name)
                     if type(module) is not torch.nn.Linear:
                         raise ValueError(f'Unsupported MOSS INT8 transformer module: {module_name}.')
-                    model.set_submodule(module_name, linear_class(module, part.contiguous(), factor.contiguous(), group, dtype))
+                    model.set_submodule(module_name, linear_class(module, part.contiguous(), factor.contiguous(),
+                                                                 group, dtype, resident=storage == 'device-resident'))
                 if counter is not None:
                     counter.completed(original, scale_name)
     if storage == 'cpu-stream' and not streamed and not quantized:
@@ -308,7 +309,8 @@ def load(checkpoint, configuration, dtype, *, storage='dense', progress=None):
         raise RuntimeError('MOSS single-file model or transformer configuration changed while loading.')
     model._iild_single_file_loading = {
         'format': 'comfy-int8-convrot' if quantized else 'original-dense',
-        'runtime_weights': ('cpu-stream+int8-convrot' if storage == 'cpu-stream' else 'int8-convrot')
+        'runtime_weights': ('device-resident-int8-convrot' if storage == 'device-resident'
+                            else 'cpu-stream+int8-convrot' if storage == 'cpu-stream' else 'int8-convrot')
                            if quantized else ('cpu-stream' if storage == 'cpu-stream' else 'dense'),
         'streamed_layers': len(streamed),
         'quantized_layers': sum(len(targets) for targets, _, _, _ in quantized.values()),
@@ -327,7 +329,7 @@ def load(checkpoint, configuration, dtype, *, storage='dense', progress=None):
         warnings.warn('MOSS attention preferences use PyTorch SDPA in this runtime; '
                       'results can differ from the preferred Comfy kernel.', RuntimeWarning)
     model._iild_cpu_int8_convrot = bool(quantized)
-    model._iild_cpu_stream = storage == 'cpu-stream' or bool(quantized)
+    model._iild_cpu_stream = storage == 'cpu-stream' or (bool(quantized) and storage != 'device-resident')
     if progress is not None and quantized:
         from moss_loading_progress import attach_quantized_forward_progress
         attach_quantized_forward_progress(model, 'transformer_compute', progress)

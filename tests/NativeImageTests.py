@@ -23,6 +23,69 @@ class NativeImageTests(unittest.TestCase):
     setUp = fixtures.DownloadedModelTests.setUp
     safetensors = fixtures.DownloadedModelTests.safetensors
 
+    def test_installed_worker_capability_identifies_the_auto_q8_contract(self):
+        marker = json.loads((Path(__file__).resolve().parents[1] / 'resources/generation-worker-capabilities.json').read_text())
+        self.assertEqual(marker['auto_q8'], 'native-krea2-budget-v1')
+        self.assertEqual(marker['video_duration'], 'unbounded-request-v1')
+
+    def test_auto_q8_requires_opt_in_a_complete_krea_checkpoint_and_low_memory(self):
+        model = self.directory / 'source.safetensors'
+        model.touch()
+        args = SimpleNamespace(auto_q8=True, architecture='krea2', model=str(model),
+            native_plan={'embedded_components': ['llm', 'vae']}, cache_dir=self.directory / 'cache',
+            model_selection=SimpleNamespace(single_file=SimpleNamespace(size_bytes=31_778_629_038)))
+        decision = Mock(return_value=1)
+        engine = SimpleNamespace(library=SimpleNamespace(iild_native_auto_q8_recommended_v1=decision))
+        with patch('downloaded_model.model_container_format', return_value='safetensors'):
+            self.assertEqual(native_image.automatic_q8_cache(args, engine), args.cache_dir.absolute())
+            decision.assert_called_once_with(31_778_629_038)
+            decision.return_value = 0
+            self.assertIsNone(native_image.automatic_q8_cache(args, engine))
+            args.auto_q8 = False
+            decision.reset_mock()
+            self.assertIsNone(native_image.automatic_q8_cache(args, engine))
+            decision.assert_not_called()
+            args.auto_q8 = True
+            args.architecture = 'moss-image'
+            self.assertIsNone(native_image.automatic_q8_cache(args, engine))
+            args.architecture = 'krea2'
+            args.native_plan['embedded_components'] = ['llm']
+            self.assertIsNone(native_image.automatic_q8_cache(args, engine))
+        args.native_plan['embedded_components'] = ['llm', 'vae']
+        with patch('downloaded_model.model_container_format', return_value='gguf'):
+            self.assertIsNone(native_image.automatic_q8_cache(args, engine))
+
+    def test_krea_report_records_the_actual_automatic_weight_precision(self):
+        requested = {'variant': 'raw', 'precision': 'source'}
+        quantized = native_image.reported_krea2_contract(requested, {'q8_cache_used': True})
+        self.assertEqual(quantized['precision'], 'q8_0_mixed')
+        self.assertEqual(requested['precision'], 'source')
+        self.assertEqual(native_image.reported_krea2_contract(requested, {'q8_cache_used': False}), requested)
+        self.assertIsNone(native_image.reported_krea2_contract(None, {'q8_cache_used': True}))
+
+    def test_q8_bridge_carries_cache_and_sampling_during_preload(self):
+        args = SimpleNamespace(model='/model.safetensors', prompt='test', negative_prompt='',
+            generation_resources=None, width=64, height=64, steps=2, default_modifiers=False,
+            native_v2=True, native_v3=True, components={}, guidance_scale=4.5, embedded_guidance=1.0,
+            device='auto', prediction_type='auto', native_sampler='euler', native_flow_shift=.8,
+            native_sigmas=[1.0, .5, 0.0], native_loras=[], progress=False, hires_fix=True,
+            _native_q8_cache_directory=self.directory / 'cache')
+        engine = native_image.NativeEngine.__new__(native_image.NativeEngine)
+        engine.library = Mock()
+        seen = {}
+        def capture(pointer, cache, *_):
+            request = C.cast(pointer, C.POINTER(native_image.RequestV3)).contents
+            seen.update(cache=os.fsdecode(cache), prepare=request.image.image.prepare_only,
+                        sampler=request.sampler, steps=request.image.image.steps)
+            return 1
+        engine.library.iild_native_generate_q8_v1.side_effect = capture
+        engine.metadata = lambda _: b'{"error":"captured","cancelled":false}'
+        engine.free = Mock()
+        with self.assertRaisesRegex(RuntimeError, 'captured'):
+            engine.image(args, 17, prepare=True)
+        self.assertEqual(seen, {'cache': str(self.directory / 'cache'), 'prepare': 1, 'sampler': 1, 'steps': 2})
+        engine.free.assert_called_once_with(1)
+
     def test_macos_loader_rejects_a_different_library_selected_by_dyld(self):
         requested = self.directory / "current" / "libiiLocalDiffusion.dylib"
         actual = self.directory / "old" / "libiiLocalDiffusion.dylib"
@@ -292,19 +355,28 @@ class NativeImageTests(unittest.TestCase):
         self.assertFalse(output.exists(), "A failed private batch must not publish its output directory")
 
     def test_queue_refuses_generation_until_anonymous_preload_succeeds(self):
-        for metadata in ({}, {"weight_storage": "file-backed"}):
-            calls = []
-            class Engine:
-                def image(self, args, seed, *, prepare=False):
-                    calls.append(prepare)
-                    if not prepare:
-                        raise AssertionError("Inference started before resident preload")
-                    return None, metadata
-            with self.subTest(metadata=metadata), patch.object(native_image, "NativeEngine", Engine), \
-                 self.assertRaisesRegex(SystemExit, "anonymous memory"):
-                standalone_image.main(["--model", str(self.model()), "--width", "64", "--height", "120",
-                                       "--output-dir", str(self.directory / ("rejected-" + str(len(metadata))))])
-            self.assertEqual(calls, [True])
+        # Neither the original checkpoint nor the auto-Q8 path may sample if
+        # an older or changed SDK reports file-backed/unknown weight storage.
+        for use_q8 in (False, True):
+            for metadata in ({}, {"weight_storage": "file-backed"}, {"weight_storage": "disk"}):
+                calls = []
+                class Engine:
+                    def image(self, args, seed, *, prepare=False):
+                        calls.append((prepare, args._native_q8_cache_directory))
+                        if not prepare:
+                            raise AssertionError("Inference started before resident preload")
+                        return None, metadata
+                cache = self.directory / "resident-q8" if use_q8 else None
+                arguments = ["--model", str(self.model()), "--width", "64", "--height", "120",
+                             "--output-dir", str(self.directory / ("rejected-" + str(use_q8)))]
+                if use_q8:
+                    arguments.append("--auto-q8")
+                with self.subTest(metadata=metadata, q8=use_q8), \
+                     patch.object(native_image, "NativeEngine", Engine), \
+                     patch.object(native_image, "automatic_q8_cache", return_value=cache), \
+                     self.assertRaisesRegex(SystemExit, "anonymous memory"):
+                    standalone_image.main(arguments)
+                self.assertEqual(calls, [(True, cache)])
 
     def test_installed_library_is_resolved_from_its_own_prefix(self):
         prefix = self.directory / "installed"

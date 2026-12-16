@@ -123,6 +123,8 @@ int llmValidationCalls = 0;
 bool expectCpu = false;
 bool expectCpuDisk = false;
 bool expectResidentModel = false;
+bool q8ConversionSucceeds = false;
+int q8Conversions = 0;
 std::string selectedVae, loadedPrimaryPath;
 std::string selectedClipL, selectedClipG, selectedT5, selectedLlm;
 bool expectHires = true;
@@ -378,7 +380,14 @@ scheduler_t sd_get_default_scheduler(const sd_ctx_t *, sample_method_t) { return
 void sd_img_gen_params_init(sd_img_gen_params_t *parameters) { *parameters = {}; }
 void sd_cancel_generation(sd_ctx_t *, sd_cancel_mode_t) {}
 bool convert_with_components(const char *, const char *, const char *, const char *, const char *,
-    const char *, const char *, sd_type_t, const char *, bool, int) { return false; }
+    const char *, const char *output, sd_type_t type, const char *, bool, int) {
+    if (!q8ConversionSucceeds) return false;
+    require(type == SD_TYPE_Q8_0 && output, "Resident Q8 preparation lost its output or precision");
+    ++q8Conversions;
+    std::ofstream file(output, std::ios::binary);
+    file << "GGUF" << std::string(100, '\0');
+    return bool(file);
+}
 bool generate_image(sd_ctx_t *, const sd_img_gen_params_t *parameters, sd_image_t **images, int *count) {
     if (imageReportCallback) {
         const std::vector<float> sigmas{1.f, .5f, 0.f};
@@ -1658,6 +1667,82 @@ int main(int argc, char **argv) {
                 && generationCalls == callsBeforeQ8Rejection
                 && !std::filesystem::exists(directory / "resident-q8-must-not-exist"),
                 "Resident mode must reject the disk-backed Q8 cache before writing or inference");
+        }
+        {
+            request.q8CacheDirectory = directory / "resident-q8-explicit";
+            std::filesystem::remove_all(request.q8CacheDirectory);
+            const auto *previousPolicy = std::getenv("IILD_MODEL_VALIDATION");
+            const bool hadPolicy = previousPolicy != nullptr;
+            const std::string savedPolicy = previousPolicy ? previousPolicy : "";
+#if defined(_WIN32)
+            _putenv_s("IILD_MODEL_VALIDATION", "content");
+#else
+            setenv("IILD_MODEL_VALIDATION", "content", 1);
+#endif
+            q8ConversionSucceeds = true;
+            q8Conversions = 0;
+            expectResidentModel = true;
+            const auto first = generateNativeResidentImageWithQ8Cache(request, {}, {}, {},
+                NativeComputeBackend::Automatic, cancelled, false);
+            require(first.error.empty() && first.q8CacheUsed && !first.diskCacheHit && q8Conversions == 1 &&
+                loadedPrimaryPath.ends_with(".gguf"), "Resident Q8 did not convert and load the derivative: " + first.error);
+            const auto second = generateNativeResidentImageWithQ8Cache(request, {}, {}, {},
+                NativeComputeBackend::Automatic, cancelled, false);
+            require(second.error.empty() && second.q8CacheUsed && second.diskCacheHit && second.modelCacheHit &&
+                q8Conversions == 1, "Resident Q8 did not reuse the verified derivative and context: " + second.error);
+            expectResidentModel = false;
+            q8ConversionSucceeds = false;
+            request.q8CacheDirectory.clear();
+#if defined(_WIN32)
+            _putenv_s("IILD_MODEL_VALIDATION", hadPolicy ? savedPolicy.c_str() : "");
+#else
+            if (hadPolicy) setenv("IILD_MODEL_VALIDATION", savedPolicy.c_str(), 1);
+            else unsetenv("IILD_MODEL_VALIDATION");
+#endif
+        }
+        {
+            // The Python worker uses this C ABI for both preload and sampling.
+            // Check the complete bridge, not only the public C++ resident API:
+            // an accidental nonresident dispatch would otherwise reintroduce
+            // checkpoint I/O on every evicted denoising segment.
+            const auto original = directory / "q8-bridge-residency.safetensors";
+            writeModelFixture(original, "q8 bridge checkpoint");
+            const auto originalPath = original.string();
+            const auto cachePath = (directory / "q8-bridge-residency-cache").string();
+            iild_native_request_v1 base{};
+            base.size = sizeof(base); base.model = originalPath.c_str(); base.prompt = "fixture";
+            base.width = 64; base.height = 64; base.steps = 2; base.seed = 7; base.prepare_only = 1;
+            iild_native_request_v2 components{};
+            components.size = sizeof(components); components.image = base;
+            components.guidance_scale = 1.f; components.distilled_guidance = 1.f;
+            iild_native_request_v3 controlled{};
+            controlled.size = sizeof(controlled); controlled.image = components;
+            controlled.flow_shift = std::numeric_limits<float>::infinity();
+            const bool priorExpectedHires = expectHires;
+            expectHires = false;
+            q8ConversionSucceeds = true; q8Conversions = 0; expectResidentModel = true;
+            releaseNativeDiffusionCache();
+            const auto callsBefore = generationCalls;
+            auto* prepared = iild_native_generate_q8_v1(&controlled, cachePath.c_str(), nullptr, nullptr, nullptr);
+            const std::string preparedMetadata = prepared ? iild_native_metadata_v1(prepared) : "null";
+            require(prepared && preparedMetadata.find("\"error\":\"\"") != std::string::npos &&
+                    preparedMetadata.find("\"weight_storage\":\"anonymous\"") != std::string::npos &&
+                    preparedMetadata.find("\"q8_cache_used\":true") != std::string::npos &&
+                    q8Conversions == 1 && generationCalls == callsBefore,
+                    "Q8 bridge must preload anonymous weights before sampling: " + preparedMetadata);
+            iild_native_free_v1(prepared);
+            controlled.image.image.prepare_only = 0;
+            auto* generated = iild_native_generate_q8_v1(&controlled, cachePath.c_str(), nullptr, nullptr, nullptr);
+            const std::string generatedMetadata = generated ? iild_native_metadata_v1(generated) : "null";
+            require(generated && generatedMetadata.find("\"error\":\"\"") != std::string::npos &&
+                    generatedMetadata.find("\"weight_storage\":\"anonymous\"") != std::string::npos &&
+                    generatedMetadata.find("\"q8_disk_cache_hit\":true") != std::string::npos &&
+                    generatedMetadata.find("\"model_cache_hit\":true") != std::string::npos &&
+                    q8Conversions == 1 && generationCalls == callsBefore + 1,
+                    "Q8 bridge must reuse the resident preloaded model for sampling: " + generatedMetadata);
+            iild_native_free_v1(generated);
+            releaseNativeDiffusionCache();
+            expectResidentModel = false; expectHires = priorExpectedHires; q8ConversionSucceeds = false;
         }
         {
             std::vector<NativeGenerationPreview> frames;

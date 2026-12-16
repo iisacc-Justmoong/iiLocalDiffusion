@@ -102,7 +102,9 @@ class WorkspaceRunnerTest(unittest.TestCase):
                                execute=lambda *args, **kwargs: self.fail("Must not run"))
             self.assertEqual((previous / "user.txt").read_text(), "keep")
         finally:
-            shutil.rmtree(previous)
+            # iiFileProvider may finish a queued preview while the fixture is
+            # being removed; use the same bounded cleanup as owned workspaces.
+            runner._remove_owned_tree(previous)
             try:
                 previous.parent.rmdir()
             except OSError:

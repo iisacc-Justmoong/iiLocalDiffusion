@@ -210,7 +210,9 @@ MOSS-Image는 공식 Apache-2.0 구현을 `reference/diffusers/vendor_moss/`에 
 
 MOSS 스케줄러는 자체 시프트와 학습 격자에 대한 최근접 스냅을 적용한 뒤 결정적 Euler 갱신을 사용한다. 스케줄러 설정에서 동적 시프트, 시그마 역전, 종료값 재조정, Karras·지수·베타 시그마 재구성 또는 확률적 샘플링이 활성화되어 있으면 대용량 모델을 로드하기 전에 거부한다. Diffusers가 이 하위 클래스의 미지원 설정을 무시한다고 경고하더라도 내부 설정에 남은 값이 상위 스케줄러의 동작을 바꿀 수 있기 때문이다. MOSS 자체 `shift`와 `training_shift` 설정은 그대로 사용한다. 검사는 지원되는 합성 파이프라인과 공식 기본 설정을 대상으로 하며 사전 학습 이미지의 품질을 입증하지 않는다.
 
-MOSS는 공식 Diffusers 디렉터리 외에 부동소수점 또는 Comfy INT8 tensorwise ConvRot 트랜스포머 단일 safetensors를 `--model`로 읽는다. `--model-config` 또는 고정된 `--model-config-preset moss-image-sft`에는 MOSS 인덱스와 변환기·스케줄러 설정이 필요하다. 합쳐진 블록 Q·K·V의 가중치와 행별 스케일을 순서대로 나누고 이름·크기·양자화 메타데이터 및 스케일 값을 검증하며 변환된 체크포인트를 디스크에 만들지 않는다. INT8 가중치는 CPU에 보관하고 활성값을 ConvRot 및 양자화해 선형 연산을 수행한다. 다른 양자화 형식은 명확히 거부한다.
+MOSS는 공식 Diffusers 디렉터리 외에 부동소수점 또는 Comfy INT8 tensorwise ConvRot 트랜스포머 단일 safetensors를 `--model`로 읽는다. `--model-config` 또는 고정된 `--model-config-preset moss-image-sft`에는 MOSS 인덱스와 변환기·스케줄러 설정이 필요하다. 합쳐진 블록 Q·K·V의 가중치와 행별 스케일을 순서대로 나누고 이름·크기·양자화 메타데이터 및 스케일 값을 검증하며 변환된 체크포인트를 디스크에 만들지 않는다. 활성값을 ConvRot 및 양자화해 선형 연산을 수행한다. 다른 양자화 형식은 명확히 거부한다.
+
+MPS의 단일 파일 경로에서는 `--offload none`일 때 반복 사용되는 INT8 트랜스포머 가중치와 FP32 배율을 기본적으로 GPU에 한 번 옮겨 보관한다. 각 투영의 누산값과 배율 적용도 MPS에 유지한다. `--moss-transformer-storage device-resident`로 같은 정책을 명시할 수 있으며 MPS와 `--offload none`이 필요하다. 메모리가 부족하면 `--moss-transformer-storage cpu-stream`으로 이전 CPU 보관 방식을 명시할 수 있다. 텍스트 인코더의 별도 메모리 정책은 이 선택으로 바뀌지 않는다. 실행 보고서의 `request.moss_transformer_storage`와 `model.single_file_loading.runtime_weights`에서 실제 선택을 확인한다.
 
 파일에 `comfy_attention.config`가 있으면 해당 레이어와 제한된 JSON을 검사한다. Comfy의 어텐션 커널 선호는 가중치 양자화와 별개이며, 이 러너는 해당 커널이 없으므로 PyTorch SDPA를 사용한다. 경고와 `model.single_file_loading.attention`에 요청된 방식·레이어 수·선택된 대체 방식을 기록한다. 따라서 선호 커널을 사용한 출력과 수치적으로 같다고 주장하지 않는다. [ComfyUI 양자화 명세](https://github.com/Comfy-Org/ComfyUI/blob/master/QUANTIZATION.md)는 사용 불가능한 선호 방식에 대해 일반 어텐션을 유지하도록 설명한다.
 
@@ -232,7 +234,9 @@ python reference/diffusers/generate_any.py --model /absolute/path/moss-image-sft
   --seed 42 --prompt 'a sunlit studio' --output-dir resources/outputs/reference/moss-control
 ```
 
-소형 원본 형식 트랜스포머·합성 제어 어댑터 및 텍스트 인코더 테스트는 밀집 방식과 스트리밍 방식의 잠재 출력을 CPU FP32·BF16과 사용 가능한 MPS FP32에서 대조한다. CPU에서는 합성 INT8 텍스트 인코더, 기존 FLUX.2 VAE 및 Canny·깊이 전처리 조합도 비교한다. 전체 크기 사전 학습 모델의 메모리 사용량, 실행 속도와 이미지 품질은 검증하지 않았다.
+소형 원본 형식 트랜스포머·합성 제어 어댑터 및 텍스트 인코더 테스트는 밀집 방식과 스트리밍 방식의 잠재 출력을 CPU FP32·BF16과 사용 가능한 MPS FP32에서 대조한다. INT8 MPS 상주 경로는 반복 순전파 동안 가중치 주소가 유지되고 CPU 기준 출력과 일치하는지도 검사한다. CPU에서는 합성 INT8 텍스트 인코더, 기존 FLUX.2 VAE 및 Canny·깊이 전처리 조합도 비교한다.
+
+2026-12-14의 M1 Max 32GiB 시험에서는 별도의 Photo Stock Corrected MOSS 모델을 512×512, 20단계, 같은 프롬프트와 시드로 실행했다. 상주 경로의 전체 시간은 17분 14초, 디노이징은 약 2분 6초였고 기존 출력과 PNG 바이트가 같았다. 기존 실행은 패키지 최초 복원과 다른 디스크 경쟁이 있었고 상주 시험은 검증된 구성 요소 캐시를 재사용했으므로 전체 시간 차이를 코드 개선만의 효과로 해석하지 않는다. 측정 구간 15초 동안 프로세스의 물리 읽기 바이트와 페이지인은 증가하지 않았다. `transformer_compute`는 완료한 순전파 계층의 논리적 바이트를 뜻하며 디스크 읽기 계측값이 아니다. 이 사례는 다른 모델이나 1024×1024의 속도를 보장하지 않는다.
 
 별도의 비양자화 Comfy-Org Qwen3.5 단일 파일은 `--moss-text-encoder /absolute/path/qwen3.5_9b_bf16.safetensors`로 지정한다. 텍스트 생성에 필요한 언어 분기의 텐서만 엄격히 로드하며, 파일의 비전·출력 헤드·MTP 텐서는 사용하지 않는다. 모델에 `text_encoder/config.json`이 없으면 고정된 공식 MOSS Qwen3.5 설정을 사용한다. 모델 토크나이저가 없으면 기존 ComfyUI Qwen3.5 토크나이저 리소스를 사용한다. 자체 파일이 일부라도 있는 토크나이저는 자동으로 덮어쓰지 않는다. 토크나이저의 기본 채팅 템플릿은 공식 파일과 다르지만 MOSS 구현이 명시하는 `enable_thinking=True`와 생성 프롬프트 설정에서 검증된 예제의 텍스트와 토큰 ID가 같다. 설정·토크나이저의 해시를 검증하고 선택 결과를 보고서에 기록한다. 이 옵션은 MOSS 텍스트 프롬프트용이며 Qwen3-VL 토크나이저를 Qwen3.5의 대체품으로 간주하지 않는다.
 
@@ -535,3 +539,16 @@ A valid package header does not prove successful pretrained generation.
 단일 파일 형식은 확장자보다 알려진 내용 서명을 우선해 식별한다. 범용 Safetensors와 GGUF 로더에는 원본 신원을 검사한 임시 표준 확장자 경로를 전달하며, 심볼릭 링크를 만들 수 없는 환경에서는 원본과 해시를 비교한 임시 복사본을 사용하고 완료 후 제거한다. PyTorch 컨테이너는 weights-only 검사를 거쳐 변환된 Safetensors만 전달하며, ONNX는 이 경로에 전달하지 않는다. `--num-images`는 단일 프롬프트의 이미지 수를 지정하고 출력 개수를 게시 전에 검사한다.
 
 MOSS Image 범용 경로는 `--hires-fix`의 최종 크기를 16픽셀 배수로 검사하고 절반 크기의 기본 이미지를 생성한다. 이미지를 지정한 보간법으로 최종 크기에 맞춘 후 FLUX.2 VAE로 다시 인코딩하고, 정규화된 잠재값에 강도에 따른 노이즈를 추가하여 새 MOSS 스케줄러로 디노이징한다. 기본 강도는 0.35이며 `--hires-strength`와 `--hires-upscaler`로 지정할 수 있다. 보고서는 두 단계의 실제 디노이징 횟수를 기록하고 진행 이벤트는 두 단계를 합쳐 표시한다. 디노이징이 완료되지 않거나 결과 크기·개수가 일치하지 않으면 결과를 게시하지 않는다. 이 경로는 단일 프롬프트, PIL 이미지 출력, `--offload none`에 한정되고 ControlNet·영역 프롬프트·rapid 어댑터 조합은 거부한다. 다른 범용 파이프라인의 HiRes는 지원되지 않으며 조용히 단일 패스로 바꾸지 않는다. `--no-hires-fix`는 명시적인 단일 패스를 선택한다. 작은 무작위 가중치 테스트는 실제 상용 MOSS 모델의 생성 품질이나 성공을 증명하지 않는다.
+
+공통 이미지 워커가 전달하는 `--auto-q8`은 현재 네이티브 Krea 2 체크포인트의
+메모리 기반 사본 선택 옵션이다. 범용 Diffusers 경로는 이 옵션으로 가중치를
+변환하지 않는다. MOSS INT8은 위에서 설명한 MPS 상주 또는 명시적 저장 정책을 따른다.
+
+---
+수정: Codex (GPT-6) · 2026-12-15 00:05 KST · MOSS MPS 상주 정책과 측정 범위 갱신
+수정: Codex (GPT-6) · 2026-12-15 02:41 KST · 공통 자동 Q8 옵션의 범용 경로 동작 명시
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-15T00:05:00+09:00 | MOSS INT8 상주 실행, 메모리 대안 및 실측 범위를 기록한다.
+- 변경: Codex | 2026-12-15T02:41:29+09:00 | 자동 Q8 옵션과 MOSS 저장 정책의 적용 범위를 구분한다.

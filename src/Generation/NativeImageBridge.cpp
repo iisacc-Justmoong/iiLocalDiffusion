@@ -2,6 +2,7 @@
 #include "NativeDiffusion.hpp"
 #include "NativeUpscalerBridgeInternal.hpp"
 #include "NativeTelemetry.hpp"
+#include "NativeCachePolicy.hpp"
 #include <json-c/json.h>
 #include <memory>
 #include <limits>
@@ -16,7 +17,7 @@ struct iild_native_result_v1 {
 static iild_native_result_v1 *generate(const iild_native_request_v1 *input,
     iild_native_progress_v1 callback, iild_native_preview_v1 previewCallback, void *user,
     const iild_native_request_v2 *extended = nullptr, const iild_native_request_v3 *controlled = nullptr,
-    const iild_native_hires_request_v1 *hires = nullptr)
+    const iild_native_hires_request_v1 *hires = nullptr, const char *q8CacheDirectory = nullptr)
 {
     try {
         iiLocalDiffusion::native_detail::lastNativeTrace().path.clear();
@@ -35,6 +36,11 @@ static iild_native_result_v1 *generate(const iild_native_request_v1 *input,
             request.prompt = input->prompt;
             request.width = input->width; request.height = input->height; request.steps = input->steps;
             request.seed = input->seed;
+            if (q8CacheDirectory) {
+                if (!*q8CacheDirectory || !controlled)
+                    throw std::invalid_argument("A Q8 request needs an absolute cache directory and sampling controls.");
+                request.q8CacheDirectory = q8CacheDirectory;
+            }
             // Desktop workers have no 15-minute wall-clock cap. Keep their
             // existing lifecycle/cancellation policy; explicit C callers can
             // still choose a finite deadline. Do not inherit the mobile API default.
@@ -85,10 +91,16 @@ static iild_native_result_v1 *generate(const iild_native_request_v1 *input,
                     const auto &selection=configured.upscaler;
                     auto provider=iiLocalDiffusion::native_detail::makeBridgeUpscaler(selection.image, &selection, &configured);
                     auto upscale=iiLocalDiffusion::native_detail::bridgeUpscaleOptions(selection.image);
-                    result->image = iiLocalDiffusion::generateNativeResidentImageWithUpscaler(request, options, components,
-                        sampling, hires->denoise_strength, *provider, upscale, backend, cancelled, &result->hires, progress, preview);
-                } else result->image = iiLocalDiffusion::generateNativeImageWithResidentWeights(request, options, components, sampling,
-                    backend, cancelled, input->prepare_only != 0, progress, preview);
+                    result->image = q8CacheDirectory
+                        ? iiLocalDiffusion::generateNativeResidentQ8ImageWithUpscaler(request, options, components,
+                            sampling, hires->denoise_strength, *provider, upscale, backend, cancelled, &result->hires, progress, preview)
+                        : iiLocalDiffusion::generateNativeResidentImageWithUpscaler(request, options, components,
+                            sampling, hires->denoise_strength, *provider, upscale, backend, cancelled, &result->hires, progress, preview);
+                } else result->image = q8CacheDirectory
+                    ? iiLocalDiffusion::generateNativeResidentImageWithQ8Cache(request, options, components, sampling,
+                        backend, cancelled, input->prepare_only != 0, progress, preview)
+                    : iiLocalDiffusion::generateNativeImageWithResidentWeights(request, options, components, sampling,
+                        backend, cancelled, input->prepare_only != 0, progress, preview);
             } else result->image = input->prepare_only
                 ? iiLocalDiffusion::prepareNativeImageModelWithResidentWeights(request, options, cancelled, progress)
                 : iiLocalDiffusion::generateNativeImageWithResidentWeights(request, options, iiLocalDiffusion::NativeComputeBackend::Automatic,
@@ -106,6 +118,10 @@ static iild_native_result_v1 *generate(const iild_native_request_v1 *input,
         field("generation_ms", json_object_new_double(value.generationMilliseconds));
         field("memory_budget_bytes", json_object_new_uint64(value.memoryBudgetBytes));
         field("threads", json_object_new_int(value.threads));
+        field("q8_cache_used", json_object_new_boolean(value.q8CacheUsed));
+        field("q8_disk_cache_hit", json_object_new_boolean(value.diskCacheHit));
+        field("q8_model_bytes", json_object_new_uint64(value.q8CacheUsed ? value.modelBytes : 0));
+        field("q8_preparation_ms", json_object_new_double(value.preparationMilliseconds));
         field("weight_storage", json_object_new_string("anonymous"));
         field("weight_lifetime", json_object_new_string("runtime"));
         field("telemetry_path", json_object_new_string(iiLocalDiffusion::native_detail::lastNativeTrace().path.c_str()));
@@ -137,6 +153,17 @@ static iild_native_result_v1 *generate(const iild_native_request_v1 *input,
 }
 extern "C" {
 int iild_native_available_v1(void) { return iiLocalDiffusion::nativeDiffusionAvailable(); }
+int iild_native_auto_q8_recommended_v1(uint64_t model_bytes) {
+    try {
+#if defined(__APPLE__)
+        return iiLocalDiffusion::native_detail::recommendResidentQ8(model_bytes,
+            iiLocalDiffusion::native_detail::resourceLimits()) ? 1 : 0;
+#else
+        (void)model_bytes;
+        return 0; // Unknown device capacity does not authorize a lossy conversion.
+#endif
+    } catch (...) { return -1; }
+}
 iild_native_result_v1 *iild_native_generate_v1(const iild_native_request_v1 *input,
     iild_native_progress_v1 callback, void *user) { return generate(input, callback, nullptr, user); }
 iild_native_result_v1 *iild_native_generate_with_preview_v1(const iild_native_request_v1 *input,
@@ -159,6 +186,18 @@ iild_native_result_v1 *iild_native_generate_hires_v1(const iild_native_hires_req
     if (!input || input->size != sizeof(*input) || input->image.size != sizeof(input->image))
         return generate(nullptr, callback, preview, user);
     return generate(&input->image.image.image, callback, preview, user, &input->image.image, &input->image, input);
+}
+iild_native_result_v1 *iild_native_generate_q8_v1(const iild_native_request_v3 *input, const char *cache_directory,
+    iild_native_progress_v1 callback, iild_native_preview_v1 preview, void *user) {
+    if (!input || input->size != sizeof(*input) || !cache_directory || !*cache_directory)
+        return generate(nullptr, callback, preview, user);
+    return generate(&input->image.image, callback, preview, user, &input->image, input, nullptr, cache_directory);
+}
+iild_native_result_v1 *iild_native_generate_hires_q8_v1(const iild_native_hires_request_v1 *input, const char *cache_directory,
+    iild_native_progress_v1 callback, iild_native_preview_v1 preview, void *user) {
+    if (!input || input->size != sizeof(*input) || input->image.size != sizeof(input->image) ||
+        !cache_directory || !*cache_directory) return generate(nullptr, callback, preview, user);
+    return generate(&input->image.image.image, callback, preview, user, &input->image.image, &input->image, input, cache_directory);
 }
 const char *iild_native_metadata_v1(const iild_native_result_v1 *result) {
     return result ? result->metadata.c_str() : nullptr;

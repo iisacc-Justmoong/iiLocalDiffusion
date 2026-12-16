@@ -185,6 +185,7 @@ class NativeEngine:
     def image(self, args, seed, *, prepare=False, hires_upscaler=None, hires_options=None,
               hires_denoise_strength=0.35):
         use_hires = hires_enabled(getattr(args, "hires_fix", None))
+        q8_directory = getattr(args, '_native_q8_cache_directory', None)
         if not use_hires and not args.native_v2:
             raise ValueError("Disabling Hires Fix requires component-aware native generation.")
         if hires_upscaler is not None and not use_hires:
@@ -237,14 +238,18 @@ class NativeEngine:
             extended = RequestV2(C.sizeof(RequestV2), request, *paths, args.guidance_scale,
                                  args.embedded_guidance, use_hires, args.device == "cpu",
                                  {"auto": 0, "epsilon": 1, "v_prediction": 2}[args.prediction_type])
-            if getattr(args, "native_v3", False) or hires_upscaler is not None:
+            if getattr(args, "native_v3", False) or hires_upscaler is not None or q8_directory is not None:
                 try:
-                    function = (self.library.iild_native_generate_hires_v1 if hires_upscaler is not None
-                                else self.library.iild_native_generate_v3)
+                    if q8_directory is not None:
+                        function = (self.library.iild_native_generate_hires_q8_v1 if hires_upscaler is not None
+                                    else self.library.iild_native_generate_q8_v1)
+                    else:
+                        function = (self.library.iild_native_generate_hires_v1 if hires_upscaler is not None
+                                    else self.library.iild_native_generate_v3)
                 except AttributeError as error:
                     raise RuntimeError("These generation controls require an updated native SDK. Reinstall iiLocalDiffusion.") from error
                 function.argtypes = [C.POINTER(RequestHires if hires_upscaler is not None else RequestV3),
-                                     Progress, Preview, C.c_void_p]
+                                     *([C.c_char_p] if q8_directory is not None else []), Progress, Preview, C.c_void_p]
                 function.restype = C.c_void_p
                 explicit_sampling = getattr(args, "native_v3", False)
                 values = args.native_sigmas if explicit_sampling else []
@@ -255,9 +260,11 @@ class NativeEngine:
                 if hires_upscaler is not None:
                     chosen = hires_upscaler._bridge_request(hires_options if hires_options is not None else UpscaleOptions())
                     hires = RequestHires(C.sizeof(RequestHires), controlled, chosen, hires_denoise_strength)
-                    handle = function(C.byref(hires), callback, preview_callback, None)
+                    handle = (function(C.byref(hires), os.fsencode(q8_directory), callback, preview_callback, None)
+                              if q8_directory is not None else function(C.byref(hires), callback, preview_callback, None))
                 else:
-                    handle = function(C.byref(controlled), callback, preview_callback, None)
+                    handle = (function(C.byref(controlled), os.fsencode(q8_directory), callback, preview_callback, None)
+                              if q8_directory is not None else function(C.byref(controlled), callback, preview_callback, None))
             else:
                 handle = function(C.byref(extended), callback, preview_callback, None)
         else:
@@ -326,6 +333,45 @@ def native_weight(source, argument):
                            path.stat().st_size, file_signature(path))
 
 
+def automatic_q8_cache(args, engine):
+    """Select a Q8 cache for an opted-in, complete, supported checkpoint.
+
+    The native probe only observes the device budget; it does not convert.
+    Unknown capacity preserves source precision. The caller retains the result
+    throughout a native session so loading cannot change its own decision.
+    """
+    if (not getattr(args, 'auto_q8', False) or args.architecture != 'krea2'
+            or getattr(args, 'image_package', None)
+            or not {'llm', 'vae'} <= set(args.native_plan.get('embedded_components', ()))):
+        return None
+    from downloaded_model import model_container_format
+    if model_container_format(Path(args.model)) != 'safetensors':
+        return None
+    try:
+        decide = engine.library.iild_native_auto_q8_recommended_v1
+        decide.argtypes, decide.restype = [C.c_uint64], C.c_int
+    except AttributeError as error:
+        raise RuntimeError('Automatic Q8 requires an updated native iiLocalDiffusion library.') from error
+    recommendation = decide(args.model_selection.single_file.size_bytes)
+    if recommendation not in (0, 1):
+        raise RuntimeError('Cannot determine the native memory budget for automatic Q8.')
+    return Path(args.cache_dir).expanduser().absolute() if recommendation else None
+
+
+def reported_krea2_contract(contract, performance):
+    """Report the weights actually used without changing the replay request.
+
+    Q8 conversion uses Q8_0 for eligible tensors while retaining other tensor
+    types, including F16 VAE weights. Native performance is authoritative.
+    """
+    if contract is None:
+        return None
+    result = dict(contract)
+    if performance.get('q8_cache_used') is True:
+        result['precision'] = 'q8_0_mixed'
+    return result
+
+
 def resolve_arguments(args, inspection):
     if args.base_model:
         from civitai_catalog import lookup_base_model
@@ -365,7 +411,7 @@ def resolve_arguments(args, inspection):
                                                                   "hires_upscaler", "hires_denoising_strength"))
                       or args.device == "cpu")
     supported = {"config", "print_config", "model", "model_info", "base_model", "output", "output_dir", "work_dir",
-                 "cache_dir", "preview_dir", "validate_only", "device", "prompt", "negative_prompt", "width", "height",
+                 "cache_dir", "auto_q8", "preview_dir", "validate_only", "device", "prompt", "negative_prompt", "width", "height",
                  "steps", "seed", "num_images", "seed_stride", "default_modifiers", "generation_resources",
                  "lora", "lora_scale", "lora_weight_name", "progress", "png_compress_level", "png_optimize", "overwrite",
                  "local_files_only", "engine", "components", "vae", "guidance_scale", "embedded_guidance", "prediction_type",
@@ -511,8 +557,12 @@ def run(_preset, args):
     if getattr(args, 'image_package', None):
         sources.append(args.image_package['source'])
     key = ("native", args.architecture, args.device, args.prediction_type, model.execution_path, tuple(sorted(args.components.items())),
-           str(args.generation_resources), args.default_modifiers, tuple(args.native_loras))
+           str(args.generation_resources), args.default_modifiers, tuple(args.native_loras),
+           getattr(args, 'auto_q8', False), str(args.cache_dir) if getattr(args, 'auto_q8', False) else '')
     engine, _ = cached_pipeline(key, sources, NativeEngine)
+    if not hasattr(engine, '_auto_q8_choice'):
+        engine._auto_q8_choice = automatic_q8_cache(args, engine)
+    args._native_q8_cache_directory = engine._auto_q8_choice
     # Every queued batch has an explicit preload barrier, even without an idle
     # foreground warmup. A cached context reuses its already resident sources.
     # Fail closed with an older SDK instead of silently streaming from disk.
@@ -571,7 +621,7 @@ def run(_preset, args):
                               "prediction_type": args.prediction_type,
                               "sampling": {"sampler": args.native_sampler, "sigmas": args.native_sigmas,
                                            "flow_shift": args.native_flow_shift if math.isfinite(args.native_flow_shift) else None},
-                              "krea2": args.krea2,
+                              "krea2": reported_krea2_contract(args.krea2, performance),
                               "hires": args.hires_fix},
                   "vae": {"source": "explicit" if args.vae_file else "checkpoint", "override": args.components.get("vae")}, "loras": args.native_loras,
                   "default_modifiers": args.default_modifiers, "performance": performance,
@@ -594,7 +644,7 @@ def run(_preset, args):
 
 def configuration_values(args):
     """Replay only native inputs; Diffusers' preset defaults are not applicable."""
-    names = ("model", "model_info", "base_model", "output_dir", "work_dir", "cache_dir", "preview_dir",
+    names = ("model", "model_info", "base_model", "output_dir", "work_dir", "cache_dir", "auto_q8", "preview_dir",
              "device", "prompt", "negative_prompt", "width", "height", "steps", "seed", "num_images",
              "seed_stride", "default_modifiers", "generation_resources", "lora", "lora_scale", "lora_weight_name",
              "progress", "png_compress_level", "png_optimize", "overwrite", "local_files_only",

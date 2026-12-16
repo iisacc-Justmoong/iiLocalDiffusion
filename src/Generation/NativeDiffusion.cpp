@@ -195,7 +195,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
     const NativeAdvancedControls *advanced = nullptr, NativeImageReport *report = nullptr,
     bool applyComponentSettings = true, HiresSelection *hiresSelection = nullptr,
     const MaskedImageConditioning *filterConditioning = nullptr,
-    FilterGenerationRoute *filterRoute = nullptr)
+    FilterGenerationRoute *filterRoute = nullptr, bool allowResidentQ8 = false)
 {
     NativeGenerationResult result;
     native_detail::NativeTelemetry telemetry;
@@ -338,7 +338,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         if (options.negativePrompt.size() > 128000 || options.negativePrompt.find('\0') != std::string::npos)
             throw std::runtime_error("Invalid native negative prompt.");
         native_detail::inspectNativeImageModel(request.modelPath);
-        if (residentWeights && !request.q8CacheDirectory.empty())
+        if (residentWeights && !request.q8CacheDirectory.empty() && !allowResidentQ8)
             throw std::runtime_error("Memory-resident model loading cannot use a disk-backed Q8 cache.");
         if (sampling) {
             if (sampling->sampler < NativeSampler::Automatic || sampling->sampler > NativeSampler::Heun
@@ -595,7 +595,13 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         // for independent tensor preparation, loading and CPU kernels.
         result.threads = std::max(result.threads, static_cast<int>(std::thread::hardware_concurrency()));
 #endif
-        const auto sourceIdentity = identifyWeight(request.modelPath);
+        // Q8 manifests use the same configured identity policy before and
+        // after conversion, including explicitly requested content validation.
+        const auto identifySource = [&] {
+            return request.q8CacheDirectory.empty() ? identifyWeight(request.modelPath)
+                : native_detail::modelIdentity(request.modelPath);
+        };
+        const auto sourceIdentity = identifySource();
         const auto defaults = options.defaultModifiers
             ? native_detail::loadGenerationDefaults(options.resourceDirectory) : native_detail::GenerationDefaults{};
         std::map<std::string, std::string> embeddingSources;
@@ -893,7 +899,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         }
         if (residentWeights) telemetry.note("resident_model_ready=1");
         if (prepareOnly) {
-            if (identifyWeight(request.modelPath) != sourceIdentity)
+            if (identifySource() != sourceIdentity)
                 throw std::runtime_error("The local model changed during preparation. Try again.");
             static const bool preparationCleanup = [] {
                 std::atexit([] { releaseNativeDiffusionCache(); });
@@ -1146,11 +1152,15 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         parameters.vae_tiling_params.enabled = vaePolicy.tiled;
         parameters.vae_tiling_params.tile_size_x = parameters.vae_tiling_params.tile_size_y = vaePolicy.tile;
         parameters.vae_tiling_params.target_overlap = vaePolicy.overlap;
-        if (vaePolicy.tiled && (family == "sdxl-base" || family == "sdxl-refiner"))
+        if (vaePolicy.tiled && (family == "sdxl-base" || family == "sdxl-refiner" ||
+                                (family == "krea2" && vaePolicy.tile > 32)))
             parameters.vae_tiling_params.extra_tiling_args = "iild_encode_tile_factor=1";
         if (std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-            std::fprintf(stderr, "iiLocalDiffusion VAE policy: adaptive-sdxl-v1 family=%s mount=%s tile=%d tiled=%d overlap=%.2f\n",
-                family.c_str(), vaePath.empty() ? "embedded" : "family-fallback", vaePolicy.tile,
+            std::fprintf(stderr, "iiLocalDiffusion VAE policy: %s family=%s mount=%s tile=%d tiled=%d overlap=%.2f\n",
+                family == "krea2" ? "krea2-budget-v1" :
+                    (family == "sdxl-base" || family == "sdxl-refiner" ? "adaptive-sdxl-v1" : "conservative-v1"),
+                family.c_str(),
+                vaePath.empty() ? "embedded" : "family-fallback", vaePolicy.tile,
                 vaePolicy.tiled, vaePolicy.overlap);
         struct Images {
             sd_image_t *data = nullptr;
@@ -1292,7 +1302,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             std::copy_n(decoded.data + (top + y) * sourceStride + left * 3,
                         rowBytes, result.rgb.data() + y * rowBytes);
         // A sync client may atomically replace the source during generation.
-        if (identifyWeight(request.modelPath) != sourceIdentity
+        if (identifySource() != sourceIdentity
             || identifyWeight(effectiveModel) != effectiveIdentity
             || identifyComponents() != componentIdentity || identifyEmbeddings() != embeddingIdentity
             || identifyControls() != controlIdentity
@@ -1547,6 +1557,35 @@ NativeGenerationResult generateNativeResidentImageWithUpscaler(const NativeGener
     return nativeImage(request, options, cancelled, progress, control, false, backend,
                        preview, nullptr, 1.0f, components.vae, &components, &sampling, true, nullptr,
                        nullptr, true, &selection);
+}
+NativeGenerationResult generateNativeResidentQ8ImageWithUpscaler(const NativeGenerationRequest &request,
+    const NativeGenerationOptions &options, const NativeModelComponents &components,
+    const NativeSamplingControls &sampling, float denoiseStrength, Upscaler &upscaler,
+    const UpscaleOptions &upscaleOptions, NativeComputeBackend backend, const std::atomic_bool &cancelled,
+    NativeHiresUpscalerReport *report, const NativeProgressCallback &progress,
+    const NativePreviewCallback &preview, const std::shared_ptr<NativeExecutionControl> &control, std::stop_token stop)
+{
+    if (request.q8CacheDirectory.empty()) {
+        NativeGenerationResult result; result.error = "An absolute Q8 cache directory is required."; return result;
+    }
+    if (report) *report = {};
+    HiresSelection selection{upscaler,upscaleOptions,report,stop,{},denoiseStrength};
+    return nativeImage(request, options, cancelled, progress, control, false, backend,
+                       preview, nullptr, 1.0f, components.vae, &components, &sampling, true, nullptr,
+                       nullptr, true, &selection, nullptr, nullptr, true);
+}
+NativeGenerationResult generateNativeResidentImageWithQ8Cache(const NativeGenerationRequest &request,
+    const NativeGenerationOptions &options, const NativeModelComponents &components,
+    const NativeSamplingControls &sampling, NativeComputeBackend backend,
+    const std::atomic_bool &cancelled, bool prepareOnly, const NativeProgressCallback &progress,
+    const NativePreviewCallback &preview, const std::shared_ptr<NativeExecutionControl> &control)
+{
+    if (request.q8CacheDirectory.empty()) {
+        NativeGenerationResult result; result.error = "An absolute Q8 cache directory is required."; return result;
+    }
+    return nativeImage(request, options, cancelled, progress, control, prepareOnly, backend,
+                       preview, nullptr, 1.0f, components.vae, &components, &sampling, true, nullptr,
+                       nullptr, true, nullptr, nullptr, nullptr, true);
 }
 NativeGenerationResult generateNativeImageWithSampling(const NativeGenerationRequest &request,
     const NativeGenerationOptions &options, const NativeModelComponents &components,

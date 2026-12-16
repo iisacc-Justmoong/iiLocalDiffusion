@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.31)
 
 project(
     iiLocalDiffusion
-    VERSION 0.6.2
+    VERSION 0.6.3
     DESCRIPTION "A local generative-model pipeline runtime"
     LANGUAGES CXX
 )
@@ -257,6 +257,29 @@ if(BUILD_TESTING AND NOT CMAKE_CROSSCOMPILING)
     add_executable(NativeCacheIntegration EXCLUDE_FROM_ALL tests/NativeCacheIntegration.cpp)
     target_link_libraries(NativeCacheIntegration PRIVATE iiLocalDiffusion)
     if(IILD_ENABLE_NATIVE_DIFFUSION)
+        # Exercise the real backend after its disposable source has been
+        # overwritten. File-backed controls prove the regression is detected.
+        if(UNIX)
+            add_executable(NativeCheckpointResidencyTests tests/NativeCheckpointResidencyTests.cpp)
+            target_link_libraries(NativeCheckpointResidencyTests PRIVATE stable-diffusion ggml-cpu)
+            target_compile_features(NativeCheckpointResidencyTests PRIVATE cxx_std_23)
+            if(APPLE)
+                # Linked only into the test executable: detect source-file I/O
+                # even if a redundant read does not influence the result.
+                add_library(NativeCheckpointReadAudit SHARED tests/NativeCheckpointReadAudit.cpp)
+                target_compile_features(NativeCheckpointReadAudit PRIVATE cxx_std_23)
+                target_link_libraries(NativeCheckpointResidencyTests PRIVATE ggml-metal NativeCheckpointReadAudit)
+                target_compile_definitions(NativeCheckpointResidencyTests PRIVATE IILD_RESIDENCY_TEST_METAL=1)
+            else()
+                target_compile_definitions(NativeCheckpointResidencyTests PRIVATE IILD_RESIDENCY_TEST_METAL=0)
+            endif()
+            iild_resource_test(NativeCheckpointNoRereadCpu NativeCheckpointResidencyTests "@WORK@/checkpoint-cpu" cpu)
+            if(APPLE)
+                iild_resource_test(NativeCheckpointNoRereadMetal NativeCheckpointResidencyTests "@WORK@/checkpoint-metal" metal)
+                iild_resource_test(NativeCheckpointNoRereadMetalPrivate NativeCheckpointResidencyTests "@WORK@/checkpoint-metal-private" metal)
+                set_tests_properties(NativeCheckpointNoRereadMetalPrivate PROPERTIES ENVIRONMENT "GGML_METAL_SHARED_BUFFERS_DISABLE=1")
+            endif()
+        endif()
         # Exercise the production adapter against controlled C API results.
         # No model download or GPU inference is needed to cover output handling.
         foreach(result_test IN ITEMS NativeResultTests NativeMobileResultTests)
@@ -1021,6 +1044,10 @@ install(FILES cmake/IildGenerationResources.cmake
 
 if(IILD_INSTALL_PYTHON_REFERENCE)
     set(iild_reference_directory "${CMAKE_INSTALL_DATADIR}/iiLocalDiffusion/reference")
+    # Consumers can reject an older discovered worker without executing it.
+    # This capability describes application policy, not model or numeric limits.
+    install(FILES resources/generation-worker-capabilities.json
+        DESTINATION ${CMAKE_INSTALL_BINDIR} RENAME iild-generate.capabilities.json COMPONENT Runtime)
     if(NOT EXISTS "${iiFileProviderNative_PYTHON_DIRECTORY}/ii_file_provider/__init__.py")
         message(FATAL_ERROR "The iiFileProviderNative package must include its Python worker adapter")
     endif()

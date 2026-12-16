@@ -94,7 +94,8 @@ def build_parser():
                                                  "medium", "slow", "slower", "veryslow"), default="medium")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--ffprobe", default="ffprobe")
-    parser.add_argument("--encoding-timeout", type=float, default=300)
+    parser.add_argument("--encoding-timeout", type=float, default=None,
+                        help="Optional encoding/verification deadline in seconds; unset means no deadline")
     return parser
 
 
@@ -145,9 +146,14 @@ def _frame_count(frames, duration, fps):
     if frames is not None and duration is not None:
         raise ValueError("frames and duration are mutually exclusive.")
     if frames is not None:
-        return _integer(frames, "frames", 2, 4097)
-    duration = 5 if duration is None else _number(duration, "duration", 0.001, 600)
-    return _integer(int(math.floor(duration * fps + 0.5)), "duration * fps", 2, 4097)
+        return _integer(frames, "frames", 2, 2**32 - 1)
+    duration = 5 if duration is None else duration
+    if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not math.isfinite(duration) or duration < 0.001:
+        raise ValueError("duration must be finite and at least 0.001 seconds.")
+    count = duration * fps
+    if not math.isfinite(count) or count > 2**32 - 1:
+        raise ValueError("duration * fps exceeds the 32-bit timeline frame range.")
+    return _integer(int(math.floor(count + 0.5)), "duration * fps", 2, 2**32 - 1)
 
 
 def plan_shots(args):
@@ -176,6 +182,8 @@ def plan_shots(args):
             raise ValueError(f"Shot {index + 1} has unknown fields or is not an object.")
         frames = _frame_count(source.get("frames", None if "duration" in source else args.frames),
                               source.get("duration", None if "frames" in source else args.duration), args.fps)
+        if frames > (2**32 - 1) - offset:
+            raise ValueError("Storyboard exceeds the 32-bit timeline frame range.")
         camera = source.get("camera", args.camera)
         motion = camera_prompt(camera)
         prompt = _text(source.get("prompt", args.prompt), "prompt")
@@ -239,7 +247,8 @@ def resolve_options(args):
     _integer(args.max_sequence_length, "max_sequence_length", 16, 512)
     _number(args.guidance_scale, "guidance_scale", 0, 100)
     _integer(args.video_crf, "video_crf", 0, 51)
-    _number(args.encoding_timeout, "encoding_timeout", 0.01, 86400)
+    if args.encoding_timeout is not None and (not math.isfinite(args.encoding_timeout) or args.encoding_timeout <= 0):
+        raise ValueError("encoding_timeout must be finite and positive when specified.")
     for name in ("decode_timestep", "decode_noise_scale", "image_cond_noise_scale"):
         _number(getattr(args, name), name, 0, 1)
     if args.device == "cpu" and args.offload in ("model", "sequential"):

@@ -545,6 +545,20 @@ class MossSingleFileRuntimeTests(unittest.TestCase):
                 with torch.no_grad():
                     accelerated = loaded(latent.to('mps'), 0.5, text.to('mps')).sample.cpu()
                 torch.testing.assert_close(accelerated, expected, rtol=0.005, atol=0.005)
+                # The automatically selected MPS path keeps all quantized
+                # transformer projections resident through repeated forwards.
+                with warnings.catch_warnings():
+                    warnings.simplefilter('ignore', RuntimeWarning)
+                    resident = single.load(checkpoint, root, torch.float32, storage='device-resident').to('mps')
+                self.assertEqual(resident._iild_single_file_loading['runtime_weights'], 'device-resident-int8-convrot')
+                resident_layers = [resident.get_submodule(name) for name in encoded]
+                self.assertTrue(all(layer._iild_int8.device.type == 'mps' for layer in resident_layers))
+                addresses = [layer._iild_int8.data_ptr() for layer in resident_layers]
+                with torch.no_grad():
+                    for _ in range(2):
+                        actual_resident = resident(latent.to('mps'), 0.5, text.to('mps')).sample.cpu()
+                        torch.testing.assert_close(actual_resident, expected, rtol=0.005, atol=0.005)
+                        self.assertEqual([layer._iild_int8.data_ptr() for layer in resident_layers], addresses)
             missing_scale = dict(weights)
             del missing_scale[prefix + 'qkv.weight_scale']
             save_file(missing_scale, str(checkpoint))
