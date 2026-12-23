@@ -1,5 +1,6 @@
 {
   "schema": 1,
   "video_duration": "unbounded-request-v1",
-  "auto_q8": "native-krea2-budget-v1"
+  "auto_q8": "native-krea2-budget-v1",
+  "native_sampling": "named-schedule-v4"
 }

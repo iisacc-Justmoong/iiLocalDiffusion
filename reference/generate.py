@@ -264,7 +264,7 @@ def select_backend(args, remaining: list[str]) -> str:
     if args._auto_moss:
         native_flags = {"--engine", "--model-info", "--components", "--model-type", "--decoder",
                         "--model-negative", "--embedded-guidance", "--sampling-shift", "--zsnr",
-                        "--sampler", "--startup-timeout"}
+                        "--sampler", "--native-sampler", "--native-scheduler", "--startup-timeout"}
         configured_flags = {'--' + key.replace('_', '-') for key, setting in config.items() if setting is not None}
         unsupported = sorted(flag for flag in flags | configured_flags if flag in native_flags
                              or flag.startswith(("--runtime-", "--text-encoder")))

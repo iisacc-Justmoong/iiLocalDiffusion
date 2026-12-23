@@ -148,7 +148,7 @@ struct NativeReferenceImage {
 struct NativeAdvancedControls {
     std::string sampler = "auto", scheduler = "auto";
     int clipSkip = 0; // Model default, not an unconditional first-layer skip.
-    float eta = 0;
+    float eta = 0; // Positive infinity uses the selected sampler's default.
     bool seamlessTiling = false;
     bool hires = true;
     float denoiseStrength = 0.25f;
@@ -188,6 +188,15 @@ IILD_EXPORT NativeGenerationResult generateNativeAdvancedImage(const NativeGener
     const NativeAdvancedControls &advanced, NativeComputeBackend backend,
     const std::atomic_bool &cancelled, const NativeProgressCallback &progress = {},
     const NativePreviewCallback &preview = {}, const std::shared_ptr<NativeExecutionControl> &control = {});
+// Prepare or generate through the resident engine with the same named controls.
+// The returned report owns the executed schedules. A supplied Q8 cache path
+// opts into the same derivative preparation as the existing resident Q8 API.
+IILD_EXPORT NativeImageExecution generateNativeAdvancedImageWithReport(const NativeGenerationRequest &request,
+    const NativeGenerationOptions &options, const NativeModelComponents &components,
+    const NativeAdvancedControls &advanced, const NativeSamplingControls &sampling,
+    NativeComputeBackend backend, const std::atomic_bool &cancelled, bool prepareOnly = false,
+    const NativeProgressCallback &progress = {}, const NativePreviewCallback &preview = {},
+    const std::shared_ptr<NativeExecutionControl> &control = {});
 struct NativeHiresUpscalerReport {
     std::string upscaler;
     std::vector<UpscalePass> passes;

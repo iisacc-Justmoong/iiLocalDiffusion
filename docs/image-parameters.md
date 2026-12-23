@@ -22,9 +22,11 @@ UI 레이블은 와이어 값이 아닙니다: `DPM++ 2M` 는 `dpmpp_2m`, `Karra
 
 ## 실행 경계
 
-`nativeParameterIssues(draft, desktopWorker, poseAvailable=false)` 은 구조적 유효성 검사나 엔진의 구조적 확인을 대체하는 것이 아닌 보수적인 기능 확인입니다. 적용된 포즈 컨트롤은 `poseDetector` 과 `poseModel` 를 요구하며, 호출자는 네이티브 포즈 가용성을 명시적으로 전달합니다. 레거시 워커는 포즈를 지원하지 않습니다. 현재 네이티브 라우트는 축당 4096까지 명시적인 차원, 단계, 시드, 부정적 프롬프트, CFG , 자동/오일러/휴엔 샘플링, VAE 및 LoRAs 를 명시적으로 허용합니다. `hiresFix`는 기본 활성화이며 명시적인 false를 존중합니다. 데스크톱 워커는 보간 업스케일러와 강도를 전달하고 학습 기반 `4x-ultra`는 거부합니다. 데스크톱 워커는 LoRA 하나를 노출하며, 프로세스 내 API 는 여러 개를 허용합니다. 애플리케이션은 추론 후 색상 프로필 변환 및 메타데이터 정책을 구현합니다.
+`nativeParameterIssues(draft, desktopWorker, poseAvailable=false)`는 호스팅 애플리케이션이 요청을 제출하기 전에 사용하는 보수적인 기능 검사이다. `desktopWorker=true`는 기존 데스크톱 요청 형식의 범위를 검사하며 자동·Euler·Heun 샘플링, RGB 보간, LoRA 하나를 포함한다. `hiresFix`의 기본값은 활성이고 호출자가 끌 수 있다. 포즈 컨트롤은 `poseDetector`, `poseModel`과 호출자가 확인한 네이티브 포즈 가용성을 요구한다. 색상 프로필과 메타데이터 정책은 애플리케이션이 구현한다.
 
-프로세스 내 `generateNativeAdvancedImage` 엔트리 포인트는 또한 원활한 X/Y 타일링, 모든 카탈로그 샘플러 및 스케줄러, CLIP 스킵 및 에타를 네이티브 C API 에 직접 연결합니다. `dpmpp_sde` 는 DPM ++ 2M SDE 를 선택하며, `ddim` 는 DDIM 후미부를 선택합니다. `normal` 는 이산 스케줄을 선택합니다. 자동은 로드된 모델에 대해 해결합니다. Hires 는 절반 크기의 기본 확산을 사용하고, 최근접/선형/이중 선형/Lanczos 픽셀 업스케일링을 사용하며, 선택된 노이즈 강도 ( 0 보다 커야 함) 로 두 번째 확산 단계를 수행합니다. 최종 요청된 차원은 여전히 정렬을 수행한 후 중앙 자르기 (center crop) 를 사용하며, 출력 리사이징은 절대 수행하지 않습니다. 별도의  `NativeAdvancedControls`  구조는 기존  ABI  레이아웃을 보존합니다. 엔트리 포인트는 항상  런타임 -resident 익명 모델 소스를 사용합니다. 프로세스 워커의 좁은 기능은 그대로 유지됩니다. 관리되는  `native-pixel-upscalers`  패치는 기존 엔진 열거형 값의 번호를 다시 매기지 않고  2  픽셀 공간 보간 모드를 추가합니다. 이 코드는 디코드, 보간,  RGB  클램프, 인코딩 및 정제를 수행하며, 잠재 공간 대체 또는 학습된  4x-Ultra 모델이 아닙니다. `NativePixelUpscalerTests` 는 실제 백엔드 수치 연산을 확인하고,  `NativeResultTests` 와 그 모바일 변형은 모든  4 C  API 모드를 확인합니다.
+프로세스 내 `generateNativeAdvancedImage`는 X/Y 타일링, 카탈로그의 샘플러·스케줄러, CLIP skip, eta와 여러 LoRA를 `NativeAdvancedControls`로 받는다. `dpmpp_sde`는 DPM++ 2M SDE, `ddim`은 DDIM Trailing, `normal`은 이산 스케줄이다. `generateNativeAdvancedImageWithReport`는 상주 모델에서 실행한 샘플링을 반환한다. 직접 CLI 또는 C ABI를 사용하는 데스크톱 호출자는 V4로 샘플러, 스케줄러, CLIP skip, eta 및 내장 Hires 보간 방식을 전달할 수 있다. [네이티브 샘플링 계약](backend-routing.md#native-sampling-and-reference-engines).
+
+Hires는 절반 크기의 기본 확산과 보정 패스를 사용한다. `nearest`, `bilinear`, `bicubic`, `lanczos`는 RGB 중간 이미지에서 보간한다. `latent`, `latent-nearest`, `latent-bicubic`은 잠재 공간에서 보간해 중간 VAE 왕복을 생략한다. 업스케일 뒤 선택된 강도에서 보정하고, 정렬된 최종 캔버스의 중앙을 잘라 요청 크기로 반환한다. `NativePixelUpscalerTests`는 디코더 경로의 보간을, `NativeRefinerSamplingTests`는 두 Hires 경로의 VAE 호출 수와 활성 보정 단계 수를 검사한다. `NativeResultTests` 및 모바일 변형은 V4 제어 입력, 모델 캐시 재사용과 실행 보고서를 검사한다.
 
 학습 기반 `4x-ultra` Hires에는 `upscalerModel`도 필요하다. 이는 표준 로컬 4x ESRGAN/RRDB 가중치이며 제품에서는 safetensors 또는 GGUF 형식이다. 모드 이름은 특정 공급자의 체크포인트를 뜻하지 않는다. 관리되는 `native-learned-upscaler` 패치는 기본 이미지 생성 전에 원본 전체를 익명 메모리에 즉시 적재하고 CPU 매개변수 저장소를 준비한다. 연산은 선택한 네이티브 백엔드를 따르며 Metal도 계속 사용할 수 있다. 준비된 실행기는 캐시된 확산 컨텍스트가 유지하며, 원본 버퍼는 기존의 명시적 해제 런타임 상주 풀에 속한다. 로딩/추론 실패 시 모델 다운로드·디스크 기반 대체 경로·보간 대체는 수행하지 않는다. 잘못된 배율이나 호환되지 않는 텐서 집합은 기본 샘플링 전에 실패한다. 원본 식별자는 캐시 무효화와 생성 후 원본 변경 검사에 참여한다.
 
@@ -175,3 +177,11 @@ Base 전용 ControlNet, IP-Adapter와 생성 확장은 형태가 다른 Refiner�
 이 모듈은 누락된 추론 알고리즘을 구현하지 않습니다. 호출자는 이제 모든 필드를 편집/저장할 수 있으며 나중에 보기 방향 매개변수 문서를 변경하지 않고도 추가 엔진을 연결할 수 있습니다. 익명 모델 상주 및 명시적 릴리스는 기존 네이티브 런타임에 의해 관리됩니다.
 
 검증: `cmake --build build --target ImageParametersTests` 다음에 `ctest --test-dir build -R '^ImageParametersTests$' --output-on-failure`가 옵니다.
+
+---
+
+수정: Codex (GPT-6) · 2026-12-22 12:25 KST · V4 생성 제어와 픽셀·잠재 공간 Hires 계약 반영
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-22T12:25:40+09:00 | 데스크톱 호출 형식, 네이티브 샘플링 카탈로그와 Hires 검증 범위를 갱신했다.

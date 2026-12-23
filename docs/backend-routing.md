@@ -138,6 +138,34 @@ SD1/2/XL 는 `--prediction-type epsilon|v_prediction` 를 지원합니다; 인�
 
 네이티브 정지 이미지 경로는 기본적으로 절반 크기 생성 뒤 Hires 보정을 수행하고 엔진 정렬 후 요청된 최종 크기로 자른다. Python의 `--no-hires-fix` 또는 C++ 컴포넌트의 `hires=false`는 명시적인 단일 패스를 선택한다. C V2/V3의 `hires` 값은 호출자가 지정하며 영으로 초기화된 구조체는 단일 패스다. 네이티브 워커에서 명시적인 `--hires-upscaler`와 `--hires-strength`는 보간 공급자와 보정 강도로 전달된다. 요청 가능한 출력은 축당 64~4096픽셀·8픽셀 배수이며 모델과 기기의 실제 메모리 성공을 보장하지 않는다. 지원되지 않는 편집, 인페인팅 및 RGBA /레이어 요청은 이미지/마스크 입력과 일치하는 Diffusers 파이프라인이 필요합니다; 이들은 아무런 알림 없이 텍스트로 이미지로 해석되지 않습니다.
 
+<a id="native-sampling-and-reference-engines"></a>
+
+## 참조 구현과 네이티브 생성 계약
+
+- DiffusionBee의 백엔드는 SD 1.x, SD 2.x, SDXL Base와 인페인팅·ControlNet 체크포인트를 모델 인터페이스에서 구분한다. 토큰화, 조건부 인코딩, 시작 latent, 시드, 디노이징, VAE 디코딩을 별도 단계로 구성한다. 같은 모델 구성과 가중치는 `ModelContainer`가 재사용한다. [모델 선택과 생성](https://github.com/divamgupta/diffusionbee-stable-diffusion-ui/blob/daf82f80e37b5a8c3e7b6caccedae09a3bf16dc5/backends/stable_diffusion/stable_diffusion/stable_diffusion.py), [가중치 재사용](https://github.com/divamgupta/diffusionbee-stable-diffusion-ui/blob/daf82f80e37b5a8c3e7b6caccedae09a3bf16dc5/backends/stable_diffusion/stable_diffusion/utils/model_interface.py).
+- reForge는 텐서 구조와 구성 요소 역할을 검사한 뒤 모델별 텍스트 인코더, VAE, 예측 방식 및 샘플링을 연결한다. 샘플러와 스케줄러를 따로 선택하며, 사용 가능한 메모리에 맞춰 조건부 연산과 모델 배치를 조정한다. Hires에서는 latent 보간과 픽셀 공간 보간을 선택할 수 있다. [모델 구조](https://github.com/Panchovix/stable-diffusion-webui-reForge/blob/a3e038316057aeb531222651858bcb08c80c9282/comfy/model_detection.py), [구성 요소 로더](https://github.com/Panchovix/stable-diffusion-webui-reForge/blob/a3e038316057aeb531222651858bcb08c80c9282/modules_forge/role_loader.py), [샘플러와 메모리 배치](https://github.com/Panchovix/stable-diffusion-webui-reForge/blob/a3e038316057aeb531222651858bcb08c80c9282/comfy/samplers.py), [모델 상주](https://github.com/Panchovix/stable-diffusion-webui-reForge/blob/a3e038316057aeb531222651858bcb08c80c9282/comfy/model_management.py), [Hires 처리](https://github.com/Panchovix/stable-diffusion-webui-reForge/blob/a3e038316057aeb531222651858bcb08c80c9282/modules/processing.py#L1714-L1859).
+- iiLocalDiffusion은 같은 UNet 이름 공간의 입력 채널과 교차 주의 차원을 조합해 SD1, SD2, SDXL Base 및 Refiner의 구조를 판별한다. 여러 UNet 이름 공간이 한 파일에 있으면 자동 판별에서 거부한다. 인페인팅 채널과 Refiner는 이미지·마스크 또는 초기 latent가 필요한 작업으로 구분한다. 변환용 2차원 텐서 기술자도 입력 채널을 확인할 수 있으며, 실행에 필요한 전체 텐서는 로더가 검사한다.
+- `--base-model` 또는 Civitai 사이드카가 `SD 2.0`·`SD 2.1`을 선언하면 기본값은 512픽셀과 `epsilon`이다. `SD 2.0 768`·`SD 2.1 768`은 768픽셀과 `v_prediction`을 사용한다. 명시적 생성 입력과 체크포인트의 예측 메타데이터가 기본값보다 우선한다. 변형 선언이 없는 SD2는 엔진의 자동 예측을 사용한다. [Stability AI의 SD2 추론 구성](https://github.com/Stability-AI/stablediffusion/blob/main/README.md).
+- SDXL v-prediction 체크포인트에 `v_pred`와 `ztsnr` 표식이 모두 있는 경우, 네이티브 엔진은 학습 알파 스케줄에 영 종단 SNR 보정을 적용한다. 시그마와 로그 시그마를 함께 갱신하고 종단에는 유한한 값을 사용한다. [reForge 모델별 예측 방식](https://github.com/Panchovix/stable-diffusion-webui-reForge/blob/a3e038316057aeb531222651858bcb08c80c9282/comfy/supported_models.py#L209-L242), [영 종단 SNR 보정](https://arxiv.org/abs/2305.08891).
+- SD3·FLUX.1의 CLIP/T5, FLUX.2·Z-Image·Qwen Image·Krea 2·Anima의 LLM, Chroma의 T5 등은 계열별 슬롯과 VAE 계약을 따른다. MOSS Image 및 명시적 Diffusers 모델은 해당 파이프라인을 사용한다. 선택 영역의 마스크와 이미지 조건은 [이미지 필터 생성 API](image-filter-generation.md)로 공급한다.
+- 네이티브 워커는 검증한 단일 체크포인트와 분리 가중치의 기술자를 세션에서 재사용한다. 파일 식별자, 심볼릭 링크 대상 또는 체크섬 검증 모드가 바뀌면 다시 검사한다. 샤드 인덱스는 각 샤드의 대응 관계와 신원을 확인한다. 샘플링 값을 변경해도 같은 가중치의 상주 컨텍스트를 재사용할 수 있다.
+
+### 샘플러, 스케줄러 및 Hires
+
+- `--native-sampler`는 `auto`, `euler`, `heun`, `euler_a`, `dpm2`, `dpmpp_2s_a`, `dpmpp_2m`, `dpmpp_sde`, `ddim`, `lms`를 받는다. `dpmpp_sde`는 DPM++ 2M SDE, `ddim`은 DDIM Trailing이다. `--native-scheduler`는 `auto`, `normal`, `karras`, `exponential`, `sgm_uniform`, `simple`, `beta`를 받는다. `normal`은 엔진의 이산 스케줄이다.
+- `--clip-skip 0`은 모델 기본 계층을 선택한다. `--eta`는 샘플러의 확률적 노이즈 양을 지정하며 생략 시 샘플러 기본값을 사용한다. SD1·SD2·SDXL의 `--sigmas`는 첫 패스의 내림차순 시그마 목록이다. 마지막 `0`은 생략할 수 있으며 단계 수를 함께 지정하면 활성 시그마 수와 일치해야 한다. 명시 스케줄러와 사용자 시그마 목록은 동시에 사용할 수 없다. Krea 2의 자동 스케줄은 기존 플로우 시프트 규칙을 사용한다.
+- Hires는 절반 크기의 기본 패스에 보정 패스를 더한다. `--hires-upscaler latent`, `latent-nearest`, `latent-bicubic`은 잠재 공간에서 보간해 중간 VAE 디코딩과 재인코딩을 생략한다. 기본 `lanczos`는 픽셀 공간에서 보간한다. 보정 스케줄은 선택한 활성 스텝 수에 맞춰 끝 구간을 선택한다. 아주 낮은 강도에서 요청할 수 있는 스케줄 길이도 학습 스케줄 크기로 제한된다. 이전 단계 계산의 경계에서는 같은 시드로 생성해도 픽셀이 달라질 수 있다.
+- C++의 `generateNativeAdvancedImageWithReport`와 C의 `iild_native_generate_v4`는 명시적 샘플링 설정과 실행 보고서를 제공한다. V4 워커는 이미지별 `performance.resolved_sampling`에 실제 샘플러, 스케줄러, 시드, 기본 크기, 캔버스 크기와 시그마를 기록한다. Hires가 실행되면 보정 시그마와 단계도 기록한다. 설치된 `iild-generate.capabilities.json`의 `native_sampling` 값 `named-schedule-v4`로 기능을 확인할 수 있다.
+
+```sh
+iild-generate --model-path /models/sdxl.safetensors --engine native \
+  --prompt 'A cabin beside a lake' --seed 123 \
+  --native-sampler dpmpp_2m --native-scheduler karras \
+  --clip-skip 2 --hires-upscaler latent --print-config
+```
+
+macOS arm64에서는 전체 CTest 224개 중 222개가 기본 환경에서 통과했다. 조건부 GGUF 합성 로더 검사는 고정 의존성 `gguf==0.19.0`으로, ControlNet 사전 검사는 명시적으로 지정한 로컬 리소스 카탈로그와 `header` 모드로 각각 통과했다. 합성 엔진 검사에서 RGB와 latent Hires 모두 128×128 출력과 보정 2단계를 반환했으며, latent 모드는 이미지당 VAE 디코딩 1회와 인코딩 1회를 줄였다. 별도 설치 디렉터리의 `iild-generate`도 샘플러, 스케줄러, CLIP skip, latent 보간과 시드를 JSON 재실행에서 보존했다. 실제 가중치별 실행 속도와 출력 품질은 별도 측정 대상이다.
+
 <a id="pipeline-packages-and-output-publication"></a>
 
 ## 파이프라인 패키지 및 출력 게시
@@ -170,3 +198,11 @@ SD1/2/XL 는 `--prediction-type epsilon|v_prediction` 를 지원합니다; 인�
 MOSS 자동 라우팅은 확장자보다 파일 내용과 검증된 텐서 형상을 우선한다. 이름이 바뀐 safetensors와 PyTorch 체크포인트도 같은 MOSS Diffusers 경로로 선택하되 PyTorch는 안전한 weights-only 메타 검사를 거친다. 명시적인 백엔드 선택은 유지하며 GGUF는 safetensors로 취급하지 않는다. GGUF에 로컬 `model_config`를 제공한 요청은 CLI와 JSON 설정 모두 Diffusers 변환기 로더를 선택하며, 선언된 변환기 폴더의 GGUF를 직접 선택하면 상위 파이프라인 설정을 찾고, 해당 구조가 없는 기존 자동 요청은 네이티브 선택을 유지한다. 레거시 체크포인트의 전경 준비 단계에서는 대용량 변환을 시작하지 않고 생성 작업까지 미룬다. 형식 판별과 라우팅은 실제 추론 성공의 증거가 아니다.
 
 워커는 C++가 판별한 내장 이미지 패키지의 구성 요소와 원본 경로를 보존한다. MOSS 변환기는 자동 선택 또는 명시적 Diffusers 경로로, Anima 변환기는 로컬 네이티브 경로로 보내며 필요한 구성 요소만 체크섬을 확인해 작업 캐시에 복원한다. CLI 또는 설정 파일에 명시된 구성 요소가 우선한다. 원본 파일의 식별자가 준비 또는 생성 중 바뀌면 출력 게시 전에 실패한다. `--inspect-model`은 인덱스와 구성 요소 경로를 보고하고, 패키지의 `--print-config`·`--validate-only` 및 전경 준비는 대용량 복원을 시작하지 않는다. 자동 MOSS 라우팅과 명시적 Diffusers 경로 모두 `--config`를 지원하며 CLI 값이 우선한다. C 인터페이스의 취소와 워커 진행률을 검사하며, 합성 패키지의 첫 작업 실패 후 다음 작업이 이어지는지 대체 엔진으로 검증한다. 이 검사는 사전 학습 모델의 실행이나 모든 형식의 호환성을 보증하지 않는다.
+
+---
+
+수정: Codex (GPT-6) · 2026-12-22 12:25 KST · 참조 구현, 모델 호환성, 네이티브 V4 샘플링과 Hires 검증 기록
+
+## 작성·변경 기록
+
+- 변경: Codex | 2026-12-22T12:25:40+09:00 | DiffusionBee와 reForge를 대조한 생성 계약과 검증 범위를 추가했다.

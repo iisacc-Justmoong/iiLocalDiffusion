@@ -293,6 +293,18 @@ class DownloadedModelTests(unittest.TestCase):
             downloaded_model.inspect_downloaded_model(self.safetensors(
                 shapes, {"prediction_type": "epsilon"}, name="conflict.safetensors"))
 
+    def test_unet_tensor_evidence_must_share_one_namespace(self):
+        cross = "input_blocks.2.1.transformer_blocks.0.attn2.to_k.weight"
+        mixed = {"model.diffusion_model.input_blocks.0.0.weight": [1, 4, 1, 1],
+                 "diffusion_model." + cross: [1, 2048]}
+        found = downloaded_model.inspect_downloaded_model(self.safetensors(mixed))
+        self.assertIsNone(found["architecture"])
+        self.assertNotIn("backend_plan", found)
+        multiple = dict(mixed, **{"model.diffusion_model." + cross: [1, 768],
+                                   "diffusion_model.input_blocks.0.0.weight": [1, 4, 1, 1]})
+        with self.assertRaisesRegex(ValueError, "Multiple UNet"):
+            downloaded_model.inspect_downloaded_model(self.safetensors(multiple, name="multiple.safetensors"))
+
     def test_anima_denoiser_and_vae_remain_distinct(self):
         found = downloaded_model.inspect_downloaded_model(self.safetensors({
             "llm_adapter.blocks.0.cross_attn.q_proj.weight": [2, 2],

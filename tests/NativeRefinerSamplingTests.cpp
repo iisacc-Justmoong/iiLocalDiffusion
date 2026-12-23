@@ -603,6 +603,52 @@ void generation(ggml_backend_t backend) {
     }
 }
 
+void hires_schedule_and_vae(ggml_backend_t backend) {
+    StableDiffusionGGML engine;
+    initialize(engine, backend, false);
+    engine.denoiser = std::make_shared<CompVisVDenoiser>();
+    require(engine.refresh_compvis_denoiser_sigmas(), "Default SDXL noise schedule failed");
+    const auto &denoiser = static_cast<const CompVisVDenoiser &>(*engine.denoiser);
+    const float first = denoiser.sigmas[0], last = denoiser.sigmas[TIMESTEPS - 1];
+    require(engine.refresh_compvis_denoiser_sigmas(true) && denoiser.sigmas[0] == first
+        && denoiser.sigmas[TIMESTEPS - 1] > last && std::isfinite(denoiser.log_sigmas[TIMESTEPS - 1]),
+        "Zero-terminal SNR did not update the denoiser's sigma and timestep lookup grid");
+    auto vae = std::make_shared<ProbeVAE>(backend);
+    engine.first_stage_model = vae;
+    sd_ctx_t context{&engine};
+    sd_img_gen_params_t params;
+    sd_img_gen_params_init(&params);
+    params.prompt = "positive";
+    params.negative_prompt = "negative";
+    params.width = params.height = 64;
+    params.seed = 42;
+    params.sample_params.sample_steps = 4;
+    params.sample_params.sample_method = EULER_SAMPLE_METHOD;
+    params.sample_params.scheduler = KARRAS_SCHEDULER;
+    params.sample_params.guidance.txt_cfg = 2.f;
+    params.hires.enabled = true;
+    params.hires.denoising_strength = .5f;
+    params.hires.steps = 2;
+    params.hires.target_width = params.hires.target_height = 128;
+    for (const auto upscaler : {SD_HIRES_UPSCALER_LANCZOS, SD_HIRES_UPSCALER_LATENT_BICUBIC}) {
+        params.hires.upscaler = upscaler;
+        vae->encodes = vae->decodes = 0;
+        sd_image_t *images = nullptr;
+        int count = 0, hires_steps = 0;
+        iild_set_image_report_callback([](const IildResolvedImageParameters *report, void *opaque) {
+            if (report->phase == 1) *static_cast<int *>(opaque) = report->sigmasCount - 1;
+        }, &hires_steps);
+        const bool generated = generate_image(&context, &params, &images, &count);
+        iild_set_image_report_callback(nullptr, nullptr);
+        const bool shape = images && count == 1 && images[0].width == 128 && images[0].height == 128;
+        free_sd_images(images, count);
+        require(generated && shape && hires_steps == 2, "Hires did not execute the requested active schedule");
+        const bool pixel = upscaler == SD_HIRES_UPSCALER_LANCZOS;
+        require(vae->encodes == int(pixel) && vae->decodes == 1 + int(pixel),
+            "Latent Hires performed an intermediate VAE round trip");
+    }
+}
+
 int main() {
     try {
         // Exercise the real engine getter, without pretrained weight loading.
@@ -630,6 +676,7 @@ int main() {
         indexed_ip_preparation(backend.get());
         multi_control(backend.get());
         generation(backend.get());
+        hires_schedule_and_vae(backend.get());
         std::cout << "Refiner sampler contracts passed\n";
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
 }

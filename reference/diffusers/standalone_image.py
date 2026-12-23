@@ -24,7 +24,9 @@ DEFAULT_OUTPUT_DIRECTORY = OUTPUT_DIRECTORY / "standalone-image"
 
 
 def build_parser():
-    parser = generate.build_parser()
+    from native_image import LATENT_UPSCALERS, NATIVE_SAMPLERS, NATIVE_SCHEDULERS
+    from hires_options import HIRES_UPSCALERS
+    parser = generate.build_parser(hires_upscalers=(*HIRES_UPSCALERS, *LATENT_UPSCALERS))
     parser.description = __doc__
     parser.add_argument("--output-dir", type=Path, help="Empty output directory for images and generation.json")
     parser.add_argument("--work-dir", type=Path, help="Empty caller-owned directory for the resolved request")
@@ -35,7 +37,10 @@ def build_parser():
     parser.add_argument("--embedded-guidance", type=float, help="Distilled guidance for native flow models (separate from CFG)")
     from krea2_contract import add_options
     add_options(parser)
-    parser.add_argument("--native-sampler", choices=("auto", "euler", "heun"), default="auto")
+    parser.add_argument("--native-sampler", choices=NATIVE_SAMPLERS, default="auto",
+                        help="Native denoising algorithm; auto uses the model default")
+    parser.add_argument("--native-scheduler", choices=NATIVE_SCHEDULERS, default="auto",
+                        help="Native noise schedule; auto uses the model and sampler defaults")
     # Accept previous desktop callers while removing the server cold-start requirement.
     parser.add_argument("--startup-timeout", type=float, help=argparse.SUPPRESS)
     return parser
@@ -59,7 +64,11 @@ def resolve_arguments(args):
     execution_inspection = inspection
     args.model_conversion = None
     from backend_registry import PROFILES
+    from native_image import LATENT_UPSCALERS
+    native_sampling = (args.native_sampler != 'auto' or args.native_scheduler != 'auto'
+                       or args.hires_upscaler in LATENT_UPSCALERS)
     native = (args.engine == "native" or bool(args.components)
+              or (args.engine == "auto" and native_sampling)
               or (args.engine == "auto" and inspection.get("architecture") in PROFILES
                   and inspection.get("architecture") not in ("sd1", "sdxl") and not args.model_config))
     if inspection.get('format') == 'safetensors-index':
@@ -100,7 +109,7 @@ def resolve_arguments(args):
     if native:
         from native_image import resolve_arguments as resolve_native
         return resolve_native(args, execution_inspection)
-    if args.krea2_variant != 'auto' or args.krea2_mu is not None or args.native_sampler != 'auto':
+    if args.krea2_variant != 'auto' or args.krea2_mu is not None or native_sampling:
         raise ValueError('Krea 2 / native sampling controls require their matching backend.')
     if selected is None:
         selected, inspection = inspect_checkpoint(original_model, args.base_model, args.model_info)

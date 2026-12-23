@@ -1,0 +1,46 @@
+--- a/src/stable-diffusion.cpp
++++ b/src/stable-diffusion.cpp
+@@ -6122,31 +6122,21 @@
+         return custom_sigmas;
+     }
+ 
+-    int effective_steps = hires.steps > 0 ? hires.steps : default_steps;
+-    effective_steps     = std::max(1, effective_steps);
+-
+-    // sd-webui behavior: scale up total steps so trimming by denoising_strength yields exactly hires_steps effective steps,
+-    // unlike img2img which trims from a fixed step count.
+-    int scheduler_steps = static_cast<int>(effective_steps / hires.denoising_strength);
+-    scheduler_steps     = std::max(1, scheduler_steps);
+-
+-    scheduler_t scheduler     = resolve_scheduler(sd_ctx,
+-                                                  sample_params.scheduler,
+-                                                  sample_method);
+-    std::vector<float> sigmas = sd_ctx->sd->denoiser->get_sigmas(scheduler_steps,
+-                                                                 sample_seq_len,
+-                                                                 scheduler,
+-                                                                 sd_ctx->sd->version,
+-                                                                 sample_params.extra_sample_args);
+-    size_t t_enc              = static_cast<size_t>(scheduler_steps * hires.denoising_strength);
+-    if (t_enc >= static_cast<size_t>(scheduler_steps)) {
+-        t_enc = static_cast<size_t>(scheduler_steps) - 1;
+-    }
++    const int active_steps = std::max(1, hires.steps > 0 ? hires.steps : default_steps);
++    const int scheduler_steps = iiLocalDiffusion::native_detail::hiresScheduleLength(
++        active_steps, hires.denoising_strength, TIMESTEPS);
++    const auto scheduler = resolve_scheduler(sd_ctx, sample_params.scheduler, sample_method);
++    const auto sigmas = sd_ctx->sd->denoiser->get_sigmas(scheduler_steps,
++                                                       sample_seq_len,
++                                                       scheduler,
++                                                       sd_ctx->sd->version,
++                                                       sample_params.extra_sample_args);
+     if (scheduler_steps_out != nullptr) {
+         *scheduler_steps_out = scheduler_steps;
+     }
+-    return std::vector<float>(sigmas.begin() + scheduler_steps - static_cast<int>(t_enc) - 1,
+-                              sigmas.end());
++    // A schedule contains one more boundary than its number of solver steps.
++    const auto count = std::min(sigmas.size(), static_cast<size_t>(active_steps) + 1);
++    return std::vector<float>(sigmas.end() - count, sigmas.end());
+ }
+ 
+ SD_API bool sd_ctx_can_refine(const sd_ctx_t* base, const sd_ctx_t* refiner) {

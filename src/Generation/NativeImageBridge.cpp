@@ -14,15 +14,46 @@ struct iild_native_result_v1 {
     std::string metadata;
 };
 
+// Result metadata comes from the engine callback, after alignment and sigma
+// resolution. All strings and arrays are copied into the JSON result.
+static json_object *resolvedSampling(const iiLocalDiffusion::NativeImageStageSettings &stage)
+{
+    const auto array = [](const std::vector<float> &values) {
+        auto *result = json_object_new_array_ext(static_cast<int>(values.size()));
+        for (float value : values) json_object_array_add(result, json_object_new_double(value));
+        return result;
+    };
+    auto *result = json_object_new_object();
+    json_object_object_add(result, "sampler", json_object_new_string(stage.samplerName.c_str()));
+    json_object_object_add(result, "scheduler", json_object_new_string(stage.schedulerName.c_str()));
+    json_object_object_add(result, "seed", json_object_new_int64(stage.seed));
+    json_object_object_add(result, "steps", json_object_new_int(stage.steps));
+    json_object_object_add(result, "base_width", json_object_new_int(stage.baseWidth));
+    json_object_object_add(result, "base_height", json_object_new_int(stage.baseHeight));
+    json_object_object_add(result, "canvas_width", json_object_new_int(stage.canvasWidth));
+    json_object_object_add(result, "canvas_height", json_object_new_int(stage.canvasHeight));
+    json_object_object_add(result, "sigmas", array(stage.sigmas));
+    if (stage.hiresResolved) {
+        json_object_object_add(result, "hires_upscaler", json_object_new_string(stage.hiresUpscalerName.c_str()));
+        json_object_object_add(result, "hires_strength", json_object_new_double(stage.hiresStrength));
+        json_object_object_add(result, "hires_steps", json_object_new_int(stage.hiresSteps));
+        json_object_object_add(result, "hires_scheduler_steps", json_object_new_int(stage.hiresSchedulerSteps));
+        json_object_object_add(result, "hires_sigmas", array(stage.hiresSigmas));
+    }
+    return result;
+}
+
 static iild_native_result_v1 *generate(const iild_native_request_v1 *input,
     iild_native_progress_v1 callback, iild_native_preview_v1 previewCallback, void *user,
     const iild_native_request_v2 *extended = nullptr, const iild_native_request_v3 *controlled = nullptr,
-    const iild_native_hires_request_v1 *hires = nullptr, const char *q8CacheDirectory = nullptr)
+    const iild_native_hires_request_v1 *hires = nullptr, const char *q8CacheDirectory = nullptr,
+    const iild_native_request_v4 *named = nullptr)
 {
     try {
         iiLocalDiffusion::native_detail::lastNativeTrace().path.clear();
         iiLocalDiffusion::native_detail::lastNativeTrace().elapsedMs = 0;
         auto result = std::make_unique<iild_native_result_v1>();
+        iiLocalDiffusion::NativeImageReport executionReport;
         try {
             if (!input || input->size != sizeof(*input) || !input->model || !input->prompt
                 || input->lora_count > 128 || (input->lora_count && !input->loras)
@@ -37,7 +68,7 @@ static iild_native_result_v1 *generate(const iild_native_request_v1 *input,
             request.width = input->width; request.height = input->height; request.steps = input->steps;
             request.seed = input->seed;
             if (q8CacheDirectory) {
-                if (!*q8CacheDirectory || !controlled)
+                if (!*q8CacheDirectory || (!controlled && !named))
                     throw std::invalid_argument("A Q8 request needs an absolute cache directory and sampling controls.");
                 request.q8CacheDirectory = q8CacheDirectory;
             }
@@ -84,7 +115,28 @@ static iild_native_result_v1 *generate(const iild_native_request_v1 *input,
                         sampling.customSigmas.assign(controlled->sigmas, controlled->sigmas + controlled->sigma_count);
                 }
                 const auto backend = extended->cpu ? iiLocalDiffusion::NativeComputeBackend::Cpu : iiLocalDiffusion::NativeComputeBackend::Automatic;
-                if (hires) {
+                if (named) {
+                    if (named->sigma_count > 1001 || (named->sigma_count && !named->sigmas)
+                        || (!components.hires && named->hires_upscaler))
+                        throw std::invalid_argument("Invalid native V4 sampling or Hires controls.");
+                    iiLocalDiffusion::NativeAdvancedControls advanced;
+                    if (named->sampler) advanced.sampler = named->sampler;
+                    if (named->scheduler) advanced.scheduler = named->scheduler;
+                    advanced.clipSkip = named->clip_skip;
+                    advanced.eta = named->eta;
+                    advanced.hires = components.hires;
+                    if (advanced.hires) {
+                        if (named->hires_upscaler) advanced.upscaler = named->hires_upscaler;
+                        advanced.denoiseStrength = named->hires_strength;
+                    }
+                    sampling.flowShift = named->flow_shift;
+                    if (named->sigma_count)
+                        sampling.customSigmas.assign(named->sigmas, named->sigmas + named->sigma_count);
+                    auto execution = iiLocalDiffusion::generateNativeAdvancedImageWithReport(request, options,
+                        components, advanced, sampling, backend, cancelled, input->prepare_only != 0, progress, preview);
+                    result->image = std::move(execution.image);
+                    executionReport = std::move(execution.report);
+                } else if (hires) {
                     if (!components.hires || input->prepare_only)
                         throw std::invalid_argument("Hires provider requires generation with Hires enabled.");
                     const auto &configured=hires->upscaler;
@@ -122,6 +174,9 @@ static iild_native_result_v1 *generate(const iild_native_request_v1 *input,
         field("q8_disk_cache_hit", json_object_new_boolean(value.diskCacheHit));
         field("q8_model_bytes", json_object_new_uint64(value.q8CacheUsed ? value.modelBytes : 0));
         field("q8_preparation_ms", json_object_new_double(value.preparationMilliseconds));
+        if (value.error.empty() && !value.cancelled && !executionReport.stages.empty()
+            && executionReport.stages.front().resolved)
+            field("resolved_sampling", resolvedSampling(executionReport.stages.front()));
         field("weight_storage", json_object_new_string("anonymous"));
         field("weight_lifetime", json_object_new_string("runtime"));
         field("telemetry_path", json_object_new_string(iiLocalDiffusion::native_detail::lastNativeTrace().path.c_str()));
@@ -180,6 +235,12 @@ iild_native_result_v1 *iild_native_generate_v3(const iild_native_request_v3 *inp
     iild_native_progress_v1 callback, iild_native_preview_v1 preview, void *user) {
     if (!input || input->size != sizeof(*input)) return generate(nullptr, callback, preview, user);
     return generate(&input->image.image, callback, preview, user, &input->image, input);
+}
+iild_native_result_v1 *iild_native_generate_v4(const iild_native_request_v4 *input,
+    iild_native_progress_v1 callback, iild_native_preview_v1 preview, void *user) {
+    if (!input || input->size != sizeof(*input)) return generate(nullptr, callback, preview, user);
+    return generate(&input->image.image, callback, preview, user, &input->image, nullptr, nullptr,
+        input->q8_cache_directory, input);
 }
 iild_native_result_v1 *iild_native_generate_hires_v1(const iild_native_hires_request_v1 *input,
     iild_native_progress_v1 callback, iild_native_preview_v1 preview, void *user) {

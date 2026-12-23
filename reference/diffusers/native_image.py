@@ -19,8 +19,8 @@ from types import SimpleNamespace
 from generation_output import protect_model_inputs, resolve_output_paths, write_png
 from generate import write_json_atomically
 from generation_seed import resolve_seed
-from hires_options import hires_enabled
-from inference_session import cached_pipeline, is_preparing, record_execution, verify_pipeline_sources
+from hires_options import HIRES_UPSCALERS, hires_enabled
+from inference_session import cached_configuration, cached_pipeline, is_preparing, record_execution, verify_pipeline_sources
 from lora import resolve_lora_selection
 from weight_files import file_sha256, verify_weight_file
 from backend_registry import plan_native, family
@@ -28,6 +28,10 @@ from resource_paths import OUTPUT_DIRECTORY
 from native_upscaler import NativeUpscaler, Options as UpscaleOptions, _RequestV3 as UpscaleRequestV3
 
 DEFAULT_OUTPUT = OUTPUT_DIRECTORY / "native/image.png"
+LEGACY_SAMPLERS = {"auto": 0, "euler": 1, "heun": 2}
+NATIVE_SAMPLERS = (*LEGACY_SAMPLERS, "euler_a", "dpm2", "dpmpp_2s_a", "dpmpp_2m", "dpmpp_sde", "ddim", "lms")
+NATIVE_SCHEDULERS = ("auto", "normal", "karras", "exponential", "sgm_uniform", "simple", "beta")
+LATENT_UPSCALERS = ("latent", "latent-nearest", "latent-bicubic")
 
 
 class LoRA(C.Structure):
@@ -53,6 +57,15 @@ class RequestV2(C.Structure):
 class RequestV3(C.Structure):
     _fields_ = [("size", C.c_size_t), ("image", RequestV2), ("sampler", C.c_int32),
                 ("flow_shift", C.c_float), ("sigmas", C.POINTER(C.c_float)), ("sigma_count", C.c_size_t)]
+
+
+class RequestV4(C.Structure):
+    _fields_ = [("size", C.c_size_t), ("image", RequestV2),
+                ("sampler", C.c_char_p), ("scheduler", C.c_char_p), ("clip_skip", C.c_int32),
+                ("eta", C.c_float), ("flow_shift", C.c_float),
+                ("sigmas", C.POINTER(C.c_float)), ("sigma_count", C.c_size_t),
+                ("hires_upscaler", C.c_char_p), ("hires_strength", C.c_float),
+                ("q8_cache_directory", C.c_char_p)]
 
 
 class RequestHires(C.Structure):
@@ -238,7 +251,23 @@ class NativeEngine:
             extended = RequestV2(C.sizeof(RequestV2), request, *paths, args.guidance_scale,
                                  args.embedded_guidance, use_hires, args.device == "cpu",
                                  {"auto": 0, "epsilon": 1, "v_prediction": 2}[args.prediction_type])
-            if getattr(args, "native_v3", False) or hires_upscaler is not None or q8_directory is not None:
+            if getattr(args, "native_v4", False):
+                if hires_upscaler is not None:
+                    raise ValueError("Native V4 takes a built-in Hires upscaler name.")
+                try:
+                    function = self.library.iild_native_generate_v4
+                except AttributeError as error:
+                    raise RuntimeError("These generation controls require native SDK V4. Reinstall iiLocalDiffusion.") from error
+                function.argtypes = [C.POINTER(RequestV4), Progress, Preview, C.c_void_p]
+                function.restype = C.c_void_p
+                sigmas = (C.c_float * len(args.native_sigmas))(*args.native_sigmas)
+                controlled = RequestV4(C.sizeof(RequestV4), extended, args.native_sampler.encode(),
+                    args.native_scheduler.encode(), args.clip_skip or 0,
+                    args.native_eta if args.native_eta is not None else math.inf, args.native_flow_shift,
+                    sigmas, len(sigmas), (args.hires_upscaler or "lanczos").encode() if use_hires else None,
+                    args.hires_denoising_strength or .35, os.fsencode(q8_directory) if q8_directory is not None else None)
+                handle = function(C.byref(controlled), callback, preview_callback, None)
+            elif getattr(args, "native_v3", False) or hires_upscaler is not None or q8_directory is not None:
                 try:
                     if q8_directory is not None:
                         function = (self.library.iild_native_generate_hires_q8_v1 if hires_upscaler is not None
@@ -255,7 +284,7 @@ class NativeEngine:
                 values = args.native_sigmas if explicit_sampling else []
                 sigmas = (C.c_float * len(values))(*values)
                 controlled = RequestV3(C.sizeof(RequestV3), extended,
-                    {"auto": 0, "euler": 1, "heun": 2}[args.native_sampler] if explicit_sampling else 0,
+                    LEGACY_SAMPLERS[args.native_sampler] if explicit_sampling else 0,
                     args.native_flow_shift if explicit_sampling else math.inf, sigmas, len(sigmas))
                 if hires_upscaler is not None:
                     chosen = hires_upscaler._bridge_request(hires_options if hires_options is not None else UpscaleOptions())
@@ -292,21 +321,33 @@ class NativeEngine:
 def native_weight(source, argument):
     from downloaded_model import _safetensors, _gguf, model_container_format
     from weight_files import IndexedWeightFile, LocalWeightFile, model_content_sha256, file_signature
-    from model_sources import local_model_path
     logical = Path(os.path.abspath(os.path.expanduser(os.fspath(source))))
-    path = local_model_path(logical)
     container = model_container_format(logical)
-    if container == "safetensors":
-        _safetensors(path)
-    elif container == "gguf":
-        _gguf(path)
-    elif container == 'safetensors-index':
+    if container in ("safetensors", "gguf"):
+        from weight_files import metadata_model_validation
+        inspect = _safetensors if container == "safetensors" else _gguf
+
+        def read():
+            before = file_signature(logical)
+            path = Path(before[0])
+            inspect(path)
+            digest = model_content_sha256(path)
+            if file_signature(logical) != before:
+                raise RuntimeError(f'Local {argument} changed during inspection.')
+            return LocalWeightFile(str(logical), str(path), digest, before[3], before)
+
+        # A resident request can reuse a verified descriptor. The logical
+        # signature includes its resolved target, and hash policy is part of
+        # the key so metadata-only work never satisfies a checksum request.
+        return cached_configuration(("native-weight", str(logical), container, metadata_model_validation()),
+                                    [logical], read)
+    if container == 'safetensors-index':
         from image_package import inspect_sharded_index, sharded_index_paths
-        initial = file_signature(path)
-        paths = [Path(item) for item in sharded_index_paths(path)]
+        initial = file_signature(logical)
+        paths = [Path(item) for item in sharded_index_paths(logical)]
         signatures = [file_signature(item) for item in paths]
-        report = inspect_sharded_index(path)
-        if file_signature(path) != initial or [file_signature(item) for item in paths] != signatures:
+        report = inspect_sharded_index(logical)
+        if file_signature(logical) != initial or [file_signature(item) for item in paths] != signatures:
             raise RuntimeError(f'Local {argument} shard index changed during inspection.')
         reported = report['shards']
         resolved_index = logical.resolve(strict=True)
@@ -323,14 +364,11 @@ def native_weight(source, argument):
                 raise RuntimeError(f'Local {argument} shard changed during inspection: {shard}')
             shards.append(LocalWeightFile(str(shard), str(resolved_shard), digest, resolved_shard.stat().st_size, before))
         digest = model_content_sha256(resolved_index)
-        if file_signature(path) != initial or [file_signature(item) for item in paths] != signatures:
+        if file_signature(logical) != initial or [file_signature(item) for item in paths] != signatures:
             raise RuntimeError(f'Local {argument} shard index changed during inspection.')
         return IndexedWeightFile(str(logical), str(resolved_index), digest,
                                  resolved_index.stat().st_size, initial, tuple(shards))
-    else:
-        raise ValueError(f"{argument} requires safetensors or GGUF weights.")
-    return LocalWeightFile(str(logical), str(path), model_content_sha256(path),
-                           path.stat().st_size, file_signature(path))
+    raise ValueError(f"{argument} requires safetensors or GGUF weights.")
 
 
 def automatic_q8_cache(args, engine):
@@ -400,8 +438,12 @@ def resolve_arguments(args, inspection):
                          + ". Supply matching local weight files through --components.")
     args.components = args.native_plan["components"]
     args.architecture = inspection["architecture"]
-    if args.prediction_type == "auto" and inspection.get("prediction_type") in ("epsilon", "v_prediction"):
-        args.prediction_type = inspection["prediction_type"]
+    if args.prediction_type == "auto":
+        prediction = args.native_plan["defaults"]["prediction_type"]
+        # The engine derives the specific flow formulation from its loaded
+        # architecture. A generic flow marker is evidence, not a V2 override.
+        if prediction != "flow_prediction" or args.architecture in ("sd1", "sd2", "sdxl"):
+            args.prediction_type = prediction
     if args.prediction_type not in ("auto", "epsilon", "v_prediction"):
         raise ValueError("Native prediction type must be auto, epsilon or v_prediction.")
     if args.prediction_type != "auto" and args.architecture not in ("sd1", "sd2", "sdxl"):
@@ -415,14 +457,15 @@ def resolve_arguments(args, inspection):
                  "steps", "seed", "num_images", "seed_stride", "default_modifiers", "generation_resources",
                  "lora", "lora_scale", "lora_weight_name", "progress", "png_compress_level", "png_optimize", "overwrite",
                  "local_files_only", "engine", "components", "vae", "guidance_scale", "embedded_guidance", "prediction_type",
-                 "krea2_variant", "krea2_mu", "native_sampler", "sigmas", "hires_fix", "hires_upscaler", "hires_denoising_strength"}
+                 "krea2_variant", "krea2_mu", "native_sampler", "native_scheduler", "clip_skip", "eta",
+                 "sigmas", "hires_fix", "hires_upscaler", "hires_denoising_strength"}
     unsupported = set(args._provided) - supported
     if unsupported:
         raise ValueError("Native image inference does not support these overrides: " + ", ".join("--" + name.replace("_", "-") for name in sorted(unsupported)))
     args.hires_fix = hires_enabled(getattr(args, "hires_fix", None))
     if not args.hires_fix and (args.hires_upscaler is not None or args.hires_denoising_strength is not None):
         raise ValueError("Hires upscaler and strength require Hires Fix to be enabled.")
-    if args.hires_upscaler is not None and args.hires_upscaler not in ("nearest", "bilinear", "bicubic", "lanczos"):
+    if args.hires_upscaler is not None and args.hires_upscaler not in (*HIRES_UPSCALERS, *LATENT_UPSCALERS):
         raise ValueError("Unsupported native Hires upscaler.")
     if args.hires_denoising_strength is not None and (isinstance(args.hires_denoising_strength, bool)
             or not isinstance(args.hires_denoising_strength, (int, float))
@@ -432,12 +475,22 @@ def resolve_arguments(args, inspection):
         raise ValueError("Native inference uses --device auto or cpu.")
     if not args.local_files_only:
         raise ValueError("Native inference requires local model files.")
+    if args.clip_skip is not None and (type(args.clip_skip) is not int or not 0 <= args.clip_skip <= 12):
+        raise ValueError("Native CLIP skip must be an integer in [0,12].")
+    args.native_eta = args.eta if "eta" in args._provided else None
+    if args.native_eta is not None and not (0 <= args.native_eta <= 1):
+        raise ValueError("Native eta must be finite and in [0,1].")
+    if args.native_scheduler != "auto" and args.sigmas is not None:
+        raise ValueError("Choose a native scheduler or custom sigmas.")
     defaults = dict(args.native_plan["defaults"])
     args.krea2 = None
     args.native_sigmas = []
     args.native_flow_shift = float('inf')
-    args.native_v3 = args.architecture == 'krea2' or args.native_sampler != 'auto'
-    if args.native_v3:
+    args.native_v3 = args.architecture == 'krea2' or args.native_sampler != 'auto' or args.sigmas is not None
+    args.native_v4 = (args.native_sampler not in LEGACY_SAMPLERS or args.native_scheduler != "auto"
+                      or args.clip_skip is not None or args.native_eta is not None
+                      or args.hires_upscaler in LATENT_UPSCALERS)
+    if args.native_v3 or args.native_v4:
         args.native_v2 = True
     if args.architecture == 'krea2':
         from krea2_contract import resolve
@@ -476,14 +529,29 @@ def resolve_arguments(args, inspection):
         args.native_flow_shift = args.krea2['resolved_mu']
         if args.native_sampler == 'auto':
             args.native_sampler = 'euler'
-        # Pin the published Euler schedule rather than inherit an upstream
-        # discrete scheduler whose endpoint/grid may differ across versions.
-        steps = inputs['num_inference_steps']
-        sigmas = args.sigmas if args.sigmas is not None else [(steps - i) / steps for i in range(steps)]
-        factor = math.exp(args.native_flow_shift)
-        args.native_sigmas = [factor * s / (1 + (factor - 1) * s) for s in sigmas] + [0.0]
-    elif args.krea2_variant != 'auto' or args.krea2_mu is not None or args.sigmas is not None:
-        raise ValueError('Krea 2 variant, mu and native custom sigma controls require Krea 2 weights.')
+        if args.native_scheduler == "auto":
+            # Use the published schedule for auto. Explicit schedulers take the engine path.
+            steps = inputs['num_inference_steps']
+            sigmas = args.sigmas if args.sigmas is not None else [(steps - i) / steps for i in range(steps)]
+            factor = math.exp(args.native_flow_shift)
+            args.native_sigmas = [factor * s / (1 + (factor - 1) * s) for s in sigmas] + [0.0]
+    elif args.krea2_variant != 'auto' or args.krea2_mu is not None:
+        raise ValueError('Krea 2 variant and mu require Krea 2 weights.')
+    elif args.sigmas is not None:
+        if args.architecture not in ('sd1', 'sd2', 'sdxl'):
+            raise ValueError('Native custom sigmas require SD1, SD2, SDXL or Krea 2 weights.')
+        # The engine stores sigmas as float32. Validate the values it will
+        # actually receive, including any values that collapse after rounding.
+        sigmas = [C.c_float(value).value for value in args.sigmas]
+        if sigmas and sigmas[-1] != 0:
+            sigmas.append(0.0)
+        if (not 2 <= len(sigmas) <= 1001 or any(not math.isfinite(value) for value in sigmas)
+                or any(a <= b for a, b in zip(sigmas, sigmas[1:]))):
+            raise ValueError('Native custom sigmas must be finite and strictly descending to zero.')
+        if args.steps is not None and args.steps != len(sigmas) - 1:
+            raise ValueError('Native custom sigma count must match requested steps.')
+        args.steps = len(sigmas) - 1
+        args.native_sigmas = sigmas
     args.width = args.width if args.width is not None else defaults["size"]
     args.height = args.height if args.height is not None else defaults["size"]
     args.steps = args.steps if args.steps is not None else defaults["steps"]
@@ -581,7 +649,7 @@ def run(_preset, args):
     paths = resolve_output_paths(args)
     hires_provider = None
     hires_options = None
-    if args.hires_fix and (args.hires_upscaler is not None or args.hires_denoising_strength is not None):
+    if args.hires_fix and not args.native_v4 and (args.hires_upscaler is not None or args.hires_denoising_strength is not None):
         kind = args.hires_upscaler or "lanczos"
         hires_provider = NativeUpscaler("lanczos3" if kind == "lanczos" else kind, library=engine.library._name)
         hires_options = UpscaleOptions(target_width=((args.width + 63) // 64) * 64,
@@ -619,7 +687,8 @@ def run(_preset, args):
                               "height": args.height, "steps": args.steps, "seed": seed,
                               "guidance_scale": args.guidance_scale, "embedded_guidance": args.embedded_guidance,
                               "prediction_type": args.prediction_type,
-                              "sampling": {"sampler": args.native_sampler, "sigmas": args.native_sigmas,
+                              "sampling": {"sampler": args.native_sampler, "scheduler": args.native_scheduler,
+                                           "clip_skip": args.clip_skip, "eta": args.native_eta, "sigmas": args.native_sigmas,
                                            "flow_shift": args.native_flow_shift if math.isfinite(args.native_flow_shift) else None},
                               "krea2": reported_krea2_contract(args.krea2, performance),
                               "hires": args.hires_fix},
@@ -655,10 +724,18 @@ def configuration_values(args):
     if args.native_v2:
         values.update(engine="native", components=args.components, guidance_scale=args.guidance_scale,
                       embedded_guidance=args.embedded_guidance, prediction_type=args.prediction_type)
-    if args.native_v3:
+    if args.native_v3 or args.native_v4:
         values.update(native_sampler=args.native_sampler)
+    if args.native_v4:
+        values['native_scheduler'] = args.native_scheduler
+        if args.clip_skip is not None:
+            values['clip_skip'] = args.clip_skip
+        if args.native_eta is not None:
+            values['eta'] = args.native_eta
     if args.krea2 is not None:
         values.update(krea2_variant=args.krea2_variant, krea2_mu=args.krea2_mu, sigmas=args.sigmas)
+    elif args.native_sigmas:
+        values['sigmas'] = args.native_sigmas
     if not args.output_was_default:
         values["output"] = args.output
     return json.loads(json.dumps(values, default=lambda value: str(value.expanduser().resolve())))

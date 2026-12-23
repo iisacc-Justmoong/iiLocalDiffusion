@@ -23,10 +23,23 @@ class NativeImageTests(unittest.TestCase):
     setUp = fixtures.DownloadedModelTests.setUp
     safetensors = fixtures.DownloadedModelTests.safetensors
 
+    def test_native_weight_validation_reuses_only_the_same_file_identity(self):
+        import downloaded_model
+        from inference_session import InferenceSession
+        path = self.safetensors({"weights": [1]})
+        with InferenceSession(), patch.object(downloaded_model, "_safetensors", wraps=downloaded_model._safetensors) as inspect:
+            first = native_image.native_weight(path, "--model")
+            self.assertEqual(native_image.native_weight(path, "--model"), first)
+            self.assertEqual(inspect.call_count, 1)
+            self.safetensors({"weights": [2]}, name=path.name)
+            self.assertNotEqual(native_image.native_weight(path, "--model").signature, first.signature)
+            self.assertEqual(inspect.call_count, 2)
+
     def test_installed_worker_capability_identifies_the_auto_q8_contract(self):
         marker = json.loads((Path(__file__).resolve().parents[1] / 'resources/generation-worker-capabilities.json').read_text())
         self.assertEqual(marker['auto_q8'], 'native-krea2-budget-v1')
         self.assertEqual(marker['video_duration'], 'unbounded-request-v1')
+        self.assertEqual(marker['native_sampling'], 'named-schedule-v4')
 
     def test_auto_q8_requires_opt_in_a_complete_krea_checkpoint_and_low_memory(self):
         model = self.directory / 'source.safetensors'

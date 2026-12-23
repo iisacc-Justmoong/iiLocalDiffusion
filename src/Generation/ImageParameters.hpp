@@ -34,9 +34,9 @@ inline const std::vector<ImageParameterSpec> &imageParameterSpecs()
         {"transparentBackground", "composition", false},
         {"imageStrength", "references", 0.65, 0, 1},
         {"sampler", "sampling", std::string("auto"), 0, 0,
-            {"auto", "euler", "heun", "euler_a", "dpmpp_2m", "dpmpp_sde", "ddim"}},
+            {"auto", "euler", "heun", "euler_a", "dpm2", "dpmpp_2s_a", "dpmpp_2m", "dpmpp_sde", "ddim", "lms"}},
         {"scheduler", "sampling", std::string("auto"), 0, 0,
-            {"auto", "normal", "karras", "exponential", "sgm_uniform"}},
+            {"auto", "normal", "karras", "exponential", "sgm_uniform", "simple", "beta"}},
         {"steps", "sampling", std::int64_t(30), 1, 1000},
         {"cfgScale", "sampling", 7.0, 0, 100},
         {"clipSkip", "sampling", std::int64_t(0), 0, 12}, // 0 retains the model's native default.
@@ -51,7 +51,7 @@ inline const std::vector<ImageParameterSpec> &imageParameterSpecs()
         {"denoiseStrength", "enhancement", 0.25, 0, 1},
         {"hiresFix", "enhancement", true},
         {"upscaler", "enhancement", std::string("lanczos"), 0, 0,
-            {"nearest", "bilinear", "bicubic", "lanczos", "4x-ultra"}},
+            {"nearest", "bilinear", "bicubic", "lanczos", "latent", "latent-nearest", "latent-bicubic", "4x-ultra"}},
         {"upscalerModel", "enhancement", std::string{}, 0, 4096},
         {"faceRestore", "enhancement", false},
         {"detailer", "enhancement", false},
@@ -188,7 +188,8 @@ inline std::vector<ImageParameterIssue> nativeParameterIssues(const ImageParamet
         if (text("scheduler") != "auto") reject("scheduler");
         if (std::get<std::int64_t>(p.values.at("clipSkip")) != 0) reject("clipSkip");
         if (std::get<double>(p.values.at("eta")) != 0) reject("eta");
-        if (flag("hiresFix") && text("upscaler") == "4x-ultra") reject("upscaler");
+        if (flag("hiresFix") && (text("upscaler") == "4x-ultra" || text("upscaler").starts_with("latent")))
+            reject("upscaler");
     }
     if (flag("hiresFix")) {
         if (text("upscaler") == "4x-ultra" && text("upscalerModel").empty())

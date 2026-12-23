@@ -26,6 +26,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
+#include <ranges>
 #include <string_view>
 #include <thread>
 #if defined(__APPLE__)
@@ -50,6 +51,32 @@ void requireSupportedModelFile(const std::filesystem::path &path) {
 }
 #if IILD_HAS_NATIVE_DIFFUSION
 namespace {
+constexpr std::pair<std::string_view, sample_method_t> imageSamplers[]{
+    {"auto", SAMPLE_METHOD_COUNT}, {"euler", EULER_SAMPLE_METHOD}, {"heun", HEUN_SAMPLE_METHOD},
+    {"euler_a", EULER_A_SAMPLE_METHOD}, {"dpm2", DPM2_SAMPLE_METHOD}, {"dpmpp_2s_a", DPMPP2S_A_SAMPLE_METHOD},
+    {"dpmpp_2m", DPMPP2M_SAMPLE_METHOD}, {"dpmpp_sde", DPMPP2M_SDE_SAMPLE_METHOD},
+    {"ddim", DDIM_TRAILING_SAMPLE_METHOD}, {"lms", LMS_SAMPLE_METHOD}};
+constexpr std::pair<std::string_view, scheduler_t> imageSchedulers[]{
+    {"auto", SCHEDULER_COUNT}, {"normal", DISCRETE_SCHEDULER}, {"karras", KARRAS_SCHEDULER},
+    {"exponential", EXPONENTIAL_SCHEDULER}, {"sgm_uniform", SGM_UNIFORM_SCHEDULER},
+    {"simple", SIMPLE_SCHEDULER}, {"beta", BETA_SCHEDULER}};
+constexpr std::pair<std::string_view, sd_hires_upscaler_t> imageUpscalers[]{
+    {"nearest", SD_HIRES_UPSCALER_NEAREST}, {"bilinear", SD_HIRES_UPSCALER_BILINEAR},
+    {"bicubic", SD_HIRES_UPSCALER_BICUBIC}, {"lanczos", SD_HIRES_UPSCALER_LANCZOS},
+    {"latent", SD_HIRES_UPSCALER_LATENT}, {"latent-nearest", SD_HIRES_UPSCALER_LATENT_NEAREST},
+    {"latent-bicubic", SD_HIRES_UPSCALER_LATENT_BICUBIC}, {"4x-ultra", SD_HIRES_UPSCALER_MODEL}};
+
+// Parse an explicit public name once before any model or GPU work. The native
+// enum values never cross the SDK's request ABI.
+template <class Choice, std::size_t Count>
+Choice imageControl(std::string_view name, const std::pair<std::string_view, Choice> (&options)[Count],
+    std::string_view description) {
+    const auto found = std::ranges::find(options, name, &std::pair<std::string_view, Choice>::first);
+    if (found == std::end(options))
+        throw std::invalid_argument("Unsupported native " + std::string(description) + ": " + std::string(name));
+    return found->second;
+}
+
 struct Elapsed {
     double &milliseconds;
     std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
@@ -265,6 +292,10 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             for (const auto *path : {&components->clipL, &components->clipG, &components->t5xxl, &components->llm, &components->vae})
                 requireSupportedModelFile(*path);
         }
+        const auto namedSampler = advanced ? imageControl(advanced->sampler, imageSamplers, "sampler") : SAMPLE_METHOD_COUNT;
+        const auto namedScheduler = advanced ? imageControl(advanced->scheduler, imageSchedulers, "scheduler") : SCHEDULER_COUNT;
+        const auto namedUpscaler = advanced && advanced->hires && !hiresSelection
+            ? imageControl(advanced->upscaler, imageUpscalers, "Hires upscaler") : SD_HIRES_UPSCALER_LANCZOS;
         if (advanced) {
             for (const auto *path : {&advanced->upscalerModel, &advanced->detailerModel, &advanced->refinerModel})
                 requireSupportedModelFile(*path);
@@ -276,21 +307,15 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
                 requireSupportedModelFile(item.model); requireSupportedModelFile(item.vision);
             }
 
-            const std::vector<std::string> samplers{"auto", "euler", "heun", "euler_a", "dpmpp_2m", "dpmpp_sde", "ddim"};
-            const std::vector<std::string> schedulers{"auto", "normal", "karras", "exponential", "sgm_uniform"};
-            if (std::find(samplers.begin(), samplers.end(), advanced->sampler) == samplers.end()
-                || std::find(schedulers.begin(), schedulers.end(), advanced->scheduler) == schedulers.end()
-                || advanced->clipSkip < 0 || advanced->clipSkip > 12
-                || !std::isfinite(advanced->eta) || advanced->eta < 0 || advanced->eta > 1
+            if (advanced->clipSkip < 0 || advanced->clipSkip > 12
+                || (advanced->eta != std::numeric_limits<float>::infinity()
+                    && (!std::isfinite(advanced->eta) || advanced->eta < 0 || advanced->eta > 1))
                 || !std::isfinite(advanced->imageStrength) || advanced->imageStrength < 0 || advanced->imageStrength > 1
                 || advanced->references.size() > 20
                 || !std::isfinite(advanced->denoiseStrength) || advanced->denoiseStrength < 0 || advanced->denoiseStrength > 1
                 || (advanced->detailer && advanced->denoiseStrength == 0)
                 || !std::isfinite(advanced->refinerSwitch) || advanced->refinerSwitch < 0 || advanced->refinerSwitch > 1
-                || (advanced->hires && (advanced->denoiseStrength == 0
-                    || (!hiresSelection && advanced->upscaler != "lanczos" && advanced->upscaler != "nearest"
-                        && advanced->upscaler != "bilinear" && advanced->upscaler != "bicubic"
-                        && advanced->upscaler != "4x-ultra"))))
+                || (advanced->hires && advanced->denoiseStrength == 0))
                 throw std::runtime_error("Invalid or unsupported native advanced controls.");
             for (const auto &image : advanced->references)
                 if (image.width < 1 || image.height < 1 || image.width > 4096 || image.height > 4096
@@ -346,6 +371,10 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
                     && (!std::isfinite(sampling->flowShift) || sampling->flowShift < 0 || sampling->flowShift > 4)))
                 throw std::runtime_error("Invalid native sampler or flow shift.");
             const auto &sigmas = sampling->customSigmas;
+            if (sampling->sampler != NativeSampler::Automatic && namedSampler != SAMPLE_METHOD_COUNT)
+                throw std::runtime_error("Choose one native sampler.");
+            if (!sigmas.empty() && namedScheduler != SCHEDULER_COUNT)
+                throw std::runtime_error("Choose a native scheduler or custom sigmas.");
             if (!sigmas.empty()) {
                 if (sigmas.size() != std::size_t(request.steps + 1) || sigmas.back() != 0)
                     throw std::runtime_error("Native custom sigmas require steps + 1 entries ending in zero.");
@@ -1089,16 +1118,10 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         parameters.sample_params.sample_method = sd_get_default_sample_method(context);
         if (sampling && sampling->sampler != NativeSampler::Automatic)
             parameters.sample_params.sample_method = sampling->sampler == NativeSampler::Euler ? EULER_SAMPLE_METHOD : HEUN_SAMPLE_METHOD;
-        parameters.sample_params.scheduler = sd_get_default_scheduler(context, parameters.sample_params.sample_method);
+        if (namedSampler != SAMPLE_METHOD_COUNT) parameters.sample_params.sample_method = namedSampler;
+        parameters.sample_params.scheduler = namedScheduler == SCHEDULER_COUNT
+            ? sd_get_default_scheduler(context, parameters.sample_params.sample_method) : namedScheduler;
         if (advanced) {
-            const std::map<std::string, sample_method_t> samplers{{"euler", EULER_SAMPLE_METHOD},
-                {"heun", HEUN_SAMPLE_METHOD}, {"euler_a", EULER_A_SAMPLE_METHOD}, {"dpmpp_2m", DPMPP2M_SAMPLE_METHOD},
-                {"dpmpp_sde", DPMPP2M_SDE_SAMPLE_METHOD}, {"ddim", DDIM_TRAILING_SAMPLE_METHOD}};
-            const std::map<std::string, scheduler_t> schedulers{{"normal", DISCRETE_SCHEDULER},
-                {"karras", KARRAS_SCHEDULER}, {"exponential", EXPONENTIAL_SCHEDULER}, {"sgm_uniform", SGM_UNIFORM_SCHEDULER}};
-            if (advanced->sampler != "auto") parameters.sample_params.sample_method = samplers.at(advanced->sampler);
-            parameters.sample_params.scheduler = advanced->scheduler == "auto"
-                ? sd_get_default_scheduler(context, parameters.sample_params.sample_method) : schedulers.at(advanced->scheduler);
             parameters.clip_skip = advanced->clipSkip == 0 ? -1 : advanced->clipSkip;
             parameters.sample_params.eta = advanced->eta;
             parameters.circular_x = parameters.circular_y = advanced->seamlessTiling;
@@ -1106,11 +1129,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             if (advanced->hires) {
                 parameters.width = request.width / 2;
                 parameters.height = request.height / 2;
-                const std::map<std::string, sd_hires_upscaler_t> upscalers{
-                    {"nearest", SD_HIRES_UPSCALER_NEAREST}, {"bilinear", SD_HIRES_UPSCALER_BILINEAR},
-                    {"bicubic", SD_HIRES_UPSCALER_BICUBIC}, {"lanczos", SD_HIRES_UPSCALER_LANCZOS},
-                    {"4x-ultra", SD_HIRES_UPSCALER_MODEL}};
-                parameters.hires.upscaler = hiresSelection ? SD_HIRES_UPSCALER_LANCZOS : upscalers.at(advanced->upscaler);
+                parameters.hires.upscaler = namedUpscaler;
                 parameters.hires.model_path = upscalerPath.c_str();
                 parameters.hires.denoising_strength = advanced->denoiseStrength;
                 parameters.hires.steps = std::max(1, int(request.steps * advanced->denoiseStrength));
@@ -1129,8 +1148,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         }
         // Match the Python Krea2 path for native app calls. Explicit schedules
         // and advanced scheduler choices remain authoritative.
-        if (family == "krea2" && customSigmas.empty()
-            && (!advanced || advanced->scheduler == "auto")) {
+        if (family == "krea2" && customSigmas.empty() && namedScheduler == SCHEDULER_COUNT) {
             const float mu = sampling && std::isfinite(sampling->flowShift) ? sampling->flowShift
                 : .5f + float((parameters.width / 16) * (parameters.height / 16) - 256) * (.65f / 6144.f);
             const float factor = std::exp(mu);
@@ -1144,8 +1162,10 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             parameters.sample_params.custom_sigmas = customSigmas.data();
             parameters.sample_params.custom_sigmas_count = static_cast<int>(customSigmas.size());
             if ((!sampling || sampling->sampler == NativeSampler::Automatic)
-                && (!advanced || advanced->sampler == "auto"))
+                && namedSampler == SAMPLE_METHOD_COUNT) {
                 parameters.sample_params.sample_method = EULER_SAMPLE_METHOD;
+                parameters.sample_params.scheduler = sd_get_default_scheduler(context, EULER_SAMPLE_METHOD);
+            }
         }
         const auto vaePolicy = native_detail::vaeDecodePolicy(family,
             parameters.hires.target_width, parameters.hires.target_height, budget);
@@ -1506,6 +1526,23 @@ NativeGenerationResult generateNativeAdvancedImage(const NativeGenerationRequest
     resolved.hires = advanced.hires;
     return nativeImage(request, options, cancelled, progress, control, false, backend,
                        preview, nullptr, 1.0f, resolved.vae, &resolved, nullptr, true, &advanced);
+}
+
+NativeImageExecution generateNativeAdvancedImageWithReport(const NativeGenerationRequest &request,
+    const NativeGenerationOptions &options, const NativeModelComponents &components,
+    const NativeAdvancedControls &advanced, const NativeSamplingControls &sampling,
+    NativeComputeBackend backend, const std::atomic_bool &cancelled, bool prepareOnly,
+    const NativeProgressCallback &progress, const NativePreviewCallback &preview,
+    const std::shared_ptr<NativeExecutionControl> &control)
+{
+    NativeImageExecution execution;
+    execution.report.resolvedRequest = request;
+    auto resolved = components;
+    resolved.hires = advanced.hires;
+    execution.image = nativeImage(request, options, cancelled, progress, control, prepareOnly, backend,
+        preview, nullptr, 1.f, resolved.vae, &resolved, &sampling, true, &advanced,
+        &execution.report, true, nullptr, nullptr, nullptr, true);
+    return execution;
 }
 
 namespace native_detail {

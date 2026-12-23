@@ -57,6 +57,23 @@ typedef struct iild_native_request_v3 {
 } iild_native_request_v3;
 IILD_EXPORT iild_native_result_v1 *iild_native_generate_v3(const iild_native_request_v3 *,
     iild_native_progress_v1, iild_native_preview_v1, void *user);
+// V4 exposes named engine controls and the resolved base/Hires schedules.
+// Null names select automatic sampling or the default Lanczos Hires upscaler.
+// A custom sigma array and a named scheduler are mutually exclusive.
+typedef struct iild_native_request_v4 {
+    size_t size;
+    iild_native_request_v2 image;
+    const char *sampler, *scheduler;
+    int32_t clip_skip; // Zero retains the model default.
+    float eta, flow_shift; // Positive infinity selects the engine defaults.
+    const float *sigmas;
+    size_t sigma_count;
+    const char *hires_upscaler; // Built-in pixel or latent interpolation.
+    float hires_strength; // In (0,1] when Hires is enabled.
+    const char *q8_cache_directory; // Null retains original precision.
+} iild_native_request_v4;
+IILD_EXPORT iild_native_result_v1 *iild_native_generate_v4(const iild_native_request_v4 *,
+    iild_native_progress_v1, iild_native_preview_v1, void *user);
 // Input pixels and dimensions in upscaler.upscaler.image are ignored: the
 // intermediate image comes from the Hires VAE decode. The rest is identical
 // to the standalone V3 upscaler contract. Preparation is a separate request.

@@ -1,0 +1,64 @@
+--- a/src/model_loader.cpp
++++ b/src/model_loader.cpp
+@@ -67,7 +67,7 @@
+     "embedding_manager",
+     "denoiser.sigmas",
+     "text_encoders.t5xxl.transformer.encoder.embed_tokens.weight",  // only used during training
+-    "ztsnr",                                                        // Found in some SDXL vpred models
++    // Keep ztsnr in the metadata map alongside v_pred for SDXL schedule selection.
+     "edm_vpred.sigma_min",                                          // Found in CosXL
+     // TODO: find another way to avoid the "unknown tensor" for these two
+     // "edm_vpred.sigma_max", // Used to detect CosXL
+--- a/src/stable-diffusion.cpp
++++ b/src/stable-diffusion.cpp
+@@ -8,6 +8,7 @@
+ #include <utility>
+ #include <vector>
+ 
++#include "NativeNoiseSchedule.hpp"
+ #include "core/ggml_extend_backend.h"
+ #include "core/ggml_graph_cut.h"
+ #include "core/ggml_runner.h"
+@@ -752,10 +753,10 @@
+         }
+     }
+ 
+-    void refresh_compvis_denoiser_sigmas() {
++    bool refresh_compvis_denoiser_sigmas(bool zero_terminal_snr = false) {
+         auto comp_vis_denoiser = std::dynamic_pointer_cast<CompVisDenoiser>(denoiser);
+         if (!comp_vis_denoiser) {
+-            return;
++            return true;
+         }
+         std::vector<float> alphas_cumprod(TIMESTEPS);
+         if (file_alphas_cumprod.size() == TIMESTEPS) {
+@@ -763,10 +764,18 @@
+         } else {
+             calculate_alphas_cumprod(alphas_cumprod.data());
+         }
++        if (zero_terminal_snr) {
++            if (!iiLocalDiffusion::native_detail::rescaleZeroTerminalSnr(alphas_cumprod)) {
++                LOG_ERROR("invalid alpha schedule for SDXL zero-terminal-SNR v-prediction");
++                return false;
++            }
++            LOG_INFO("using SDXL zero-terminal-SNR v-prediction schedule");
++        }
+         for (int i = 0; i < TIMESTEPS; i++) {
+             comp_vis_denoiser->sigmas[i]     = std::sqrt((1 - alphas_cumprod[i]) / alphas_cumprod[i]);
+             comp_vis_denoiser->log_sigmas[i] = std::log(comp_vis_denoiser->sigmas[i]);
+         }
++        return true;
+     }
+ 
+     void load_alphas_cumprod(ModelLoader& model_loader) {
+@@ -2065,7 +2074,9 @@
+                 }
+             }
+ 
+-            refresh_compvis_denoiser_sigmas();
++            const bool zero_terminal_snr = pred_type == V_PRED && sd_version_is_sdxl(version) &&
++                                           tensor_storage_map.count("v_pred") && tensor_storage_map.count("ztsnr");
++            if (!refresh_compvis_denoiser_sigmas(zero_terminal_snr)) return false;
+         }
+ 
+         return true;

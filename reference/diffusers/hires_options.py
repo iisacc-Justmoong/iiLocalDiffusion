@@ -30,7 +30,7 @@ def hires_enabled(value: Any) -> bool:
     return value
 
 
-def add_hires_options(parser: argparse.ArgumentParser) -> None:
+def add_hires_options(parser: argparse.ArgumentParser, *, upscalers=HIRES_UPSCALERS) -> None:
     parser.add_argument("--hires-fix", action=argparse.BooleanOptionalAction, default=True,
                         help="Generate at half size and refine to --width/--height (default for still images)")
     parser.add_argument("--hires-passes", type=int, default=None,
@@ -41,7 +41,7 @@ def add_hires_options(parser: argparse.ArgumentParser) -> None:
                         help="First refinement width; subsequent passes repeat the resulting width ratio")
     parser.add_argument("--hires-height", type=int, default=None,
                         help="First refinement height; subsequent passes repeat the resulting height ratio")
-    parser.add_argument("--hires-upscaler", choices=HIRES_UPSCALERS, default=None,
+    parser.add_argument("--hires-upscaler", choices=upscalers, default=None,
                         help="Image interpolation before refinement (default with HiRes Fix: lanczos)")
     parser.add_argument("--hires-denoising-strength", "--hires-strength", type=float, default=None,
                         help="Each refinement's denoising strength in (0,1] (SDXL: 0.25; other families: 0.35)")

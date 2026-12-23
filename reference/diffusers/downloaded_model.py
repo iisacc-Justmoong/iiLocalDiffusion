@@ -324,6 +324,44 @@ def _torch_index(index):
     return result, {}, evidence
 
 
+_UNET_NAMESPACES = ("model.diffusion_model.", "diffusion_model.", "unet.", "transformer.", "")
+_UNET_CROSS_ATTENTION_BLOCKS = ("input_blocks.", "middle_block.", "output_blocks.",
+                                "down_blocks.", "mid_block.", "up_blocks.")
+
+
+def _unet_identity(shapes):
+    """Bind input convolution and cross-attention to one denoiser namespace."""
+    inputs, contexts = {}, {}
+    for key, shape in shapes.items():
+        if not key.endswith(("input_blocks.0.0.weight", "conv_in.weight", "attn2.to_k.weight")):
+            continue
+        prefix = next(value for value in _UNET_NAMESPACES if key.startswith(value))
+        name = key[len(prefix):]
+        # The conversion path also describes projected weights as matrices.
+        # Reading an input-channel axis does not validate a runtime kernel.
+        if name in ("input_blocks.0.0.weight", "conv_in.weight") and len(shape) >= 2 and all(shape):
+            inputs.setdefault(prefix, set()).add(shape[1])
+        elif name.endswith("attn2.to_k.weight") and name.startswith(_UNET_CROSS_ATTENTION_BLOCKS) and len(shape) == 2 and all(shape):
+            contexts.setdefault(prefix, set()).add(shape[-1])
+    candidates = inputs.keys() & contexts.keys()
+    if len(candidates) > 1:
+        raise ValueError("Multiple UNet namespaces contain denoiser evidence; choose one checkpoint component.")
+    if not candidates:
+        return None
+    prefix = candidates.pop()
+    cross, channels = contexts[prefix], inputs[prefix]
+    if len(cross) != 1:
+        raise ValueError(f"Conflicting denoiser cross-attention dimensions: {sorted(cross)}")
+    if len(channels) != 1:
+        raise ValueError(f"Conflicting denoiser input channels: {sorted(channels)}")
+    context, channels = next(iter(cross)), next(iter(channels))
+    architecture = {768: "sd1", 1024: "sd2", 2048: "sdxl", 1280: "sdxl-refiner"}.get(context)
+    if architecture:
+        task = {4: None, 9: "inpainting"}.get(channels, "image-to-image")
+        return architecture, "checkpoint", [f"UNet cross-attention width {context}, input channels {channels}"], task
+    return None
+
+
 def _tensor_identity(shapes):
     keys = set(shapes)
     # Adapters are checked first, even if a malicious sidecar calls them checkpoints.
@@ -374,20 +412,9 @@ def _tensor_identity(shapes):
         guidance = any(k.startswith(("guidance_in.", "time_text_embed.guidance_embedder.")) for k in normalized)
         architecture = "flux1-dev" if guidance else "flux1-schnell"
         return architecture, "checkpoint", [f"Flux1 transformer with guidance embeddings: {guidance}"], None
-    cross = {shape[-1] for key, shape in normalized.items()
-             if key.endswith("attn2.to_k.weight") and len(shape) == 2
-             and key.startswith(("input_blocks.", "middle_block.", "output_blocks.", "down_blocks.", "mid_block.", "up_blocks."))}
-    denoiser = "input_blocks.0.0.weight" in normalized or "conv_in.weight" in normalized
-    if denoiser and cross:
-        if len(cross) != 1:
-            raise ValueError(f"Conflicting denoiser cross-attention dimensions: {sorted(cross)}")
-        context = next(iter(cross))
-        architecture = {768: "sd1", 1024: "sd2", 2048: "sdxl", 1280: "sdxl-refiner"}.get(context)
-        if architecture:
-            input_shape = normalized.get("input_blocks.0.0.weight", normalized.get("conv_in.weight"))
-            channels = input_shape[1] if len(input_shape) > 1 else None
-            task = {4: None, 9: "inpainting", 8: "image-to-image"}.get(channels, "image-to-image")
-            return architecture, "checkpoint", [f"UNet cross-attention width {context}, input channels {channels}"], task
+    unet = _unet_identity(shapes)
+    if unet:
+        return unet
     return None, "unknown", ["No supported unambiguous checkpoint tensor signature"], None
 
 

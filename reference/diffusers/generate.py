@@ -42,7 +42,7 @@ from hardware import (
     accelerator_preflight, configure_tensor_cores, select_device, validate_execution_device,
 )
 from hires import DenoisingAudit, image_metadata, run_hires_fix, validate_stage_images
-from hires_options import add_hires_options, base_request, resolve_hires_options
+from hires_options import HIRES_UPSCALERS, add_hires_options, base_request, resolve_hires_options
 from interpolator_options import add_interpolator_options, resolve_interpolator_options
 from inference_session import (SchedulerConfiguration, cached_pipeline, cached_placement,
                                is_preparing, record_device_placement, record_execution, verify_pipeline_sources)
@@ -82,7 +82,7 @@ DEFAULT_XET_CACHE_DIRECTORY = CACHE_DIRECTORY / "huggingface-xet"
 DEFAULT_OUTPUT = OUTPUT_DIRECTORY / SD15_PRESET.generation_filename
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(*, hires_upscalers=HIRES_UPSCALERS) -> argparse.ArgumentParser:
     parser = ConfigurationArgumentParser(
         description="Generate a configurable Diffusers image, Deforum or Interpolator video.",
         allow_abbrev=False,
@@ -161,7 +161,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--overwrite", action=argparse.BooleanOptionalAction, default=False)
     add_generation_options(parser)
     add_controlnet_options(parser)
-    add_hires_options(parser)
+    add_hires_options(parser, upscalers=hires_upscalers)
     add_text_embedding_options(parser)
     add_animation_options(parser)
     add_deforum_options(parser)

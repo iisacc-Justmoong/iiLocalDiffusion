@@ -3,6 +3,7 @@ import ctypes as C
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import unittest
@@ -19,6 +20,7 @@ import native_image
 
 SIGNATURES = {
     "sd2": {"input_blocks.0.0.weight": [1, 4, 1, 1], "input_blocks.2.1.transformer_blocks.0.attn2.to_k.weight": [1, 1024]},
+    "sdxl": {"input_blocks.0.0.weight": [1, 4, 1, 1], "input_blocks.2.1.transformer_blocks.0.attn2.to_k.weight": [1, 2048]},
     "sd3": {"joint_blocks.0.context_block.adaLN_modulation.1.bias": [1]},
     "flux1-dev": {"double_blocks.0.img_attn.norm.key_norm.scale": [1], "img_in.weight": [1, 64], "guidance_in.in_layer.weight": [1, 1]},
     "flux1-schnell": {"double_blocks.0.img_attn.norm.key_norm.scale": [1], "img_in.weight": [1, 64]},
@@ -46,6 +48,73 @@ class BackendRegistryTests(unittest.TestCase):
             "prompt": "a tree", "width": 64, "height": 64, "default_modifiers": False,
             **({"krea2_variant": "raw"} if architecture == "krea2" else {}),
             **values})
+
+    def test_sd2_variants_use_declared_resolution_and_prediction(self):
+        for base, size, prediction in (("SD 2.0", 512, "epsilon"), ("SD 2.1", 512, "epsilon"),
+                                        ("SD 2.0 768", 768, "v_prediction"),
+                                        ("SD 2.1 768", 768, "v_prediction")):
+            with self.subTest(base=base):
+                _, args = standalone_image.resolve_arguments(self.request("sd2", base_model=base,
+                    width=None, height=None))
+                self.assertEqual((args.width, args.height, args.prediction_type), (size, size, prediction))
+        _, args = standalone_image.resolve_arguments(self.request("sd2", base_model="SD 2.1 768",
+            prediction_type="epsilon", width=640))
+        self.assertEqual((args.width, args.prediction_type), (640, "epsilon"))
+
+    def test_native_sampling_and_latent_hires_survive_request_replay(self):
+        _, args = standalone_image.resolve_arguments(self.request("sdxl", native_sampler="dpmpp_2m",
+            native_scheduler="karras", clip_skip=2, eta=.1, hires_upscaler="latent-bicubic",
+            hires_denoising_strength=.5))
+        self.assertTrue(args.native_v4)
+        request = native_image.configuration_values(args)
+        _, replay = standalone_image.resolve_arguments(standalone_image.build_parser().parse_values(request))
+        self.assertEqual((replay.native_sampler, replay.native_scheduler, replay.clip_skip, replay.eta,
+                          replay.hires_upscaler, replay.hires_denoising_strength),
+                         ("dpmpp_2m", "karras", 2, .1, "latent-bicubic", .5))
+        with self.assertRaisesRegex(ValueError, "custom sigmas"):
+            standalone_image.resolve_arguments(self.request("krea2", native_scheduler="simple", sigmas=[1, .5]))
+        _, krea = standalone_image.resolve_arguments(self.request("krea2", native_scheduler="simple"))
+        self.assertFalse(krea.native_sigmas)
+
+    def test_native_v4_ctypes_boundary_carries_named_controls_and_preserves_default_eta(self):
+        from types import SimpleNamespace
+        _, args = standalone_image.resolve_arguments(self.request("sdxl", native_sampler="euler_a",
+            native_scheduler="beta", hires_upscaler="latent-nearest", clip_skip=2))
+        engine = object.__new__(native_image.NativeEngine)
+        received = []
+        @C.CFUNCTYPE(C.c_void_p, C.POINTER(native_image.RequestV4), native_image.Progress,
+                     native_image.Preview, C.c_void_p)
+        def call(pointer, progress, preview, user):
+            value = pointer.contents
+            received.append((value.sampler, value.scheduler, value.clip_skip, value.eta, value.hires_upscaler,
+                             value.hires_strength, value.image.image.prepare_only, value.q8_cache_directory))
+            return 123
+        engine.library = SimpleNamespace(iild_native_generate_v2=SimpleNamespace(), iild_native_generate_v4=call)
+        engine.metadata = lambda _: b'{"error":"","cancelled":false}'
+        engine.free = lambda _: None
+        args._native_q8_cache_directory = self.directory / "weights"
+        engine.image(args, 71, prepare=True)
+        self.assertEqual(received[0][:5], (b"euler_a", b"beta", 2, float("inf"), b"latent-nearest"))
+        self.assertAlmostEqual(received[0][5], .35)
+        self.assertEqual(received[0][6:], (1, os.fsencode(args._native_q8_cache_directory)))
+
+    def test_sd_native_custom_sigmas_resolve_float32_schedule_and_steps(self):
+        _, args = standalone_image.resolve_arguments(self.request("sdxl", sigmas=[14, 2, .125]))
+        self.assertEqual((args.steps, args.native_sigmas), (3, [14, 2, .125, 0]))
+        _, repeat = standalone_image.resolve_arguments(standalone_image.build_parser().parse_values(
+            native_image.configuration_values(args)))
+        self.assertEqual(repeat.native_sigmas, args.native_sigmas)
+        for sigmas in ([1e39, 0.0], [1.0000000001, 1.0], [1, 0, -1]):
+            with self.subTest(sigmas=sigmas), self.assertRaises(ValueError):
+                standalone_image.resolve_arguments(self.request("sdxl", sigmas=sigmas))
+
+    def test_flow_prediction_metadata_retains_automatic_family_prediction(self):
+        args = self.request("flux1-dev")
+        checkpoint = self.safetensors(SIGNATURES["flux1-dev"], {"prediction_type": "flow_prediction"},
+                                      name="flow.safetensors")
+        args.model = str(checkpoint)
+        _, resolved = standalone_image.resolve_arguments(args)
+        self.assertEqual(resolved.prediction_type, "auto")
 
     def test_krea2_variants_sampling_and_replay(self):
         for variant, steps, cfg in [('raw', 52, 4.5), ('turbo', 8, 1.0)]:

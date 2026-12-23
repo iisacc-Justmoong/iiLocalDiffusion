@@ -25,6 +25,12 @@ PROFILES = {
     "anima": (("llm",), "qwen-image", 20, 7.0, 3.5, 1024),
 }
 COMPONENTS = frozenset({"clip_l", "clip_g", "t5xxl", "llm", "vae"})
+# Canonical catalog identities only. SD2 base and 768 models use the same
+# UNet shape, so a bare checkpoint keeps the engine's prediction probe.
+SD2_VARIANTS = {
+    "sd 2.0": (512, "epsilon"), "sd 2.1": (512, "epsilon"),
+    "sd 2.0 768": (768, "v_prediction"), "sd 2.1 768": (768, "v_prediction"),
+}
 
 
 def inspect_pipeline_package(directory):
@@ -144,6 +150,10 @@ def plan_native(inspection, components=None):
     required = ["vae", *encoders]
     missing = [slot for slot in required if slot not in present]
     base = (inspection.get("base_model") or "").casefold()
+    prediction = inspection.get("prediction_type")
+    if architecture == "sd2" and base in SD2_VARIANTS:
+        size, default_prediction = SD2_VARIANTS[base]
+        prediction = prediction or default_prediction
     if architecture == "z-image" and "turbo" in base:
         steps, cfg = 9, 1.0
     if architecture == "flux2-klein" and base and "base" not in base:
@@ -153,4 +163,5 @@ def plan_native(inspection, components=None):
             "components": components, "embedded_components": sorted(set(inspection.get("component_slots", []))),
             "missing_components": missing, "ready_for_loading": not missing,
             "validation": "headers-only; full tensor compatibility is checked during model preparation",
-            "defaults": {"steps": steps, "guidance_scale": cfg, "embedded_guidance": guidance, "size": size}}
+            "defaults": {"steps": steps, "guidance_scale": cfg, "embedded_guidance": guidance,
+                         "size": size, "prediction_type": prediction or "auto"}}

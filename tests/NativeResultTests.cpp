@@ -893,6 +893,41 @@ int main(int argc, char **argv) {
                     iild_native_free_v1(image);
                     expectHires = false;
                 }
+                {
+                    iild_native_request_v4 request{};
+                    request.size = sizeof(request);
+                    request.image = split;
+                    request.image.hires = 1;
+                    request.sampler = "dpmpp_2m";
+                    request.scheduler = "karras";
+                    request.clip_skip = 2;
+                    request.eta = .1f;
+                    request.flow_shift = std::numeric_limits<float>::infinity();
+                    request.hires_upscaler = "latent-bicubic";
+                    request.hires_strength = .5f;
+                    expectHires = true;
+                    expectedUpscaler = SD_HIRES_UPSCALER_LATENT_BICUBIC;
+                    expectedDenoise = .5f;
+                    image = iild_native_generate_v4(&request, nullptr, nullptr, nullptr);
+                    const std::string metadata = image ? iild_native_metadata_v1(image) : "null result";
+                    require(metadata.find("\"error\":\"\"") != std::string::npos
+                        && metadata.find("\"model_cache_hit\":true") != std::string::npos
+                        && metadata.find("\"resolved_sampling\"") != std::string::npos
+                        && metadata.find("\"hires_sigmas\":[1.0,0.5,0.0]") != std::string::npos,
+                        "V4 must reuse resident weights and publish the executed schedules: " + metadata);
+                    require(actualSampler == DPMPP2M_SAMPLE_METHOD && actualScheduler == KARRAS_SCHEDULER
+                        && actualClipSkip == 2 && actualEta == .1f,
+                        "V4 did not forward sampler, scheduler, CLIP skip and eta");
+                    iild_native_free_v1(image);
+                    request.sigmas = sigmas.data(); request.sigma_count = sigmas.size();
+                    image = iild_native_generate_v4(&request, nullptr, nullptr, nullptr);
+                    require(image && std::string(iild_native_metadata_v1(image)).find("custom sigmas") != std::string::npos,
+                        "V4 must reject a contradictory schedule");
+                    iild_native_free_v1(image);
+                    expectHires = false;
+                    expectedDenoise = .35f;
+                    expectedUpscaler = SD_HIRES_UPSCALER_LANCZOS;
+                }
                 // Krea V3 uses the same output contract as QuickGenerate:
                 // align the inference canvas, then preserve requested RGB size.
                 for (const auto &size : std::array<std::array<int, 2>, 5>{{
