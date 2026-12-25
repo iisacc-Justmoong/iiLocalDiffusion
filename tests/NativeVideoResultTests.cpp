@@ -931,6 +931,17 @@ int main(int argc, char **argv) {
         // model. A request beyond the former 4097-frame guard must reach it in
         // full and every delivered frame must reach the caller.
         auto longRequest=request;longRequest.shots.resize(1);longRequest.shots[0].frames=4105;
+        auto failedSink = iiLocalDiffusion::generateNativeVideo(request, cancelled, {},
+            [](auto, auto, auto, auto, auto) { throw 13; });
+        require(!failedSink.error.empty() && !failedSink.cancelled && !evalCallback && !stageCallback,
+            "Frame sink failure must end only that request and clear its callbacks");
+        int events = 0;
+        result = iiLocalDiffusion::generateNativeVideo(request, cancelled, [&](const auto &) {
+            ++events;
+            throw 3;
+        }, observer);
+        require(result.error.empty() && result.frameCounts.size() == request.shots.size() && events > 1,
+            "Video must recover after a failed frame sink and dropped progress notifications");
         const auto beforeLong=delivered;
         result=iiLocalDiffusion::generateNativeVideo(longRequest,cancelled,{},observer);
         require(result.error.empty() && result.frameCounts==std::vector<int>{4105} && delivered-beforeLong==4105,

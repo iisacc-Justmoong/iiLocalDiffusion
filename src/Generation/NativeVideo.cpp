@@ -1,3 +1,4 @@
+#include "NativeEvents.hpp"
 #include "NativeVideo.hpp"
 #include "NativeCachePolicy.hpp"
 #include "NativeModelPaths.hpp"
@@ -218,7 +219,7 @@ static NativeVideoResult generateNativeVideoImpl(const NativeVideoRequest &reque
 #if IILD_HAS_NATIVE_DIFFUSION
         auto &mutex = native_detail::nativeEngineMutex();
         std::unique_lock lock(mutex, std::defer_lock);
-        if (progress) progress({NativeGenerationStage::Waiting});
+        native_detail::notify(progress, {NativeGenerationStage::Waiting});
         while (!lock.try_lock_for(std::chrono::milliseconds(20))) {
             if (cancelled) { result.cancelled = true; return result; }
         }
@@ -253,38 +254,42 @@ static NativeVideoResult generateNativeVideoImpl(const NativeVideoRequest &reque
                 sd_set_backend_eval_callback(nullptr, nullptr);
             }
         } callbacks{cancelled, progress, telemetry, {}, {}, {}};
-        sd_set_abort_callback([](void *data) { return static_cast<Callbacks *>(data)->cancelled.load(); }, &callbacks);
+        sd_set_abort_callback([](void *data) noexcept { return static_cast<Callbacks *>(data)->cancelled.load(); }, &callbacks);
         const auto enableCpuProgress = [&] {
-            sd_set_backend_eval_callback([](ggml_tensor *, bool ask, void *data) {
+            sd_set_backend_eval_callback([](ggml_tensor *, bool ask, void *data) noexcept {
                 auto &state = *static_cast<Callbacks *>(data);
                 if (ask) return ++state.nodes % 16 == 0;
                 const auto completed = ++state.batches;
-                state.telemetry.computing();
-                if (state.progress) state.progress({NativeGenerationStage::Computing, completed, 0});
+                native_detail::observe([&] { state.telemetry.computing(); });
+                native_detail::notify(state.progress, {NativeGenerationStage::Computing, completed, 0});
                 return !state.cancelled.load();
             }, &callbacks);
         };
         if (request.cpu || request.cpuTextEncoding || lowVram) enableCpuProgress();
-        sd_set_progress_stage_callback([](sd_progress_stage_t stage, int step, int total, float, void *data) {
-            auto &state = *static_cast<Callbacks *>(data);
-            if (stage == SD_PROGRESS_SAMPLE) state.telemetry.stage("denoise", step, total);
-            else if (stage == SD_PROGRESS_DECODE) state.telemetry.stage("vae-decode", step, total);
-            else state.telemetry.loading(step, total);
-            if (state.progress) state.progress({stage == SD_PROGRESS_SAMPLE ? NativeGenerationStage::Denoising
-                : stage == SD_PROGRESS_DECODE ? NativeGenerationStage::Decoding : NativeGenerationStage::Loading, step, total});
+        sd_set_progress_stage_callback([](sd_progress_stage_t stage, int step, int total, float, void *data) noexcept {
+            native_detail::observe([&] {
+                auto &state = *static_cast<Callbacks *>(data);
+                if (stage == SD_PROGRESS_SAMPLE) state.telemetry.stage("denoise", step, total);
+                else if (stage == SD_PROGRESS_DECODE) state.telemetry.stage("vae-decode", step, total);
+                else state.telemetry.loading(step, total);
+                native_detail::notify(state.progress, {stage == SD_PROGRESS_SAMPLE ? NativeGenerationStage::Denoising
+                    : stage == SD_PROGRESS_DECODE ? NativeGenerationStage::Decoding : NativeGenerationStage::Loading, step, total});
+            });
         }, &callbacks);
-        sd_set_log_callback([](sd_log_level_t level, const char *text, void *data) {
-            if (!text) return;
-            auto &state = *static_cast<Callbacks *>(data);
-            state.telemetry.log(text, level >= SD_LOG_WARN);
-            if (level >= SD_LOG_WARN) {
-                const std::lock_guard guard(state.mutex);
-                auto &details = level >= SD_LOG_ERROR ? state.error : state.warnings;
-                const std::size_t limit = level >= SD_LOG_ERROR ? 2400 : 1200;
-                details += text;
-                if (details.size() > limit) details.erase(0, details.size() - limit);
-            }
-            if (std::getenv("IILD_NATIVE_DIAGNOSTICS")) std::fputs(text, stderr);
+        sd_set_log_callback([](sd_log_level_t level, const char *text, void *data) noexcept {
+            native_detail::observe([&] {
+                if (!text) return;
+                auto &state = *static_cast<Callbacks *>(data);
+                state.telemetry.log(text, level >= SD_LOG_WARN);
+                if (level >= SD_LOG_WARN) {
+                    const std::lock_guard guard(state.mutex);
+                    auto &details = level >= SD_LOG_ERROR ? state.error : state.warnings;
+                    const std::size_t limit = level >= SD_LOG_ERROR ? 2400 : 1200;
+                    details += text;
+                    if (details.size() > limit) details.erase(0, details.size() - limit);
+                }
+                if (std::getenv("IILD_NATIVE_DIAGNOSTICS")) native_detail::diagnostic(stderr, text);
+            });
         }, &callbacks);
         const auto materialize = [&](const std::string &role,const std::filesystem::path &relative=std::filesystem::path{}) {
             if (request.assetCacheDirectory.empty()) throw std::invalid_argument("Choose a model asset cache or provide the required video component explicitly");
@@ -299,7 +304,7 @@ static NativeVideoResult generateNativeVideoImpl(const NativeVideoRequest &reque
                     const auto completed = event.completedBytes == event.totalBytes ? total
                         : std::min<std::uint64_t>(event.completedBytes / unit, total);
                     telemetry.stage("preparing-model", static_cast<int>(completed), static_cast<int>(total));
-                    if (progress) progress({NativeGenerationStage::Preparing,
+                    native_detail::notify(progress, {NativeGenerationStage::Preparing,
                         static_cast<int>(completed), static_cast<int>(total)});
                 };
             return relative.empty() ? iild::materializeModelPackageAsset(source,request.assetCacheDirectory,role,stop.get_token(),observer)
@@ -334,7 +339,7 @@ static NativeVideoResult generateNativeVideoImpl(const NativeVideoRequest &reque
             throw std::runtime_error("Insufficient available memory for native video generation");
         telemetry.note("video=1 memory_budget_bytes=" + std::to_string(result.memoryBudgetBytes));
         telemetry.stage("model-load");
-        if (progress) progress({NativeGenerationStage::Loading});
+        native_detail::notify(progress, {NativeGenerationStage::Loading});
         const auto model = (componentFiles[3].path.empty() ? source : componentFiles[3].path).string(), encoder = textEncoder.string();
         const auto vae=componentFiles[0].path.string(), high=componentFiles[1].path.string(), vision=componentFiles[2].path.string();
         const auto budget = std::to_string(double(result.memoryBudgetBytes) / (1024.0 * 1024 * 1024));
@@ -414,7 +419,7 @@ static NativeVideoResult generateNativeVideoImpl(const NativeVideoRequest &reque
                 ~Frames() { if (data) free_sd_images(data, count); }
             } frames;
             telemetry.stage("text-encode");
-            if (progress) progress({NativeGenerationStage::Encoding});
+            native_detail::notify(progress, {NativeGenerationStage::Encoding});
             callbacks.clearFailureContext();
             bool generated = generate_video(context.get(), &parameters, &frames.data, &frames.count, nullptr);
             if (cancelled) { result.cancelled = true; return result; }
@@ -433,7 +438,7 @@ static NativeVideoResult generateNativeVideoImpl(const NativeVideoRequest &reque
                 contextParameters.params_backend = lowVram ? "te=disk,diffusion=disk,vae=disk" : "te=disk,diffusion=disk";
                 enableCpuProgress();
                 telemetry.note("video fallback: CPU compute with disk-backed text and diffusion weights after GPU budget failure");
-                if (progress) progress({NativeGenerationStage::Waiting});
+                native_detail::notify(progress, {NativeGenerationStage::Waiting});
                 if (cancelled) { result.cancelled = true; return result; }
                 callbacks.clearFailureContext();
                 context.reset(new_sd_ctx(&contextParameters));
@@ -477,6 +482,10 @@ static NativeVideoResult generateNativeVideoImpl(const NativeVideoRequest &reque
     } catch (const std::exception &error) {
         result.cancelled = cancelled.load();
         if (!result.cancelled) result.error = error.what();
+    } catch (...) {
+        // Frame delivery is part of the request, not a progress observation.
+        result.cancelled = cancelled.load();
+        if (!result.cancelled) result.error = "Native video delivery failed.";
     }
     return result;
 }

@@ -1,3 +1,4 @@
+#include "NativeEvents.hpp"
 #include "NativeDiffusion.hpp"
 #include "ImageModelRouting.hpp"
 #include "NativeModelInspection.hpp"
@@ -38,7 +39,7 @@ NativeImagePackage prepareNativeImagePackage(const NativeGenerationRequest &requ
         if (progress && !cancelled && (lastProgress == std::chrono::steady_clock::time_point{}
             || event.completedBytes == event.totalBytes || now - lastProgress >= std::chrono::milliseconds(200))) {
             lastProgress = now;
-            progress({NativeGenerationStage::Preparing, static_cast<int>(done), static_cast<int>(total)});
+            native_detail::notify(progress, {NativeGenerationStage::Preparing, static_cast<int>(done), static_cast<int>(total)});
         }
     };
     const auto extract = [&](const std::string &path) {

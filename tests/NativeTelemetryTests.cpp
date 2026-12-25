@@ -1,13 +1,72 @@
 #include "Generation/NativeTelemetry.hpp"
+#include <iostream>
 #include <stdexcept>
 #include <vector>
+#if defined(__unix__) || defined(__APPLE__)
+#include <pthread.h>
+#include <signal.h>
+#include <unistd.h>
+
+// An isolated test process borrows stderr for a failed write. Keep the
+// caller's mask in place and verify descriptor ownership on Darwin too.
+static bool closedDiagnosticPipe(iiLocalDiffusion::native_detail::NativeTelemetry &trace) {
+    int ends[2];
+    if (pipe(ends) != 0) return false;
+    close(ends[0]);
+    sigset_t blocked, before, pending, after;
+    sigemptyset(&blocked);
+    sigaddset(&blocked, SIGPIPE);
+    if (pthread_sigmask(SIG_BLOCK, &blocked, &before) != 0) return false;
+    const int saved = dup(STDERR_FILENO);
+    if (saved < 0 || dup2(ends[1], STDERR_FILENO) < 0) return false;
+    close(ends[1]);
+    trace.note("detached progress stream");
+    std::fflush(stderr);
+    bool status = !iiLocalDiffusion::native_detail::diagnostic(stderr, "still detached\n");
+#if defined(__APPLE__) && defined(F_GETNOSIGPIPE)
+    status = status && fcntl(STDERR_FILENO, F_GETNOSIGPIPE) == 0;
+    status = status && fcntl(STDERR_FILENO, F_SETNOSIGPIPE, 1) == 0;
+    trace.note("owner suppressed pipe signals");
+    status = status && fcntl(STDERR_FILENO, F_GETNOSIGPIPE) == 1;
+#elif defined(__linux__)
+    // Previously pending signals belong to the application's caller.
+    if (pthread_kill(pthread_self(), SIGPIPE) != 0) return false;
+    trace.note("pending caller signal");
+    sigpending(&pending);
+    status = status && sigismember(&pending, SIGPIPE) == 1;
+    if (sigismember(&pending, SIGPIPE) == 1) { int signal = 0; sigwait(&blocked, &signal); }
+#endif
+    sigpending(&pending);
+    const bool leaked = sigismember(&pending, SIGPIPE) == 1;
+    if (leaked) { int signal = 0; sigwait(&blocked, &signal); }
+    pthread_sigmask(SIG_SETMASK, &before, &after);
+    const bool restored = dup2(saved, STDERR_FILENO) >= 0;
+    close(saved);
+    std::clearerr(stderr);
+    return status && !leaked && restored && sigismember(&after, SIGPIPE) == 1;
+}
+#endif
 int main(int argc, char **argv) {
     if (argc != 2) return 2;
     std::filesystem::create_directories(argv[1]);
+    int observed = 0;
+    const std::function<void(const int &)> listener = [&](int value) {
+        if (!value) throw 42;
+        observed += value;
+    };
+    if (iiLocalDiffusion::native_detail::notify(listener, 0)
+        || !iiLocalDiffusion::native_detail::notify(listener, 7) || observed != 7)
+        return 20;
     std::string currentTrace;
     {
         iiLocalDiffusion::native_detail::NativeTelemetry trace(argv[1]);
         currentTrace = iiLocalDiffusion::native_detail::lastNativeTrace().path;
+#if defined(__unix__) || defined(__APPLE__)
+        if (!closedDiagnosticPipe(trace)) {
+            std::cerr << "closed diagnostic pipe escaped its write boundary\n";
+            return 19;
+        }
+#endif
         trace.log("copied model file into anonymous memory: fixture (1024 bytes)");
         trace.log("IILD_BACKEND diffusion=Metal\n");
         trace.log("routine engine message", false);

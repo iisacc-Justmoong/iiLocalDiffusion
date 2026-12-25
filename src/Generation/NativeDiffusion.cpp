@@ -1,3 +1,4 @@
+#include "NativeEvents.hpp"
 #include "NativeDiffusion.hpp"
 #include "ImageFilterGeneration.hpp"
 #include "NativePose.hpp"
@@ -175,7 +176,7 @@ void releaseNativeDiffusionCache() noexcept {
     std::unique_lock lock(cache.mutex, std::try_to_lock);
     if (lock.owns_lock()) {
         if (cache.context && std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-            std::fputs("iiLocalDiffusion cache: explicit idle release\n", stderr);
+            native_detail::diagnostic(stderr, "iiLocalDiffusion cache: explicit idle release\n");
         cache.reset();
         sd_release_resident_model_memory();
     }
@@ -482,7 +483,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         // calls and clear callback state before any caller-owned data is freed.
         auto &cache = engineCache();
         std::unique_lock lock(cache.mutex, std::defer_lock);
-        if (progress) progress({NativeGenerationStage::Waiting});
+        native_detail::notify(progress, {NativeGenerationStage::Waiting});
         while (!lock.try_lock_for(std::chrono::milliseconds(20))) {
             if (control) control->waitUntilRunnable(cancelled, hiresSelection ? hiresSelection->stop : std::stop_token{});
             if (cancelled || (hiresSelection && hiresSelection->stop.stop_requested())) { result.cancelled = true; telemetry.finish(result.error.empty() && !result.cancelled, result.cancelled ? "cancelled" : result.error); return result; }
@@ -511,7 +512,10 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             std::string error;
             std::string capacityWarning;
             std::mutex logMutex;
-            bool stop() const { return stopped(); }
+            // Abort polling is authoritative. Never continue after a failed check.
+            bool stop() const noexcept {
+                try { return stopped(); } catch (...) { return true; }
+            }
             std::string failure(const char *message) {
                 const std::lock_guard lock(logMutex);
                 auto result = error.empty() ? std::string(message) : std::string(message) + " " + error;
@@ -528,18 +532,20 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             }
         } callbacks{cancelled, progress, stopped, preview, telemetry, cache};
         if (preview && !prepareOnly) {
-            sd_set_preview_callback([](int step, int count, sd_image_t *frames, bool noisy, void *opaque) {
-                auto &state = *static_cast<Callbacks *>(opaque);
-                if (state.stop() || noisy || count != 1 || !frames || step < 1 || step > state.samplingTotal) return;
-                const auto &frame = frames[0];
-                if (!frame.data || frame.channel != 3 || !frame.width || !frame.height
-                    || frame.width > 512 || frame.height > 512) return;
-                NativeGenerationPreview value;
-                value.width = static_cast<int>(frame.width); value.height = static_cast<int>(frame.height);
-                value.sequence = ++state.previewSequence;
-                value.step = step; value.total = state.samplingTotal;
-                value.rgb.assign(frame.data, frame.data + static_cast<std::size_t>(frame.width) * frame.height * 3);
-                state.preview(value);
+            sd_set_preview_callback([](int step, int count, sd_image_t *frames, bool noisy, void *opaque) noexcept {
+                native_detail::observe([&] {
+                    auto &state = *static_cast<Callbacks *>(opaque);
+                    if (state.stop() || noisy || count != 1 || !frames || step < 1 || step > state.samplingTotal) return;
+                    const auto &frame = frames[0];
+                    if (!frame.data || frame.channel != 3 || !frame.width || !frame.height
+                        || frame.width > 512 || frame.height > 512) return;
+                    NativeGenerationPreview value;
+                    value.width = static_cast<int>(frame.width); value.height = static_cast<int>(frame.height);
+                    value.sequence = ++state.previewSequence;
+                    value.step = step; value.total = state.samplingTotal;
+                    value.rgb.assign(frame.data, frame.data + static_cast<std::size_t>(frame.width) * frame.height * 3);
+                    native_detail::notify(state.preview, value);
+                });
             }, PREVIEW_PROJ, 1, true, false, &callbacks);
         }
         struct CacheUse {
@@ -549,7 +555,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             ~CacheUse() {
                 if (!successful || cache.releaseEpoch != epoch) {
                     if (cache.context && std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-                        std::fprintf(stderr, "iiLocalDiffusion cache: %s\n",
+                        native_detail::diagnostic(stderr, "iiLocalDiffusion cache: %s\n",
                             !successful ? "discarded incomplete generation" : "deferred release requested during generation");
                     cache.reset();
                     if (cache.releaseEpoch != epoch) sd_release_resident_model_memory();
@@ -567,56 +573,60 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             ~WorkerPriority() { pthread_set_qos_class_self_np(previous, relative); }
         } priority;
 #endif
-        sd_set_abort_callback([](void *opaque) { return static_cast<Callbacks *>(opaque)->stop(); }, &callbacks);
+        sd_set_abort_callback([](void *opaque) noexcept { return static_cast<Callbacks *>(opaque)->stop(); }, &callbacks);
         if (backend == NativeComputeBackend::Cpu) {
             // A CPU denoising step can take longer than the OS stall budget.
             // Observe completed graph batches, never a timer-based heartbeat.
             // The upstream callback also gives pause/cancel a safe CPU boundary.
-            sd_set_backend_eval_callback([](ggml_tensor *, bool ask, void *opaque) {
+            sd_set_backend_eval_callback([](ggml_tensor *, bool ask, void *opaque) noexcept {
                 auto &state = *static_cast<Callbacks *>(opaque);
                 if (ask) return ++state.graphNodes % 16 == 0;
                 ++state.completedGraphBatches;
-                state.telemetry.computing();
-                if (state.progress) state.progress({NativeGenerationStage::Computing, state.completedGraphBatches, 0});
+                native_detail::observe([&] { state.telemetry.computing(); });
+                native_detail::notify(state.progress, {NativeGenerationStage::Computing, state.completedGraphBatches, 0});
                 return !state.stop();
             }, &callbacks);
         }
-        sd_set_log_callback([](sd_log_level_t level, const char *text, void *opaque) {
-            auto &state = *static_cast<Callbacks *>(opaque);
-            if (text) {
-                state.telemetry.log(text);
-                if (std::string_view(text).find("IILD_BACKEND ") != std::string_view::npos) {
-                    const std::lock_guard lock(state.logMutex);
-                    state.cache.placementLogs.emplace_back(text);
+        sd_set_log_callback([](sd_log_level_t level, const char *text, void *opaque) noexcept {
+            native_detail::observe([&] {
+                auto &state = *static_cast<Callbacks *>(opaque);
+                if (text) {
+                    state.telemetry.log(text);
+                    if (std::string_view(text).find("IILD_BACKEND ") != std::string_view::npos) {
+                        const std::lock_guard lock(state.logMutex);
+                        state.cache.placementLogs.emplace_back(text);
+                    }
                 }
-            }
-            if (text && std::getenv("IILD_NATIVE_DIAGNOSTICS")) std::fputs(text, stderr);
-            if (text && std::string_view(text).find("decoding ") != std::string_view::npos) {
-                state.telemetry.stage("vae-decode");
-                if (state.progress) state.progress({NativeGenerationStage::Decoding});
-            }
-            if (level == SD_LOG_WARN && text &&
-                std::string_view(text).find("model manager cannot make enough memory available") != std::string_view::npos) {
-                const std::lock_guard lock(state.logMutex);
-                state.capacityWarning.assign(text, std::min(std::char_traits<char>::length(text), std::size_t{1024}));
-            }
-            // Warnings (including SDXL's built-in VAE scale) are not failures.
-            // Keep real backend errors as context, never replace our diagnosis.
-            if (level >= SD_LOG_ERROR && text) {
-                const std::lock_guard lock(state.logMutex);
-                state.error += text;
-                if (state.error.size() > 4000) state.error.erase(0, state.error.size() - 4000);
-            }
+                if (text && std::getenv("IILD_NATIVE_DIAGNOSTICS")) native_detail::diagnostic(stderr, text);
+                if (text && std::string_view(text).find("decoding ") != std::string_view::npos) {
+                    state.telemetry.stage("vae-decode");
+                    native_detail::notify(state.progress, {NativeGenerationStage::Decoding});
+                }
+                if (level == SD_LOG_WARN && text &&
+                    std::string_view(text).find("model manager cannot make enough memory available") != std::string_view::npos) {
+                    const std::lock_guard lock(state.logMutex);
+                    state.capacityWarning.assign(text, std::min(std::char_traits<char>::length(text), std::size_t{1024}));
+                }
+                // Warnings (including SDXL's built-in VAE scale) are not failures.
+                // Keep real backend errors as context, never replace our diagnosis.
+                if (level >= SD_LOG_ERROR && text) {
+                    const std::lock_guard lock(state.logMutex);
+                    state.error += text;
+                    if (state.error.size() > 4000) state.error.erase(0, state.error.size() - 4000);
+                }
+            });
         }, &callbacks);
-        sd_set_progress_stage_callback([](sd_progress_stage_t stage, int step, int total, float, void *opaque) {
-            auto &state = *static_cast<Callbacks *>(opaque);
-            if (stage == SD_PROGRESS_SAMPLE) { state.samplingTotal = total; state.telemetry.stage("denoise", step, total); }
-            else if (stage == SD_PROGRESS_DECODE) state.telemetry.stage("vae-decode", step, total);
-            else state.telemetry.loading(step, total);
-            if (state.stop() && state.context) sd_cancel_generation(state.context, SD_CANCEL_ALL);
-            if (state.progress) state.progress({state.preparing ? NativeGenerationStage::Preparing
-                : stage == SD_PROGRESS_SAMPLE ? NativeGenerationStage::Denoising
-                : stage == SD_PROGRESS_DECODE ? NativeGenerationStage::Decoding : NativeGenerationStage::Loading, step, total});
+        sd_set_progress_stage_callback([](sd_progress_stage_t stage, int step, int total, float, void *opaque) noexcept {
+            native_detail::observe([&] {
+                auto &state = *static_cast<Callbacks *>(opaque);
+                if (stage == SD_PROGRESS_SAMPLE) { state.samplingTotal = total; state.telemetry.stage("denoise", step, total); }
+                else if (stage == SD_PROGRESS_DECODE) state.telemetry.stage("vae-decode", step, total);
+                else state.telemetry.loading(step, total);
+                if (state.stop() && state.context) sd_cancel_generation(state.context, SD_CANCEL_ALL);
+                native_detail::notify(state.progress, {state.preparing ? NativeGenerationStage::Preparing
+                    : stage == SD_PROGRESS_SAMPLE ? NativeGenerationStage::Denoising
+                    : stage == SD_PROGRESS_DECODE ? NativeGenerationStage::Decoding : NativeGenerationStage::Loading, step, total});
+            });
         }, &callbacks);
         result.threads = std::max(1, sd_get_num_physical_cores());
 #if defined(__APPLE__)
@@ -646,7 +656,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         if (!request.q8CacheDirectory.empty()) {
             Elapsed timing{result.preparationMilliseconds};
             callbacks.preparing = true;
-            if (progress) progress({NativeGenerationStage::Preparing});
+            native_detail::notify(progress, {NativeGenerationStage::Preparing});
             const auto prepared = native_detail::prepareQ8Cache(request.modelPath, request.q8CacheDirectory,
                 sourceIdentity, [&](const auto &output) {
                     // Conversion needs CPU working memory; evict previous GPU
@@ -704,7 +714,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
                     + " tensor contract: " + fallbackVae.path.string());
             cache.validatedVaeIdentity = fallbackVae.identity;
             if (std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-                std::fprintf(stderr, "iiLocalDiffusion VAE auto-mount-v2: model=%s family=%s source=%s path=%s\n",
+                native_detail::diagnostic(stderr, "iiLocalDiffusion VAE auto-mount-v2: model=%s family=%s source=%s path=%s\n",
                     cache.vaeInfo.model_family, cache.vaeInfo.vae_family,
                     explicitVae.empty() ? "fallback-validated" : "package-explicit", fallbackVae.path.string().c_str());
         }
@@ -725,7 +735,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
                     + " tensor contract: " + path);
             cache.validatedLlmIdentity = fallbackLlm.identity;
             if (std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-                std::fprintf(stderr, "iiLocalDiffusion text encoder mount: model=%s source=%s path=%s\n",
+                native_detail::diagnostic(stderr, "iiLocalDiffusion text encoder mount: model=%s source=%s path=%s\n",
                     std::string(encoderFamily).c_str(), explicitLlm.empty() ? "fallback-validated" : "explicit", path.c_str());
         }
         auto modifierIdentity = defaults.identity + fallbackVae.identity + fallbackLlm.identity;
@@ -736,7 +746,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             + (residentWeights ? ":resident-weights" : ":mapped-weights");
         if (cache.identity != identity || (!ipIdentity.empty() && cache.ipIdentity != ipIdentity)) {
             if (cache.context && std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-                std::fputs("iiLocalDiffusion cache: model identity changed\n", stderr);
+                native_detail::diagnostic(stderr, "iiLocalDiffusion cache: model identity changed\n");
             cache.reset();
         }
         // Do not rebuild a warm engine for small fluctuations in free memory.
@@ -747,7 +757,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             const auto limits = native_detail::resourceLimits();
             budget = native_detail::memoryBudget(limits, IILD_NATIVE_CPU_VAE);
             if (std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-                std::fprintf(stderr, "iiLocalDiffusion resources: physical=%llu recommended=%llu available=%llu budget=%llu policy=%s\n",
+                native_detail::diagnostic(stderr, "iiLocalDiffusion resources: physical=%llu recommended=%llu available=%llu budget=%llu policy=%s\n",
                     static_cast<unsigned long long>(limits.physical), static_cast<unsigned long long>(limits.recommended),
                     static_cast<unsigned long long>(limits.available), static_cast<unsigned long long>(budget),
                     IILD_NATIVE_CPU_VAE ? "ios-cpu-vae-headroom" : "automatic");
@@ -822,7 +832,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         contextParameters.disable_prefetch = false;
         const auto budgetGiB = std::to_string(static_cast<double>(budget) / (1024.0 * 1024 * 1024));
         contextParameters.max_vram = budgetGiB.c_str();
-        if (progress) progress({NativeGenerationStage::Loading});
+        native_detail::notify(progress, {NativeGenerationStage::Loading});
         if (!cache.context) {
             cache.placementLogs.clear();
             std::vector<std::pair<std::string, std::string>> ipPaths;
@@ -968,7 +978,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             for (size_t index = 0; index < advanced->controls.size(); ++index) {
                 const auto& item = advanced->controls[index];
                 if (item.process == "Pose") {
-                    if (progress) progress({NativeGenerationStage::Preparing});
+                    native_detail::notify(progress, {NativeGenerationStage::Preparing});
                     // Bridge the generation's pause-adjusted deadline into the preprocessor’s
                     // cancellation token without mutating caller-owned cancellation.
                     std::atomic_bool poseCancelled{cancelled.load()};
@@ -1073,7 +1083,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         const auto negativePrompt = native_detail::appendNegativeTokens(options.negativePrompt, negativeTokens);
         parameters.negative_prompt = negativePrompt.c_str();
         if (std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-            std::fprintf(stderr, "iiLocalDiffusion defaults: family=%s negative_embeddings=%zu loras=%zu fallback=%d\n",
+            native_detail::diagnostic(stderr, "iiLocalDiffusion defaults: family=%s negative_embeddings=%zu loras=%zu fallback=%d\n",
                 family.c_str(), negativeTokens.size(), loras.size(),
                 options.loras.empty() && !selectedLoras.empty());
         // Public dimensions describe the final image. The engine aligns the
@@ -1100,7 +1110,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             }
         }
         if (std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-            std::fprintf(stderr, "iiLocalDiffusion Hires: requested=%dx%d base=%dx%d final-canvas=%dx%d lanczos strength=0.35 steps=%d\n",
+            native_detail::diagnostic(stderr, "iiLocalDiffusion Hires: requested=%dx%d base=%dx%d final-canvas=%dx%d lanczos strength=0.35 steps=%d\n",
                 request.width, request.height, parameters.width, parameters.height,
                 parameters.hires.target_width, parameters.hires.target_height, parameters.hires.steps);
         parameters.seed = request.seed;
@@ -1176,7 +1186,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
                                 (family == "krea2" && vaePolicy.tile > 32)))
             parameters.vae_tiling_params.extra_tiling_args = "iild_encode_tile_factor=1";
         if (std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-            std::fprintf(stderr, "iiLocalDiffusion VAE policy: %s family=%s mount=%s tile=%d tiled=%d overlap=%.2f\n",
+            native_detail::diagnostic(stderr, "iiLocalDiffusion VAE policy: %s family=%s mount=%s tile=%d tiled=%d overlap=%.2f\n",
                 family == "krea2" ? "krea2-budget-v1" :
                     (family == "sdxl-base" || family == "sdxl-refiner" ? "adaptive-sdxl-v1" : "conservative-v1"),
                 family.c_str(),
@@ -1188,7 +1198,7 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
             ~Images() { if (data) free_sd_images(data, count); }
         } images;
         telemetry.stage("text-encode");
-        if (progress) progress({NativeGenerationStage::Encoding});
+        native_detail::notify(progress, {NativeGenerationStage::Encoding});
         bool ok = false;
         NativeImageStageSettings stage;
         if (report) {
@@ -1365,6 +1375,10 @@ static NativeGenerationResult nativeImage(const NativeGenerationRequest &request
         else if (request.timeoutMilliseconds > 0 && timedOut())
             result.error = "Native image generation exceeded its time limit.";
         else result.error = error.what();
+    } catch (...) {
+        result.rgb.clear();
+        result.cancelled = cancelled.load();
+        if (!result.cancelled) result.error = "Native image operation failed.";
     }
     telemetry.finish(result.error.empty() && !result.cancelled, result.cancelled ? "cancelled" : result.error); return result;
 }
@@ -1406,7 +1420,7 @@ static NativeGenerationResult dispatchNativeImage(const NativeGenerationRequest 
             model.verify();
             auto next = nativeImage(member, options, cancelled, progress, control, prepareOnly, backend,
                 preview ? NativePreviewCallback([&](const NativeGenerationPreview &frame) {
-                    auto unified = frame; unified.sequence = ++previewSequence; preview(unified);
+                    auto unified = frame; unified.sequence = ++previewSequence; native_detail::notify(preview, unified);
                 }) : NativePreviewCallback{}, i ? &result : nullptr, stage.strength, stage.vae,
                 nullptr, nullptr, residentWeights, nullptr, report);
             if (next.cancelled || !next.error.empty()) {
@@ -1426,6 +1440,8 @@ static NativeGenerationResult dispatchNativeImage(const NativeGenerationRequest 
         result.preparationMilliseconds = preparationTime;
     } catch (const std::exception &failure) {
         result.rgb.clear(); result.error = failure.what();
+    } catch (...) {
+        result.rgb.clear(); result.error = "Native image package operation failed.";
     }
     return result;
 }

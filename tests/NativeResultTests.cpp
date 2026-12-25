@@ -1791,6 +1791,13 @@ int main(int argc, char **argv) {
             require(frames[0].total == 10 && frames[1].total == 3 && frames[1].step == 1,
                 "Preview progress must describe its actual pass");
             require(!previewCallback, "Dangling native preview callback");
+            int events = 0, previews = 0;
+            const auto continued = generateNativeImageWithPreview(request, {}, NativeComputeBackend::Automatic,
+                cancelled, [&](const auto &) { ++events; throw 1; },
+                [&](const auto &) { if (++previews == 1) throw std::runtime_error("preview disconnected"); });
+            require(continued.error.empty() && !continued.rgb.empty() && events > 1 && previews == 2,
+                "A failed progress or preview event escaped into image generation");
+            require(!progressCallback && !previewCallback && !logCallback, "Failed observers survived their request");
         }
         // A background CPU request must evict an automatic/GPU context, then
         // reuse only CPU residency until the caller changes backends again.

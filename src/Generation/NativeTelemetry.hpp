@@ -1,5 +1,6 @@
-#include <iiFileProviderStorage.h>
 #pragma once
+#include <iiFileProviderStorage.h>
+#include "NativeEvents.hpp"
 #include <json-c/json.h>
 #include <algorithm>
 #include <cstdint>
@@ -10,6 +11,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <string_view>
@@ -48,10 +50,14 @@ class NativeTelemetry {
     static double milliseconds(Clock::time_point a, Clock::time_point b) {
         return std::chrono::duration<double, std::milli>(a - b).count();
     }
-    void emit(const char *kind, std::string_view detail = {}) {
+    // Logging owns no inference state. Failure of one JSON record cannot
+    // unwind through an engine callback, the heartbeat thread or TraceEnd.
+    void emit(const char *kind, std::string_view detail = {}) noexcept try {
         if (!file.is_open()) return;
         const auto now = Clock::now();
-        auto *json = json_object_new_object();
+        std::unique_ptr<json_object, decltype(&json_object_put)> owner(json_object_new_object(), json_object_put);
+        auto *json = owner.get();
+        if (!json) return;
         const auto string = [&](const char *key, std::string_view value) {
             json_object_object_add(json, key, json_object_new_string_len(value.data(), static_cast<int>(value.size())));
         };
@@ -97,14 +103,15 @@ class NativeTelemetry {
         if (!sysctlbyname("vm.swapusage", &swap, &size, nullptr, 0)) bytes("system_swap_used_bytes", swap.xsu_used);
 #endif
 #endif
-        const std::string line = json_object_to_json_string_ext(json, JSON_C_TO_STRING_PLAIN);
+        const auto *encoded = json_object_to_json_string_ext(json, JSON_C_TO_STRING_PLAIN);
+        if (!encoded) return;
+        const std::string line = encoded;
         file << line << '\n'; file.flush();
         // One stdio operation avoids fragmenting the worker's merged protocol.
         const auto message = "IILD_NATIVE_TELEMETRY " + line + "\n";
-        std::fwrite(message.data(), 1, message.size(), stderr);
-        json_object_put(json);
+        diagnostic(stderr, message.c_str());
         lastEmission = now;
-    }
+    } catch (...) { /* A later record can still reach the other sink. */ }
 public:
     explicit NativeTelemetry(const char *directory = std::getenv("IILD_NATIVE_TELEMETRY_DIR")) {
         lastNativeTrace().path.clear();

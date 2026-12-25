@@ -1,4 +1,5 @@
 #pragma once
+#include "NativeEvents.hpp"
 #include <iiFileProviderPresentation.h>
 #include <algorithm>
 #include <array>
@@ -138,7 +139,7 @@ inline std::string modelIdentity(const std::filesystem::path &path) {
         cache[name] = {metadata, identity};
     }
     if (std::getenv("IILD_NATIVE_DIAGNOSTICS"))
-        std::fprintf(stderr, "iiLocalDiffusion identity: metadata=%s content=%s\n", metadata.c_str(), identity.c_str());
+        native_detail::diagnostic(stderr, "iiLocalDiffusion identity: metadata=%s content=%s\n", metadata.c_str(), identity.c_str());
     return identity;
 }
 #if defined(__APPLE__)
